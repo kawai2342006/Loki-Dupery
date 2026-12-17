@@ -7126,13 +7126,9 @@ function renderStampsTray(g, run) {
   const clueCnt = getTotalClueCount(run);
   return `
     <div class="stamps-tray">
-      <div class="stamps-tray-head">
-        <span>🔖 本輪生效印章（點擊檢視詳情）</span>
-        <span>${clueCnt}/${MAX_RUN_STAMPS}</span>
-      </div>
       ${btns.length
         ? `<div class="stamps-tray-list">${btns.join('')}</div>`
-        : `<div class="stamp-tray-empty">目前尚未獲得印章（破案後於局後選擇領取）</div>`}
+        : `<div class="stamp-tray-empty">🔖 暫無生效印章（${clueCnt}/${MAX_RUN_STAMPS}）</div>`}
     </div>
   `;
 }
