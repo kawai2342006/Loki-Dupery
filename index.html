@@ -863,74 +863,129 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .log-item.log-clock  { border-left-color: var(--gold); color: #f8e2ad; }
 .log-h { font-family: var(--font-mono); color: var(--ink-muted); flex-shrink: 0; font-size: 10.5px; }
 
-/* ---- Post-Case Stamps (Authentic Noir 3-Card Layout) ---- */
+/* ---- Post-Case Stamps (Authentic Noir 1/2/3-Card Layout) ---- */
 .stamps-screen {
-  max-width: 780px;
+  max-width: 820px;
 }
 .stamps-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 11px;
-  margin-bottom: 14px;
+  gap: 14px;
+  margin: 0 auto 14px;
 }
-@media (min-width: 600px) {
-  .stamps-grid.multi {
+.stamps-grid.count-1 {
+  max-width: 300px;
+}
+@media (min-width: 560px) {
+  .stamps-grid.count-2 {
+    max-width: 580px;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: stretch;
+  }
+  .stamps-grid.count-3 {
     grid-template-columns: repeat(3, 1fr);
     align-items: stretch;
   }
 }
 .stamp-card {
   position: relative;
-  background: linear-gradient(180deg, #100d0b 0%, #090706 100%);
-  border: 1.5px solid var(--border-hi);
-  border-radius: 13px;
-  padding: 16px 14px 14px;
+  background: #070606;
+  border: 1.5px solid #2b2622;
+  border-radius: 6px;
+  padding: 16px 15px 16px;
   text-align: left; width: 100%;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+  min-height: 270px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.72);
   transition: transform 0.08s, border-color 0.15s, box-shadow 0.15s;
 }
-.stamp-card:hover { border-color: var(--gold); box-shadow: 0 8px 24px rgba(223,177,82,0.16); }
-.stamp-card:active { transform: scale(0.98); border-color: var(--gold); }
-.stamp-card.stamp-pos { border-color: rgba(78,184,114,0.55); }
-.stamp-card.stamp-neg { border-color: rgba(229,88,80,0.55); }
-.stamp-card.stamp-quirk { border-color: rgba(190,114,245,0.65); }
-.stamp-card.stamp-mandatory { border-color: var(--gold); background: linear-gradient(180deg, #271e13 0%, #140f0b 100%); }
+.stamp-card:hover { border-color: var(--gold); box-shadow: 0 10px 30px rgba(223,177,82,0.18); }
+.stamp-card:active { transform: scale(0.985); border-color: var(--gold); }
+.stamp-card.stamp-pos { border-color: rgba(78,184,114,0.42); }
+.stamp-card.stamp-neg { border-color: rgba(229,88,80,0.45); }
+.stamp-card.stamp-quirk { border-color: rgba(190,114,245,0.52); }
+.stamp-card.stamp-mandatory { border-color: rgba(223,177,82,0.65); }
 
 .stamp-top {
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
 }
 .stamp-icon {
-  width: 50px; height: 50px; border-radius: 50%;
-  background: rgba(243,236,221,0.08);
-  border: 1px solid rgba(243,236,221,0.18);
+  width: 66px; height: 66px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 27px; line-height: 1;
+  font-size: 38px; line-height: 1; color: #f5f2eb;
 }
-.stamp-card.stamp-quirk .stamp-icon {
-  background: rgba(243,236,221,0.92); color: #120e0b; border-color: #fff;
+.stamp-icon.emblem-quirk-disc {
+  border-radius: 50%;
+  background: #f2efe9; color: #0b0908;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.12);
+  font-size: 32px;
+}
+.stamp-icon.emblem-qmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40px; font-weight: 900; letter-spacing: -2px;
+  color: #f3f0e8; transform: rotate(-6deg);
+}
+.stamp-icon.emblem-mystery-box {
+  width: 64px; height: 64px;
+  border: 2.5px dashed #f3f0e8; border-radius: 6px;
+  position: relative;
+  font-family: Georgia, serif; font-size: 28px; font-weight: 900; color: #f3f0e8;
+}
+.stamp-icon.emblem-mystery-box::after {
+  content: '+'; position: absolute; top: -11px; right: -9px;
+  background: #070606; color: #f3f0e8;
+  font-family: sans-serif; font-size: 22px; font-weight: 900; line-height: 1;
+  padding: 0 2px;
+}
+.stamp-icon.emblem-rep-seal {
+  width: 74px; height: 74px; border-radius: 50%;
+  border: 2.5px solid #f3f0e8;
+  box-shadow: inset 0 0 0 4px #070606, inset 0 0 0 6px #f3f0e8;
+  font-family: Georgia, serif; font-size: 11px; font-weight: 900; letter-spacing: 0.6px;
+  color: #f3f0e8; text-align: center;
+}
+.stamp-icon.emblem-delay-stamp {
+  width: 82px; height: 54px;
+  border: 2.5px dashed #f3f0e8; border-radius: 5px;
+  box-shadow: inset 0 0 0 3px #070606, inset 0 0 0 5px rgba(243,240,232,0.75);
+  font-family: var(--font-mono); font-size: 22px; font-weight: 900; color: #f3f0e8;
+}
+.stamp-icon.emblem-expand-box {
+  width: 64px; height: 64px;
+  border: 3px solid #f3f0e8; border-radius: 7px;
+  font-size: 36px; font-weight: 900; color: #f3f0e8;
+}
+.stamp-icon.emblem-unrest-seal {
+  width: 66px; height: 66px; border-radius: 50%;
+  border: 3px double #f3f0e8;
+  background: radial-gradient(circle, #181414 55%, #070606 100%);
+  font-family: var(--font-mono); font-size: 22px; font-weight: 900; letter-spacing: 1px;
+  color: #f3f0e8;
 }
 .stamp-title {
-  font-size: 17px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px;
+  font-size: 19px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; line-height: 1.25;
 }
-.stamp-card.stamp-quirk .stamp-title { color: #d186ff; }
-.stamp-card.stamp-mandatory .stamp-title { color: var(--gold); }
+.stamp-card.stamp-quirk .stamp-title { color: #d37dff; }
 .stamp-body {
-  font-size: 13px; color: var(--ink); line-height: 1.5; text-align: left;
-  padding: 6px 2px;
+  font-size: 13.5px; color: #ece7dc; line-height: 1.55; text-align: left;
+  padding: 6px 2px 2px;
 }
 .stamp-body .evil-word { color: var(--und); font-weight: 900; }
+.stamp-body .good-word { color: var(--inn); font-weight: 900; }
+.stamp-body .taint-word { color: var(--tra); font-weight: 900; }
 .stamp-quote {
-  font-size: 11.5px; color: var(--ink-dim); font-style: italic;
-  line-height: 1.45; padding-top: 8px;
-  border-top: 1px dashed rgba(255,255,255,0.14);
+  font-size: 12px; color: #b5aba0; font-style: italic;
+  text-align: center;
+  line-height: 1.5; padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 .stamp-meta-row {
   display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
 }
 .stamp-info-btn {
   padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
-  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink-dim);
+  border: 1px solid var(--border-hi); background: #171310; color: var(--ink-dim);
 }
 .stamp-info-btn:hover { color: var(--gold); border-color: var(--gold); }
 .banner-post-notice {
@@ -5043,9 +5098,17 @@ function getHighlightsForTile(state, tile) {
 // Between-Case Post-Choice / Stamp System (Official Office Rules)
 // Reference: Bilibili Wiki (局后选择 + 混乱统治) & Miraheze Wiki
 // ============================================================
+const MAX_RUN_STAMPS = 10;
+
 const QUIRK_QUOTES = [
   '「局勢走向已經不可同日而語，好戲要開場了。」',
   '「辛迪加有自己的規則，但現在輪到我們改變規則了。」',
+  '「在辛迪加的施壓下，城市正在悄然變化。」',
+];
+
+const DELAY_QUOTES = [
+  '「我需要更多時間！」',
+  '「事情比我們想像的還要嚴重……」',
 ];
 
 function getEligibleQuirksForRun(run, positiveOnly = false, excludeIds = [], ignoreActiveIds = []) {
@@ -5088,6 +5151,7 @@ function getAllRemovableStamps(run) {
 }
 
 function makeRoleStampCard(run, allowedClasses, hidden, usedRolesInBatch, forcedSubType = null) {
+  if (getTotalClueCount(run) >= MAX_RUN_STAMPS) return null;
   const stamped = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...run.alwaysSuspected, ...usedRolesInBatch]);
   const pool = getUnlockedRoles(run.tier).filter(id =>
     allowedClasses.includes(ROLES[id].cls) && !stamped.has(id)
@@ -5121,11 +5185,12 @@ function makeRoleStampCard(run, allowedClasses, hidden, usedRolesInBatch, forced
       type: subType,
       roleId: chosenRole,
       hidden: true,
-      glyph: '❓',
+      iconStyle: 'qmark',
+      glyph: '??',
       title: '批准監視身份',
-      desc: `隨機新增 1 個身份印章（${clsLabel}，選擇後揭曉）。`,
+      desc: `隨機獲得一個身份印章（${clsLabel}）。`,
       quote: '「這份檔案被列為機密，批准簽字後才會拆封。」',
-      badge: '🕶️ 機密身份印章',
+      badge: '🕶️ 機密身份',
       kind: 'neutral',
     };
   }
@@ -5179,6 +5244,7 @@ function makeRoleStampCard(run, allowedClasses, hidden, usedRolesInBatch, forced
 }
 
 function makeAbilityRoleHiddenCard(run, usedRolesInBatch) {
+  if (getTotalClueCount(run) >= MAX_RUN_STAMPS) return null;
   const stamped = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...usedRolesInBatch]);
   const pool = getUnlockedRoles(run.tier).filter(id => ROLES[id].ability && !stamped.has(id));
   if (pool.length === 0) return null;
@@ -5189,16 +5255,18 @@ function makeAbilityRoleHiddenCard(run, usedRolesInBatch) {
     roleId: chosenRole,
     hidden: true,
     isAbilityHidden: true,
-    glyph: '✋',
+    iconStyle: 'qmark',
+    glyph: '??',
     title: '批准監視有能力的身份',
-    desc: '一名帶有主動技能的隨機身份將始終在場（隱藏，選擇後揭曉）。',
-    quote: '「有位身懷絕技的線人已就位，具體身份暫時保密。」',
+    desc: '一名帶有主動技能的隨機身份始終在場。',
+    quote: '「偵探，我不確定這合不合法，但有的人我們最好還是盯一下。」',
     badge: '🕶️ 機密技能身份',
     kind: 'pos',
   };
 }
 
 function makeQuirkAddCard(run, positiveOnly, hidden, usedQuirksInBatch) {
+  if (getTotalClueCount(run) >= MAX_RUN_STAMPS) return null;
   const pool = getEligibleQuirksForRun(run, positiveOnly, usedQuirksInBatch);
   if (pool.length === 0) return null;
   const qid = pick(pool);
@@ -5209,24 +5277,26 @@ function makeQuirkAddCard(run, positiveOnly, hidden, usedQuirksInBatch) {
       type: 'quirk',
       quirkId: qid,
       hidden: true,
-      glyph: '👁️',
-      title: '調查異常（未知）',
-      desc: '獲得 1 個隨機規則詞條（混亂統治），選擇後揭曉。',
+      iconStyle: 'mystery-box',
+      glyph: '??',
+      title: '調查異常',
+      desc: '隨機獲得一個混亂統治印章。',
       quote: pick(QUIRK_QUOTES),
-      badge: '🕶️ 機密詞條',
-      kind: 'quirk',
+      badge: '🕶️ 機密異常',
+      kind: 'neutral',
     };
   }
   return {
     type: 'quirk',
     quirkId: qid,
     hidden: false,
+    iconStyle: 'quirk-disc',
     glyph: q.kind === 'pos' ? '👁️' : '⚡',
     title: q.zh,
     titleSub: q.id,
     desc: q.desc,
     quote: pick(QUIRK_QUOTES),
-    badge: q.kind === 'pos' ? '✨ 正面詞條' : '⚡ 負面詞條',
+    badge: q.kind === 'pos' ? '✨ 正面異常' : '⚡ 混亂統治',
     kind: q.kind === 'pos' ? 'quirk-pos' : 'quirk-neg',
   };
 }
@@ -5239,10 +5309,11 @@ function makeRepCard(run, fixedGain = null) {
   return {
     type: 'rep',
     amount: gain,
-    glyph: '⭐',
+    iconStyle: 'rep-seal',
+    glyph: 'REP GAIN',
     title: '公眾認可',
-    desc: `恢復 +${gain} 點聲望（${run.rep} → ${run.rep + gain}/${run.maxRep}）。`,
-    quote: '「幹得好，偵探！市民們對警局重拾信心。」',
+    desc: `恢復 ${gain} 點聲望。`,
+    quote: '「辛迪加阻止不了我。」',
     badge: `⭐ 聲望 +${gain}`,
     kind: 'pos',
   };
@@ -5288,11 +5359,12 @@ function makeReconsiderQuirkCard(run, usedQuirksInBatch) {
     type: 'reconsider_quirk',
     oldQuirkId: oldQid,
     newQuirkId: newQid,
-    glyph: '🔮',
-    title: '重新考慮異常',
-    desc: `用 1 個新的隨機詞條替換現有詞條「${oldQ.zh}」（選擇後揭曉）。`,
-    quote: '「案情出現變數，原來的異常推斷得重新評估。」',
-    badge: '🔄 替換詞條',
+    iconStyle: 'qmark',
+    glyph: '??',
+    title: `用新的異常替換${oldQ.zh}`,
+    desc: `將${oldQ.zh}替換為另一個隨機的混亂統治印章。`,
+    quote: '「我以前見過這種把戲，辛迪加想騙我們！」',
+    badge: '🔄 替換異常',
     kind: 'neutral',
   };
 }
@@ -5311,25 +5383,37 @@ function makeReconsider3SuspectsCard(run) {
   if (freshNonTraitors.length < 3) return null;
   return {
     type: 'reconsider_3_suspects',
-    glyph: '🔄',
+    iconStyle: 'qmark',
+    glyph: '??',
     title: '重新考慮 3 名嫌疑人',
-    desc: '用 3 個新的身份印章（不含叛徒）替換 3 個已有身份印章。',
-    quote: '「線人送來全新情報，我們得重新洗牌調查名單。」',
-    badge: '🃏 洗牌 3 身份',
+    desc: '用 3 個新的身份印章替換 3 個隨機身份印章。',
+    quote: '「偵探，也許我們最好換個角度來看？」',
+    badge: '🃏 洗牌 3 嫌疑人',
     kind: 'neutral',
   };
+}
+
+function formatRemovableStampLabel(rm) {
+  if (rm.kind === 'quirk') return QUIRKS[rm.id].zh;
+  if (rm.kind === 'always_in_play') return `監視${getRoleZh(rm.id)}。`;
+  if (rm.kind === 'never_in_play') return `赦免${getRoleZh(rm.id)}。`;
+  return `懷疑${getRoleZh(rm.id)}。`;
 }
 
 function makeRuleOutCard(run) {
   const all = getAllRemovableStamps(run);
   if (all.length === 0) return null;
+  const target = pick(all);
+  const label = formatRemovableStampLabel(target);
   return {
     type: 'rule_out',
-    glyph: '🗑️',
-    title: '排除可能性',
-    desc: `從目前生效的 ${all.length} 個印章中隨機移除 1 個（詞條或身份印章）。`,
-    quote: '「這條線索走到盡頭了，先把它從白板上劃掉吧。」',
-    badge: '🧹 移除 1 印章',
+    targetStamp: target,
+    iconStyle: 'qmark',
+    glyph: '??',
+    title: `移除${label}`,
+    desc: `移除${label}`,
+    quote: '「我們一定是在某個環節被耍了。」',
+    badge: '🧹 移除印章',
     kind: 'pos',
   };
 }
@@ -5338,12 +5422,27 @@ function makeDelayCard(run) {
   if (run.mode !== 'challenge' || run.casesTotal >= 11) return null;
   return {
     type: 'delay',
-    glyph: '⏳',
+    iconStyle: 'delay-stamp',
+    glyph: '+1',
     title: '延期',
-    desc: `本輪線索案件總數 +1（${run.casesTotal} → ${run.casesTotal + 1} 案，上限 11 案）。`,
-    quote: '「上頭批示延長偵辦期限，還得多查一樁案子。」',
-    badge: '📅 總案數 +1',
+    desc: '當前檔案需額外完成一個案件。',
+    quote: pick(DELAY_QUOTES),
+    badge: `📅 ${run.casesTotal}→${run.casesTotal + 1} 案`,
     kind: 'neg',
+  };
+}
+
+function makeBreakthroughCard(run) {
+  if (getTotalClueCount(run) >= MAX_RUN_STAMPS) return null;
+  return {
+    type: 'breakthrough',
+    iconStyle: 'qmark',
+    glyph: '??',
+    title: '瞬間突破',
+    desc: `添加身份印章，直到總共有 ${MAX_RUN_STAMPS} 個印章。`,
+    quote: '「原來是這樣！我明白了！」',
+    badge: '💡 瞬間突破',
+    kind: 'mandatory',
   };
 }
 
@@ -5363,18 +5462,19 @@ function generatePostCaseStamps(run) {
         stamps: [{
           type: 'expand',
           newSize: 4,
-          glyph: '🗺️',
-          title: '管轄擴張（4×4）',
-          desc: '調查範圍擴大！本輪剩餘所有案件的版圖將改為 4×4（16格）直至線索結束。',
-          quote: '「辛迪加的勢力比預想更龐大，我們必須擴大搜查範圍。」',
-          badge: '🗺️ 管轄擴張',
+          iconStyle: 'expand-box',
+          glyph: '⤢',
+          title: '管轄擴張',
+          desc: '該檔案剩餘的案件會在更大的網格上進行。',
+          quote: '「辛迪加的勢力擴大了……」',
+          badge: '🗺️ 管轄擴張 · 4×4',
           kind: 'mandatory',
         }],
       };
     }
   }
 
-  // 2. Priority Mandatory: Public Unrest
+  // 2. Priority Mandatory: Public Unrest (民眾騷亂)
   const unrestThresh = getPublicUnrestThreshold(run.mode, run.tier);
   if (!run.publicUnrest && unrestThresh > 0 && remainingAfterThis <= unrestThresh) {
     return {
@@ -5382,14 +5482,23 @@ function generatePostCaseStamps(run) {
       stageLabel: '高階強制事件',
       stamps: [{
         type: 'public_unrest',
-        glyph: '🔥',
-        title: '公眾動盪',
-        desc: PUBLIC_UNREST_META.desc,
-        quote: '「街頭怒火蔓延，市民們不再輕易為我們喝采了。」',
+        iconStyle: 'unrest-seal',
+        glyph: '!!!',
+        title: '民眾騷亂',
+        desc: '解決案件時，你不再恢復聲望。',
+        quote: '「街頭已經發生暴亂了！他們要徹底消滅辛迪加。」',
         badge: '🔥 公眾動盪',
         kind: 'neg',
       }],
     };
+  }
+
+  // 2.5 Special Single-Card Event: Breakthrough (瞬間突破 — fills stamps up to 10)
+  if (!run.breakthroughTriggered && ci >= 5 && remainingAfterThis > 1 && getTotalClueCount(run) <= 6 && Math.random() < 0.14) {
+    const bt = makeBreakthroughCard(run);
+    if (bt) {
+      return { mandatory: true, stageLabel: '突發線索突破', stamps: [bt] };
+    }
   }
 
   const usedRoles = [];
@@ -5495,22 +5604,14 @@ function generatePostCaseStamps(run) {
     }
   }
 
-  // Graceful fallback if stage pool yielded < 3 (e.g., Case 3 with full rep & few quirks left)
-  const fallbacks = [
-    () => makeRoleStampCard(run, ['Innocent', 'Meddler', 'Underling'], false, usedRoles),
-    () => makeQuirkAddCard(run, false, false, usedQuirks),
-    () => makeRuleOutCard(run),
-    () => makeClericalErrorCard(run, usedFlips),
-  ];
-  for (const fb of fallbacks) {
-    while (stamps.length < 3) {
-      const card = fb();
-      if (!card) break;
-      stamps.push(card);
-    }
+  // Authentic 1/2/3-choice behavior: DO NOT force-pad to 3 when stamp cap (10) or pool limits leave only 1 or 2 valid options!
+  // Only guard against 0 cards (impossible softlock).
+  if (stamps.length === 0) {
+    const emergency = makeRuleOutCard(run) || makeClericalErrorCard(run, usedFlips) || makeReconsiderQuirkCard(run, usedQuirks) || makeRepCard(run, 1);
+    if (emergency) stamps.push(emergency);
   }
 
-  return { mandatory: false, stageLabel, stamps };
+  return { mandatory: stamps.length === 1, stageLabel, stamps };
 }
 
 function applyPostCaseStamp(run, stamp) {
@@ -5598,27 +5699,46 @@ function applyPostCaseStamp(run, stamp) {
     run.stampsHistory.push({ type: 'reconsider_3', label: `洗牌 3 身份印章` });
   } else if (stamp.type === 'rule_out') {
     const all = getAllRemovableStamps(run);
-    if (all.length > 0) {
-      const rm = pick(all);
+    const rm = stamp.targetStamp || (all.length > 0 ? pick(all) : null);
+    if (rm) {
       if (rm.kind === 'quirk') {
         run.quirks = run.quirks.filter(q => q !== rm.id);
         run.chaosQuirks = run.chaosQuirks.filter(q => q !== rm.id);
-        notice = `排除可能性：移除了詞條「${QUIRKS[rm.id].zh}」。`;
-        run.stampsHistory.push({ type: 'rule_out', label: `移除詞條 ${QUIRKS[rm.id].zh}` });
+        notice = `移除「${QUIRKS[rm.id].zh}」。`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除 ${QUIRKS[rm.id].zh}` });
       } else if (rm.kind === 'always_in_play') {
         run.alwaysInPlay = run.alwaysInPlay.filter(x => x !== rm.id);
-        notice = `排除可能性：移除了「監視 ${getRoleZh(rm.id)}（始終在場）」。`;
-        run.stampsHistory.push({ type: 'rule_out', label: `移除 監視${getRoleZh(rm.id)}` });
+        notice = `移除「監視${getRoleZh(rm.id)}。」`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除監視${getRoleZh(rm.id)}` });
       } else if (rm.kind === 'never_in_play') {
         run.neverInPlay = run.neverInPlay.filter(x => x !== rm.id);
-        notice = `排除可能性：移除了「赦免 ${getRoleZh(rm.id)}（永不在場）」。`;
-        run.stampsHistory.push({ type: 'rule_out', label: `移除 赦免${getRoleZh(rm.id)}` });
+        notice = `移除「赦免${getRoleZh(rm.id)}。」`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除赦免${getRoleZh(rm.id)}` });
       } else {
         run.alwaysSuspected = run.alwaysSuspected.filter(x => x !== rm.id);
-        notice = `排除可能性：移除了「懷疑 ${getRoleZh(rm.id)}（始終嫌疑）」。`;
-        run.stampsHistory.push({ type: 'rule_out', label: `移除 懷疑${getRoleZh(rm.id)}` });
+        notice = `移除「懷疑${getRoleZh(rm.id)}。」`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除懷疑${getRoleZh(rm.id)}` });
       }
     }
+  } else if (stamp.type === 'breakthrough') {
+    run.breakthroughTriggered = true;
+    const stampedSet = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...run.alwaysSuspected]);
+    const pool = shuffle(getUnlockedRoles(run.tier).filter(id =>
+      ['Innocent', 'Meddler', 'Underling'].includes(ROLES[id].cls) && !stampedSet.has(id)
+    ));
+    const added = [];
+    while (getTotalClueCount(run) < MAX_RUN_STAMPS && pool.length > 0) {
+      const rid = pool.shift();
+      const stOpts = run.primeSuspects.includes(rid)
+        ? ['always_in_play', 'never_in_play']
+        : ['always_in_play', 'never_in_play', 'always_suspected'];
+      const st = pick(stOpts);
+      if (st === 'always_in_play') { run.alwaysInPlay.push(rid); added.push(`監視${getRoleZh(rid)}`); }
+      else if (st === 'never_in_play') { run.neverInPlay.push(rid); added.push(`赦免${getRoleZh(rid)}`); }
+      else { run.alwaysSuspected.push(rid); added.push(`懷疑${getRoleZh(rid)}`); }
+    }
+    notice = `瞬間突破！補滿至 ${getTotalClueCount(run)} 個印章（新增：${added.join('、')}）。`;
+    run.stampsHistory.push({ type: 'breakthrough', label: `瞬間突破 (+${added.length} 印章)` });
   } else if (stamp.type === 'delay') {
     run.casesTotal = Math.min(11, run.casesTotal + 1);
     notice = `延期：本輪線索總案件數延長至 ${run.casesTotal} 案。`;
@@ -7328,11 +7448,43 @@ function renderQuirksDrawer(g, run) {
 }
 
 // ---------- POST-CASE STAMPS SCREEN ----------
+// Pre-sorted longest-first role name regex for rich faction coloring on cards
+const STAMP_ROLE_COLOR_LIST = ROLE_LIST
+  .slice()
+  .sort((a, b) => b.zh.length - a.zh.length);
+const STAMP_ROLE_ZH_MAP = Object.fromEntries(STAMP_ROLE_COLOR_LIST.map(r => [r.zh, r.cls]));
+const STAMP_RICH_REGEX = new RegExp(
+  '(' + [
+    ...STAMP_ROLE_COLOR_LIST.map(r => r.zh.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+    '老實人', '攪局者', '爪牙', '叛徒', '邪惡', '說謊', '善良', '被污染', '污染', '玷污',
+  ].join('|') + ')',
+  'g'
+);
+
 function renderStampEffectHtml(s) {
   if (s.roleZh && s.effectSuffix && !s.hidden) {
     return `<strong class="cls-${s.roleCls}">${esc(s.roleZh)}</strong>${esc(s.effectSuffix)}`;
   }
-  return renderRichSpeech(s.desc || '').replace(/邪惡/g, '<span class="evil-word">邪惡</span>');
+  return esc(s.desc || '').replace(STAMP_RICH_REGEX, tok => {
+    if (STAMP_ROLE_ZH_MAP[tok]) return `<strong class="cls-${STAMP_ROLE_ZH_MAP[tok]}">${tok}</strong>`;
+    if (SPEECH_CLS_TOKEN_MAP[tok]) return `<span class="speech-cls speech-cls-${SPEECH_CLS_TOKEN_MAP[tok]}">${tok}</span>`;
+    if (tok === '邪惡' || tok === '說謊') return `<span class="evil-word">${tok}</span>`;
+    if (tok === '善良') return `<span class="good-word">${tok}</span>`;
+    if (tok === '被污染' || tok === '污染' || tok === '玷污') return `<span class="taint-word">${tok}</span>`;
+    return tok;
+  });
+}
+
+function renderStampEmblem(s) {
+  const st = s.iconStyle || '';
+  if (st === 'quirk-disc') return `<div class="stamp-icon emblem-quirk-disc">${s.glyph || '👁️'}</div>`;
+  if (st === 'qmark') return `<div class="stamp-icon emblem-qmark">??</div>`;
+  if (st === 'mystery-box') return `<div class="stamp-icon emblem-mystery-box">??</div>`;
+  if (st === 'rep-seal') return `<div class="stamp-icon emblem-rep-seal">REP<br>GAIN</div>`;
+  if (st === 'delay-stamp') return `<div class="stamp-icon emblem-delay-stamp">+1</div>`;
+  if (st === 'expand-box') return `<div class="stamp-icon emblem-expand-box">⤢</div>`;
+  if (st === 'unrest-seal') return `<div class="stamp-icon emblem-unrest-seal">!!!</div>`;
+  return `<div class="stamp-icon">${s.glyph || '📩'}</div>`;
 }
 
 function renderStamps() {
@@ -7341,26 +7493,28 @@ function renderStamps() {
   if (!ps || !run) return renderHome();
   const isFinalNext = (run.caseIndex + 1) >= run.casesTotal;
   const hasExistingStamps = run.quirks.length || run.alwaysInPlay.length || run.neverInPlay.length || run.alwaysSuspected.length;
+  const cnt = ps.stamps.length;
+  const choiceLabel = cnt === 1 ? '唯一抉擇' : cnt === 2 ? '二選一' : '三選一';
 
   return `
   <div class="screen stamps-screen">
     <div class="hero" style="margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <h2 class="hero-title" style="font-size:19px">📩 局後選擇（三選一）</h2>
+        <h2 class="hero-title" style="font-size:19px">📩 局後選擇（${choiceLabel}）</h2>
         ${ps.stageLabel ? `<span class="pill pill-gold">${esc(ps.stageLabel)}</span>` : ''}
       </div>
       <p class="hero-sub">
-        第 ${run.caseIndex}/${run.casesTotal} 案完成 · 聲望 ${run.rep}/${run.maxRep} · 下一案：${isFinalNext ? '🔥 最終大案（Final Case）' : `第 ${run.caseIndex + 1} 案`}
+        第 ${run.caseIndex}/${run.casesTotal} 案完成 · 聲望 ${run.rep}/${run.maxRep} · 印章 ${getTotalClueCount(run)}/${MAX_RUN_STAMPS} · 下一案：${isFinalNext ? '🔥 最終大案（Final Case）' : `第 ${run.caseIndex + 1} 案`}
       </p>
     </div>
 
-    <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:10px">
-      ${ps.mandatory ? '⚠️ 觸發強制進度事件，點擊確認以進入下一案件：' : '請選擇 1 個局後印章（效果將延續至本輪後續案件）：'}
+    <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:10px;text-align:center">
+      ${cnt === 1 ? '⚠️ 本次僅有唯一事件／選項，點擊確認以進入下一案件：' : `請從以下 ${cnt} 張檔案卡中選擇 1 張（效果延續至後續案件）：`}
     </div>
 
-    <div class="stamps-grid ${ps.stamps.length > 1 ? 'multi' : ''}">
+    <div class="stamps-grid count-${Math.min(3, Math.max(1, cnt))}">
       ${ps.stamps.map((s, idx) => {
-        const isQuirkCard = s.type === 'quirk' || s.kind === 'quirk' || s.kind === 'quirk-pos' || s.kind === 'quirk-neg';
+        const isQuirkCard = s.type === 'quirk' && !s.hidden;
         const cardCls = ps.mandatory
           ? 'stamp-mandatory'
           : isQuirkCard ? 'stamp-quirk'
@@ -7373,14 +7527,14 @@ function renderStamps() {
         return `
           <div class="stamp-card ${cardCls}" role="button" tabindex="0" onclick="choosePostStamp(${idx})">
             <div>
-              <div class="stamp-meta-row" style="margin-bottom:8px">
+              <div class="stamp-meta-row" style="margin-bottom:10px">
                 <span class="pill ${pillCls}">${esc(s.badge || '印章')}</span>
                 ${canPeekRole ? `<button type="button" class="stamp-info-btn" onclick="event.stopPropagation();openRoleModal('${s.roleId}')">ⓘ 技能</button>` : ''}
               </div>
               <div class="stamp-top">
-                <div class="stamp-icon">${s.glyph || '📩'}</div>
+                ${renderStampEmblem(s)}
                 <div class="stamp-title">${esc(s.title)}</div>
-                ${s.titleSub ? `<div class="muted mono" style="font-size:10.5px">${esc(s.titleSub)}</div>` : ''}
+                ${s.titleSub ? `<div class="muted mono" style="font-size:10.5px;margin-top:-4px">${esc(s.titleSub)}</div>` : ''}
               </div>
               <div class="stamp-body">${renderStampEffectHtml(s)}</div>
             </div>
@@ -7392,9 +7546,9 @@ function renderStamps() {
 
     ${hasExistingStamps ? `
       <div class="card" style="margin-top:4px">
-        <div class="card-title"><span>🔖 本輪已生效印章（供決策參考）</span><span class="muted" style="font-size:11px">共 ${getTotalClueCount(run)} 個</span></div>
+        <div class="card-title"><span>🔖 本輪已生效印章（供決策參考）</span><span class="muted" style="font-size:11px">${getTotalClueCount(run)}/${MAX_RUN_STAMPS} 個</span></div>
         <div style="font-size:11.5px;color:var(--ink-dim);display:flex;flex-direction:column;gap:4px">
-          ${run.quirks.length ? `<div>⚡ 詞條：${run.quirks.map(q => `<span class="pill ${QUIRKS[q].kind==='pos'?'pill-pos':'pill-neg'}" style="margin:1px 3px 1px 0">${esc(QUIRKS[q].zh)}</span>`).join('')}</div>` : ''}
+          ${run.quirks.length ? `<div>⚡ 混亂統治：${run.quirks.map(q => `<span class="pill ${QUIRKS[q].kind==='pos'?'pill-pos':'pill-neg'}" style="margin:1px 3px 1px 0">${esc(QUIRKS[q].zh)}</span>`).join('')}</div>` : ''}
           ${run.alwaysInPlay.length ? `<div>👁️ 監視（始終在場）：${run.alwaysInPlay.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
           ${run.alwaysSuspected.length ? `<div>🔎 懷疑（始終嫌疑）：${run.alwaysSuspected.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
           ${run.neverInPlay.length ? `<div>🚫 赦免（永不在場）：${run.neverInPlay.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
