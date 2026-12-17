@@ -325,7 +325,34 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .hud-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hud-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.hud-icons { display: flex; align-items: center; gap: 4px; }
+.hud-icon-btn {
+  position: relative;
+  width: 28px; height: 26px;
+  padding: 0;
+  font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hud-icon-btn.has-quirks {
+  border-color: rgba(223,177,82,0.55);
+  color: var(--gold);
+}
+.hud-icon-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  min-width: 14px; height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #19130b;
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 900;
+  line-height: 14px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.65);
+  pointer-events: none;
+}
 
 .hud-clock {
   display: inline-flex; align-items: center; gap: 4px;
@@ -815,6 +842,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .log-list {
   max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
 }
+.modal-sheet .log-list { max-height: none; }
 .log-item {
   font-size: 11.5px; padding: 5px 8px; border-radius: 6px;
   background: var(--bg-desk); border-left: 3px solid var(--border-hi);
@@ -895,15 +923,20 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   color: var(--ink); font-size: 12px; font-family: inherit;
 }
 
+.landscape-suspects-panel { display: none; }
+
 /* ============================================================
    LANDSCAPE MOBILE / TABLET / DESKTOP LAYOUT (Dupery Desk View)
-   Flush-right compact multi-chip Suspect Sidebar maximizing space!
+   Flush-right tabless compact multi-chip Suspect Sidebar!
    ============================================================ */
 @media (orientation: landscape) and (min-width: 600px), (min-width: 820px) {
   #app {
     max-width: 100%;
     width: 100%;
     padding-right: var(--safe-right);
+  }
+  #app:has(.game-shell) {
+    padding-bottom: var(--safe-bottom);
   }
   .screen {
     max-width: 780px;
@@ -916,7 +949,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
     gap: 5px;
-    padding: 4px 2px 4px 4px;
+    padding: 4px 0 4px 4px;
     align-items: start;
     height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
     overflow: hidden;
@@ -949,25 +982,18 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     min-height: 0;
     background: var(--surface);
     border: 1.5px solid var(--border-hi);
-    border-right-width: 1px;
-    border-radius: 10px 4px 4px 10px;
+    border-right: none;
+    border-radius: 10px 0 0 10px;
     overflow: hidden;
     box-shadow: var(--shadow);
   }
-  .game-right .tabs-bar {
-    border: none;
-    border-bottom: 1px solid var(--border);
-    border-radius: 0;
-    padding: 3px;
-    gap: 3px;
-    flex-shrink: 0;
-    background: var(--bg-desk);
+  .game-right .tabs-bar,
+  .game-right .portrait-drawer-panel {
+    display: none;
   }
-  .game-right .tab-btn {
-    padding: 5px 2px;
-    font-size: 10.5px;
-  }
-  .game-right .drawer-panel {
+  .game-right .landscape-suspects-panel {
+    display: flex;
+    flex-direction: column;
     border: none;
     border-radius: 0;
     padding: 5px 4px 6px 5px;
@@ -978,39 +1004,36 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     background: linear-gradient(180deg, #211a15 0%, #1a1410 100%);
   }
 
-  /* Compact Multi-Chip Suspect List in Landscape Right Sidebar (wrap whole chip!) */
-  .game-right .suspect-hint {
-    font-size: 9.5px !important;
-    margin-bottom: 4px !important;
-    line-height: 1.3;
+  /* Ultra-Compact Multi-Chip Suspect Grid in Landscape Right Sidebar (wrap whole chip!) */
+  .landscape-suspects-panel .suspect-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-content: flex-start;
   }
-  .game-right .suspect-group {
+  .landscape-suspects-panel .suspect-group {
     margin-bottom: 5px;
   }
-  .game-right .suspect-group-title {
-    font-size: 10.5px;
+  .landscape-suspects-panel .suspect-group:last-child {
+    margin-bottom: 0;
+  }
+  .landscape-suspects-panel .suspect-group-title {
+    font-size: 10px;
+    font-weight: 800;
     margin-bottom: 3px;
-    padding-bottom: 2px;
+    padding-bottom: 1px;
     border-bottom: 1px solid rgba(255,255,255,0.06);
   }
-  .game-right .suspect-grid {
-    gap: 3px;
-  }
-  .game-right .suspect-chip {
+  .landscape-suspects-panel .suspect-chip {
     padding: 2px 5px;
     font-size: 11px;
     border-radius: 5px;
     gap: 2px;
     line-height: 1.25;
   }
-  .game-right .suspect-chip .s-info-btn {
+  .landscape-suspects-panel .suspect-chip .s-info-btn {
     font-size: 10px;
     padding: 0 1px;
-  }
-
-  .game-right .log-list {
-    max-height: none;
-    height: 100%;
   }
 
   /* Compact board tiles in short landscape phone height */
@@ -1026,7 +1049,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-shell {
     grid-template-columns: 222px minmax(0, 1fr) minmax(248px, 34%);
     gap: 5px;
-    padding: 4px 2px 4px 4px;
+    padding: 4px 0 4px 4px;
   }
   .game-main-col {
     display: contents;
@@ -1050,15 +1073,34 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     -webkit-overflow-scrolling: touch;
     justify-content: flex-start;
   }
-  .game-center .board-wrap {
+  .game-center .banner {
+    order: 1;
     margin: 0 auto;
     width: 100%;
     max-width: 480px;
   }
+  .game-center .board-wrap {
+    order: 2;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 480px;
+  }
+  .game-center .hud-strip {
+    order: 3;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 480px;
+    padding: 4px 7px;
+    gap: 5px;
+  }
+  .game-center .hud-strip .rep-pip { width: 12px; height: 12px; font-size: 8.5px; }
+  .game-center .hud-strip .rep-label { font-size: 10.5px; margin-left: 3px; }
+  .game-center .hud-strip .ratio-strip { gap: 3px; }
+  .game-center .hud-strip .ratio-tag { font-size: 10.5px; padding: 1.5px 5px; }
   .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
   .game-left .hud-left { flex: 1 1 100%; }
   .game-left .hud-right { width: 100%; justify-content: space-between; }
-  .game-left .hud-strip { padding: 5px 7px; gap: 5px; }
+  .game-left .hud-icons { gap: 5px; }
   .game-left .inspector { padding: 7px 8px; }
   .game-left .inspector .insp-head .btn { white-space: nowrap; flex-shrink: 0; padding: 4px 7px; font-size: 11px; }
   .game-left .insp-actions .btn { min-width: 76px; padding: 7px 6px; font-size: 12px; }
@@ -1067,16 +1109,18 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-left .color-row { flex-wrap: wrap; }
   .game-left .color-swatch { flex: 0 0 calc(25% - 3px); max-width: none; height: 24px; }
   .game-left .pin-row { flex-wrap: wrap; gap: 4px; }
-  .game-left, .game-center, .game-right .drawer-panel {
+  .game-left .pin-btns { gap: 3px; width: 100%; justify-content: space-between; }
+  .game-left .pin-choice { padding: 3px 5px; font-size: 10.5px; flex: 1; text-align: center; }
+  .game-left, .game-center, .game-right .landscape-suspects-panel {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
 
   /* Crisp board fit inside ~390px phone landscape height */
   @media (max-height: 500px) {
-    .size-3 .tile { min-height: 92px; }
-    .size-4 .tile { min-height: 70px; }
-    .size-5 .tile { min-height: 56px; }
+    .size-3 .tile { min-height: 90px; }
+    .size-4 .tile { min-height: 67px; }
+    .size-5 .tile { min-height: 54px; }
   }
 }
 
@@ -5124,6 +5168,18 @@ function openCodex(tab = 'roles') {
   render();
 }
 
+function openLogModal() {
+  if (!APP.game) return;
+  APP.modal = { type: 'log' };
+  render();
+}
+
+function openQuirksModal() {
+  if (!APP.game || !APP.run) return;
+  APP.modal = { type: 'quirks' };
+  render();
+}
+
 function openQuickCaseModal() {
   const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
   APP.quickCfg.tier = Math.min(APP.quickCfg.tier, maxT);
@@ -5235,8 +5291,33 @@ function getTileVisual(g, tile) {
 // ============================================================
 // Render Functions
 // ============================================================
+const SCROLL_PRESERVE_SELECTORS = [
+  '.landscape-suspects-panel',
+  '.portrait-drawer-panel',
+  '.game-left',
+  '.game-center',
+  '.game-main-col',
+  '.log-list',
+];
+
 function render() {
   const root = document.getElementById('app');
+  const sameGameView =
+    APP.screen === 'game' &&
+    APP._lastRenderedScreen === 'game' &&
+    APP._lastRenderedGame === APP.game;
+
+  const savedScrolls = [];
+  const savedWinY = (sameGameView && typeof window !== 'undefined') ? (window.scrollY || 0) : 0;
+  if (sameGameView && root && root.querySelector) {
+    for (const sel of SCROLL_PRESERVE_SELECTORS) {
+      const el = root.querySelector(sel);
+      if (el && el.scrollTop > 0) {
+        savedScrolls.push([sel, el.scrollTop]);
+      }
+    }
+  }
+
   let html = '';
   if (APP.screen === 'home') html = renderHome();
   else if (APP.screen === 'leads') html = renderLeads();
@@ -5246,6 +5327,19 @@ function render() {
 
   if (APP.modal) html += renderModal();
   root.innerHTML = html;
+
+  APP._lastRenderedScreen = APP.screen;
+  APP._lastRenderedGame = APP.screen === 'game' ? APP.game : null;
+
+  if (savedScrolls.length && root && root.querySelector) {
+    for (const [sel, top] of savedScrolls) {
+      const el = root.querySelector(sel);
+      if (el) el.scrollTop = top;
+    }
+  }
+  if (sameGameView && savedWinY > 0 && typeof window !== 'undefined' && window.scrollTo && window.scrollY !== savedWinY) {
+    window.scrollTo(0, savedWinY);
+  }
 
   if (APP.screen === 'game' && APP.game) {
     attachBoardOverlay();
@@ -5648,35 +5742,15 @@ function renderGame() {
             </div>
           </div>
           <div class="hud-right">
-            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="APP.drawerTab='quirks';render()">
-              ⚡${activeQuirkCount}
-            </button>
-            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="openCodex('roles')">📖</button>
+            <div class="hud-icons">
+              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openLogModal()" title="案件日誌（${g.log.length}）" aria-label="案件日誌">📜</button>
+              <button class="btn btn-sm btn-ghost hud-icon-btn ${activeQuirkCount > 0 ? 'has-quirks' : ''}" onclick="openQuirksModal()" title="生效詞條（${activeQuirkCount}）" aria-label="生效詞條">⚡${activeQuirkCount > 0 ? `<span class="hud-icon-badge">${activeQuirkCount}</span>` : ''}</button>
+              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openCodex('roles')" title="角色圖鑑" aria-label="角色圖鑑">📖</button>
+            </div>
             <div class="hud-clock ${clockRinging ? 'ringing' : ''} ${hasQuirk(g,'Ticking Clock') && g.time >= 18 ? 'warn' : ''}"
                  title="${clockGlitch ? '時鐘受到詞條干擾！' : '已流逝時間'}">
               ${clockRinging ? '🔔' : '⏱️'} ${dispHour}h${clockGlitch && !g.revealAll ? '?' : ''}
             </div>
-          </div>
-        </div>
-
-        <!-- Rep & Ratio Strip -->
-        <div class="hud-strip">
-          <div class="rep-bar">
-            ${smokerHidden ? `
-              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
-            ` : `
-              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
-              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
-                ${repStatusZh(rawRepSt)}
-              </span>
-            `}
-          </div>
-          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
-            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
-            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
-            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
-            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
-            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
           </div>
         </div>
 
@@ -5743,10 +5817,31 @@ function renderGame() {
             </div>
           </div>
         </div>
+
+        <!-- Rep & Ratio Strip (below board in Landscape, below HUD in Portrait via order:2) -->
+        <div class="hud-strip">
+          <div class="rep-bar">
+            ${smokerHidden ? `
+              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
+            ` : `
+              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
+              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
+                ${repStatusZh(rawRepSt)}
+              </span>
+            `}
+          </div>
+          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
+            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
+            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
+            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
+            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
+            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Bottom Drawer (Portrait) / Right Vertical Suspect Sidebar (Landscape) -->
+    <!-- Bottom Drawer (Portrait) / Flush-Right Tabless Compact Suspect Sidebar (Landscape) -->
     <div class="game-right">
       <div class="game-sidebar-card">
         <div class="tabs-bar">
@@ -5760,9 +5855,12 @@ function renderGame() {
             ⚡ 詞條 (${activeQuirkCount})
           </button>
         </div>
-        <div class="drawer-panel">
-          ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g) :
+        <div class="drawer-panel portrait-drawer-panel">
+          ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g, true) :
             APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
+        </div>
+        <div class="drawer-panel landscape-suspects-panel">
+          ${renderSuspectsDrawer(g, false)}
         </div>
       </div>
     </div>
@@ -6118,7 +6216,7 @@ function renderInspector(g, tile) {
   `;
 }
 
-function renderSuspectsDrawer(g) {
+function renderSuspectsDrawer(g, showHint = true) {
   const classes = ['Innocent', 'Meddler', 'Underling', 'Traitor'];
   if (g.visibleSuspects.length === 0) {
     return `<div class="muted" style="text-align:center;padding:14px;font-size:12px">
@@ -6127,9 +6225,9 @@ function renderSuspectsDrawer(g) {
   }
   return `
     <div class="suspect-chips-view">
-      <div class="muted suspect-hint" style="font-size:10.5px;margin-bottom:7px">
+      ${showHint ? `<div class="muted suspect-hint" style="font-size:10.5px;margin-bottom:7px">
         點擊角色可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看技能
-      </div>
+      </div>` : ''}
       ${classes.map(cls => {
         const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
         if (list.length === 0) return '';
@@ -6143,7 +6241,7 @@ function renderSuspectsDrawer(g) {
                 const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
                 return `
                   <span class="suspect-chip chip-cls-${cls} mark-${mk}">
-                    <button onclick="cycleSuspectMark('${id}')">${mkSym}${r.glyph} ${esc(r.zh)}</button>
+                    <button class="cls-${cls}" onclick="cycleSuspectMark('${id}')">${mkSym}${r.glyph} ${esc(r.zh)}</button>
                     <button class="s-info-btn" onclick="openRoleModal('${id}')">ⓘ</button>
                   </span>
                 `;
@@ -6335,6 +6433,20 @@ function renderModal() {
   else if (mod.type === 'codex') {
     title = '📖 辦公室完整圖鑑（The Office）';
     body = renderCodexBody();
+  }
+  else if (mod.type === 'log') {
+    const g = APP.game;
+    if (!g) return '';
+    title = `📜 案件日誌（${g.log.length}）`;
+    body = renderLogDrawer(g);
+  }
+  else if (mod.type === 'quirks') {
+    const g = APP.game;
+    const run = APP.run;
+    if (!g || !run) return '';
+    const activeQuirkCount = g.quirks.length + (g.publicUnrest ? 1 : 0);
+    title = `⚡ 生效詞條（${activeQuirkCount}）`;
+    body = renderQuirksDrawer(g, run);
   }
   else if (mod.type === 'quick') {
     const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
