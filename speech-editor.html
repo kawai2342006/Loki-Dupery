@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dupery · 辦公室 — 外置角色句子編輯器（直接修改 index.html）</title>
+<style>
+:root {
+  --bg: #120e0b;
+  --bg-desk: #191410;
+  --surface: #211b15;
+  --surface-2: #2b231b;
+  --surface-3: #362c22;
+  --border: #43372b;
+  --border-hi: #665341;
+  --ink: #f3ecdd;
+  --ink-dim: #bbaea0;
+  --ink-muted: #8b7e70;
+  --gold: #dfb152;
+  --gold-dim: #9c7934;
+  --inn: #53a9ec;
+  --med: #eba03b;
+  --und: #e55850;
+  --tra: #be72f5;
+  --good: #4eb872;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(circle at top, #1f1813 0%, var(--bg) 70%);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+button {
+  font-family: inherit; cursor: pointer; border: none; background: none; color: inherit;
+}
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+code {
+  font-family: var(--font-mono); font-size: 0.92em;
+  background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; color: var(--gold);
+}
+
+/* Top Sticky Header */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(18, 14, 11, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hi);
+  padding: 10px 16px;
+}
+.topbar-inner {
+  max-width: 1040px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; flex-direction: column; }
+.brand-title { font-size: 17px; font-weight: 900; color: var(--gold); letter-spacing: 0.3px; }
+.brand-sub { font-size: 11.5px; color: var(--ink-dim); }
+.top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink);
+  transition: transform 0.06s, background 0.12s, border-color 0.12s;
+}
+.btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--gold-dim); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn-primary {
+  background: linear-gradient(180deg, #e7bc5d 0%, #c49234 100%);
+  color: #1c1308; border-color: #f3d284;
+}
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #efc76e 0%, #cf9d3e 100%); }
+.btn-good {
+  background: linear-gradient(180deg, #4eb872 0%, #348a51 100%);
+  color: #081e10; border-color: #7ee3a0;
+}
+.btn-good:hover:not(:disabled) { background: linear-gradient(180deg, #5cc780 0%, #3d9a5c 100%); }
+.btn-danger {
+  background: rgba(229,88,80,0.18); border-color: rgba(229,88,80,0.55); color: #ffb9b5;
+}
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--ink-dim); }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 16px 16px 48px; }
+
+/* Status toast / banner */
+.status-bar {
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 13px; border-radius: 10px; margin-bottom: 14px;
+  font-size: 13px; font-weight: 700;
+  background: rgba(78,184,114,0.14); border: 1px solid rgba(78,184,114,0.48); color: #ccf7da;
+}
+.status-bar.show { display: flex; }
+.status-bar.err { background: rgba(229,88,80,0.16); border-color: rgba(229,88,80,0.55); color: #ffc5c0; }
+.status-bar.warn { background: rgba(223,177,82,0.15); border-color: rgba(223,177,82,0.52); color: #fce4a8; }
+
+/* Landing / Dropzone */
+.dropzone {
+  background: var(--surface);
+  border: 2px dashed var(--border-hi);
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone.dragover {
+  border-color: var(--gold);
+  background: #2b2217;
+}
+.dropzone-icon { font-size: 46px; margin-bottom: 10px; }
+.dropzone h2 { font-size: 20px; color: var(--gold); margin-bottom: 6px; }
+.dropzone p { font-size: 13.5px; color: var(--ink-dim); max-width: 580px; margin: 0 auto 18px; }
+.dropzone-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.workflow-steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+  max-width: 760px; margin: 18px auto 0; text-align: left;
+}
+.step-box {
+  background: var(--bg-desk); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 12px; font-size: 12px; color: var(--ink-dim);
+}
+.step-box strong { display: block; color: var(--gold); font-size: 13px; margin-bottom: 3px; }
+
+/* Workspace */
+.file-meta-card {
+  background: var(--surface); border: 1px solid var(--border-hi);
+  border-radius: 12px; padding: 11px 14px; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.meta-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-dim);
+}
+.pill-gold { background: rgba(223,177,82,0.18); border-color: rgba(223,177,82,0.48); color: var(--gold); }
+.pill-good { background: rgba(78,184,114,0.18); border-color: rgba(78,184,114,0.48); color: #83e6a4; }
+.pill-Innocent  { background: rgba(83,169,236,0.16); border-color: rgba(83,169,236,0.45); color: var(--inn); }
+.pill-Meddler   { background: rgba(235,160,59,0.16); border-color: rgba(235,160,59,0.45); color: var(--med); }
+.pill-Underling { background: rgba(229,88,80,0.16);  border-color: rgba(229,88,80,0.45);  color: var(--und); }
+.pill-Traitor   { background: rgba(190,114,245,0.16);border-color: rgba(190,114,245,0.45);color: var(--tra); }
+
+/* Controls */
+.controls-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; margin-bottom: 14px;
+}
+.search-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+.search-input {
+  flex: 1; min-width: 220px;
+  padding: 9px 12px; border-radius: 9px;
+  border: 1px solid var(--border-hi); background: var(--bg-desk);
+  color: var(--ink); font-size: 14px; font-family: inherit;
+}
+.search-input:focus { outline: none; border-color: var(--gold); }
+.filter-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.filter-row:last-child { margin-bottom: 0; }
+.chip-btn {
+  padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-dim);
+}
+.chip-btn.active {
+  background: rgba(223,177,82,0.22); border-color: var(--gold); color: var(--gold);
+}
+
+/* JSON IO Panel */
+.io-panel {
+  display: none; background: var(--bg-desk); border: 1px solid var(--border-hi);
+  border-radius: 11px; padding: 12px; margin-bottom: 14px;
+}
+.io-panel.show { display: block; }
+.io-textarea {
+  width: 100%; min-height: 120px; padding: 9px 10px; border-radius: 8px;
+  border: 1px solid var(--border-hi); background: #0f0b09; color: var(--ink);
+  font-family: var(--font-mono); font-size: 12px; resize: vertical;
+}
+
+/* Role Cards Grid */
+.role-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px;
+}
+@media (max-width: 540px) {
+  .role-grid { grid-template-columns: 1fr; }
+}
+.role-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 13px;
+  display: flex; flex-direction: column;
+}
+.role-card.has-mod { border-color: rgba(223,177,82,0.72); box-shadow: 0 0 0 1px rgba(223,177,82,0.18); }
+.role-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.role-name { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+.role-en { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+.role-desc {
+  font-size: 11.5px; color: var(--ink-dim); margin-top: 4px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+
+.item-box {
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+}
+.item-box:first-of-type { margin-top: 7px; padding-top: 2px; border-top: none; }
+.item-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;
+}
+.item-label {
+  font-size: 12px; font-weight: 800; color: var(--ink);
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.item-key { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); font-weight: 500; }
+.mod-badge {
+  font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+  background: rgba(223,177,82,0.22); color: var(--gold); border: 1px solid rgba(223,177,82,0.5);
+}
+.vars-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+.var-chip {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 5px;
+  background: var(--surface-2); color: var(--inn); border: 1px solid rgba(83,169,236,0.42);
+}
+.var-chip:hover { background: rgba(83,169,236,0.22); }
+
+.speech-inp, .speech-ta {
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border-hi); background: var(--bg-desk); color: var(--ink);
+  font-family: inherit; font-size: 13.5px; line-height: 1.45;
+}
+.speech-inp:focus, .speech-ta:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(223,177,82,0.18);
+}
+.item-box.is-mod .speech-inp, .item-box.is-mod .speech-ta {
+  border-color: rgba(223,177,82,0.8); background: #261f16;
+}
+.speech-ta { min-height: 98px; resize: vertical; }
+
+.preview-line {
+  margin-top: 5px; padding: 5px 8px; border-radius: 6px;
+  background: rgba(243,236,221,0.09); border-left: 3px solid var(--gold);
+  font-size: 12px; color: #f3ecdd; word-break: break-word;
+}
+.orig-line {
+  margin-top: 4px; font-size: 11px; color: var(--ink-muted); word-break: break-word;
+}
+
+/* Git Helper Footer */
+.git-card {
+  margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.git-cmd {
+  margin-top: 7px; padding: 9px 11px; border-radius: 8px;
+  background: #0f0b09; border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 12px; color: #83e6a4;
+  overflow-x: auto; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-title">✏️ Dupery 外置角色句子編輯器</div>
+      <div class="brand-sub">直接讀取並修改 index.html 內的預設台詞，Push 上 GitHub 後手機自動套用</div>
+    </div>
+    <div class="top-actions" id="top-actions">
+      <button class="btn btn-primary" onclick="openIndexFile()">📂 開啟 index.html</button>
+      <button class="btn btn-good" id="btn-save-direct" style="display:none" onclick="saveDirectToFile()" disabled>💾 直接覆寫儲存</button>
+      <button class="btn btn-primary" id="btn-download" style="display:none" onclick="downloadPatchedHtml()" disabled>⬇️ 下載新 index.html</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="status-bar" id="status-bar">
+    <span id="status-text"></span>
+    <button class="btn btn-sm btn-ghost" onclick="hideStatus()">✕</button>
+  </div>
+
+  <!-- Hidden fallback file input -->
+  <input type="file" id="hidden-file-input" accept=".html,text/html" style="display:none" onchange="onFallbackFilePicked(this)" />
+
+  <!-- Landing / Dropzone -->
+  <div id="landing-view" class="dropzone">
+    <div class="dropzone-icon">📁</div>
+    <h2>載入你的 <code>index.html</code> 開始核對及修改角色台詞</h2>
+    <p>
+      此工具 100% 離線運行於本機瀏覽器。它只會精準更新 <code>index.html</code> 內的 <code>SPEECH_CATALOG</code> 區塊，完全不會動到遊戲程式碼。
+    </p>
+    <div class="dropzone-btns">
+      <button class="btn btn-primary" onclick="openIndexFile()">📂 選擇本機 index.html（Chrome/Edge 可直接覆寫儲存）</button>
+      <button class="btn" onclick="tryFetchSameDir()">🔄 嘗試載入同目錄 index.html</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink-muted)">亦可直接把 <code>index.html</code> 拖曳放到此視窗中</div>
+
+    <div class="workflow-steps">
+      <div class="step-box">
+        <strong>1. 開啟 index.html</strong>
+        用 Chrome / Edge 點「選擇本機 index.html」，即可授權直接覆寫原檔；其他瀏覽器則可一鍵下載覆蓋。
+      </div>
+      <div class="step-box">
+        <strong>2. 核對與修改台詞</strong>
+        支援搜尋角色、即時預覽變數代入，亦可匯入你在手機遊戲內匯出的 JSON 一次套用！
+      </div>
+      <div class="step-box">
+        <strong>3. 儲存並 Push 上 GitHub</strong>
+        儲存回 <code>index.html</code> 後 <code>git push</code>，你的手機開啟新版即自動套用全部新句子。
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Workspace -->
+  <div id="editor-view" style="display:none">
+    <div class="file-meta-card">
+      <div class="meta-pills">
+        <span class="pill pill-gold" id="meta-filename">📄 index.html</span>
+        <span class="pill" id="meta-counts">36 角色 · 68 句</span>
+        <span class="pill pill-good" id="meta-mod-pill">已修改 0 句</span>
+        <span class="pill" id="meta-mode-pill">模式：下載覆蓋</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button class="btn btn-sm" onclick="toggleIoPanel('import')">📥 匯入遊戲 JSON</button>
+        <button class="btn btn-sm" onclick="toggleIoPanel('export')">📋 匯出 JSON</button>
+        <button class="btn btn-sm btn-danger" id="btn-reset-all" onclick="resetAllEdits()" disabled>↺ 還原本次所有修改</button>
+      </div>
+    </div>
+
+    <!-- Import / Export Panel -->
+    <div class="io-panel" id="io-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:var(--gold);font-size:13px" id="io-title"></strong>
+        <button class="btn btn-sm btn-ghost" onclick="toggleIoPanel(null)">收起</button>
+      </div>
+      <textarea class="io-textarea" id="io-textarea"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" id="io-btns"></div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="controls-card">
+      <div class="search-row">
+        <input class="search-input" id="search-input" type="text"
+          placeholder="搜尋角色中文名、英文 ID、技能說明或台詞內容…"
+          oninput="onSearchChange(this.value)" />
+        <button class="btn btn-sm" id="btn-only-mod" onclick="toggleOnlyModified()">僅顯示已修改 (0)</button>
+      </div>
+      <div class="filter-row" id="cls-filters"></div>
+      <div class="filter-row" id="tier-filters"></div>
+    </div>
+
+    <div id="list-summary" style="font-size:12px;color:var(--ink-muted);margin-bottom:8px"></div>
+    <div class="role-grid" id="role-grid"></div>
+
+    <!-- Git Push Helper -->
+    <div class="git-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong style="color:var(--gold);font-size:13px">🚀 修改完 index.html 後，Push 到 GitHub 指令參考</strong>
+        <button class="btn btn-sm" onclick="copyGitCmd()">📋 複製指令</button>
+      </div>
+      <div class="git-cmd" id="git-cmd">git add index.html &amp;&amp; git commit -m "Update role dialogue lines" &amp;&amp; git push</div>
+      <div style="font-size:11.5px;color:var(--ink-dim);margin-top:6px">
+        💡 提醒：如果手機瀏覽器之前曾用「遊戲內編輯器」單獨改過某一句，手機端優先顯示本機自定義；若想全部以最新 <code>index.html</code> 為準，在手機遊戲內按一次「全部還原」即可。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLASS_ZH = {
+  Innocent: '老實人',
+  Meddler: '攪局者',
+  Underling: '爪牙',
+  Traitor: '叛徒',
+};
+
+const STATE = {
+  fileHandle: null,
+  fileName: 'index.html',
+  rawHtml: '',
+  sliceStart: -1,
+  sliceEnd: -1,
+  hasMarkers: false,
+  rolesMap: {},
+  catalog: [],       // working copy
+  originalDefs: {},  // key -> original def from loaded index.html
+  itemMap: {},       // key -> item ref
+  search: '',
+  clsFilter: 'ALL',
+  tierFilter: 0,
+  onlyMod: false,
+  ioMode: null,
+};
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function safeId(k) {
+  return String(k).replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+function showStatus(msg, kind = 'ok') {
+  const bar = document.getElementById('status-bar');
+  const txt = document.getElementById('status-text');
+  bar.className = 'status-bar show' + (kind === 'err' ? ' err' : kind === 'warn' ? ' warn' : '');
+  txt.textContent = msg;
+}
+function hideStatus() {
+  document.getElementById('status-bar').className = 'status-bar';
+}
+
+// ============================================================
+// Parsing & Surgical Patching of index.html
+// ============================================================
+function parseIndexHtml(htmlText) {
+  const START_MARK = '/* __SPEECH_CATALOG_START__ */';
+  const END_MARK = '/* __SPEECH_CATALOG_END__ */';
+
+  let sliceStart = -1;
+  let sliceEnd = -1;
+  let hasMarkers = false;
+  let catalogBlock = '';
+
+  const sIdx = htmlText.indexOf(START_MARK);
+  const eIdx = htmlText.indexOf(END_MARK);
+  if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+    hasMarkers = true;
+    sliceStart = sIdx + START_MARK.length;
+    sliceEnd = eIdx;
+    catalogBlock = htmlText.slice(sliceStart, sliceEnd);
+  } else {
+    // Fallback for older index.html without markers
+    const m = htmlText.match(/const SPEECH_CATALOG\s*=\s*\[[\s\S]*?\n\];/);
+    if (!m) throw new Error('找不到 SPEECH_CATALOG 區塊！請確認你載入的是最新版本的 Dupery index.html。');
+    sliceStart = m.index;
+    sliceEnd = m.index + m[0].length;
+    catalogBlock = m[0];
+  }
+
+  let catalog;
+  try {
+    catalog = (new Function(catalogBlock + '\nreturn SPEECH_CATALOG;'))();
+  } catch (e) {
+    throw new Error('解析 SPEECH_CATALOG 失敗：' + e.message);
+  }
+  if (!Array.isArray(catalog) || catalog.length === 0) {
+    throw new Error('SPEECH_CATALOG 格式異常或為空。');
+  }
+
+  // Also parse ROLES metadata (optional, graceful fallback if not found)
+  let rolesMap = {};
+  const rm = htmlText.match(/const ROLES\s*=\s*\{[\s\S]*?\n\};\r?\n\r?\nconst ROLE_LIST/);
+  if (rm) {
+    try {
+      const rolesCode = rm[0].replace(/\r?\n\r?\nconst ROLE_LIST$/, '');
+      rolesMap = (new Function(rolesCode + '\nreturn ROLES;'))();
+    } catch {}
+  }
+
+  return { sliceStart, sliceEnd, hasMarkers, catalog, rolesMap };
+}
+
+function serializeSpeechCatalog(catalog) {
+  const lines = ['const SPEECH_CATALOG = ['];
+  for (const entry of catalog) {
+    lines.push('  {');
+    lines.push('    roleId: ' + JSON.stringify(entry.roleId) + ',');
+    lines.push('    items: [');
+    for (const item of entry.items) {
+      const parts = [
+        'key: ' + JSON.stringify(item.key),
+        'label: ' + JSON.stringify(item.label),
+        'vars: ' + JSON.stringify(item.vars || []),
+      ];
+      if (item.multiline) parts.push('multiline: true');
+      parts.push('def: ' + JSON.stringify(item.def));
+      parts.push('sample: ' + JSON.stringify(item.sample || {}));
+      lines.push('      { ' + parts.join(', ') + ' },');
+    }
+    lines.push('    ],');
+    lines.push('  },');
+  }
+  lines.push('];');
+  const code = lines.join('\n');
+
+  // Self-verify generated JS before returning!
+  const check = (new Function(code + '\nreturn SPEECH_CATALOG;'))();
+  if (!Array.isArray(check) || check.length !== catalog.length) {
+    throw new Error('生成後的 SPEECH_CATALOG 驗證失敗！');
+  }
+  return code;
+}
+
+function buildPatchedHtml() {
+  const serialized = serializeSpeechCatalog(STATE.catalog);
+  const replacement = STATE.hasMarkers ? ('\n' + serialized + '\n') : serialized;
+  return STATE.rawHtml.slice(0, STATE.sliceStart) + replacement + STATE.rawHtml.slice(STATE.sliceEnd);
+}
+
+// ============================================================
+// File Loading & Saving
+// ============================================================
+function loadHtmlIntoEditor(htmlText, fileName, fileHandle = null) {
+  try {
+    const parsed = parseIndexHtml(htmlText);
+    STATE.fileHandle = fileHandle;
+    STATE.fileName = fileName || 'index.html';
+    STATE.rawHtml = htmlText;
+    STATE.sliceStart = parsed.sliceStart;
+    STATE.sliceEnd = parsed.sliceEnd;
+    STATE.hasMarkers = parsed.hasMarkers;
+    STATE.rolesMap = parsed.rolesMap;
+    STATE.catalog = JSON.parse(JSON.stringify(parsed.catalog));
+    STATE.originalDefs = {};
+    STATE.itemMap = {};
+    let totalItems = 0;
+    for (const entry of STATE.catalog) {
+      for (const item of entry.items) {
+        STATE.originalDefs[item.key] = item.def;
+        STATE.itemMap[item.key] = item;
+        totalItems++;
+      }
+    }
+    STATE.search = '';
+    STATE.clsFilter = 'ALL';
+    STATE.tierFilter = 0;
+    STATE.onlyMod = false;
+    STATE.ioMode = null;
+
+    document.getElementById('landing-view').style.display = 'none';
+    document.getElementById('editor-view').style.display = 'block';
+    document.getElementById('btn-download').style.display = 'inline-flex';
+    document.getElementById('btn-download').disabled = false;
+
+    const btnDirect = document.getElementById('btn-save-direct');
+    if (fileHandle) {
+      btnDirect.style.display = 'inline-flex';
+      btnDirect.disabled = false;
+      document.getElementById('meta-mode-pill').textContent = '模式：可直接覆寫原檔 ✓';
+    } else {
+      btnDirect.style.display = 'none';
+      document.getElementById('meta-mode-pill').textContent = '模式：下載覆蓋';
+    }
+
+    document.getElementById('meta-filename').textContent = '📄 ' + STATE.fileName;
+    document.getElementById('meta-counts').textContent = `${STATE.catalog.length} 發言角色 · ${totalItems} 句台詞`;
+    document.getElementById('search-input').value = '';
+
+    renderFilters();
+    renderRoleGrid();
+    syncModCounters();
+    showStatus(`✓ 成功載入 ${STATE.fileName}（${STATE.catalog.length} 名角色、${totalItems} 句台詞）`, 'ok');
+  } catch (e) {
+    showStatus('❌ ' + (e.message || '載入失敗'), 'err');
+  }
+}
+
+async function openIndexFile() {
+  if (typeof window.showOpenFilePicker === 'function') {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{ description: 'HTML 檔案', accept: { 'text/html': ['.html', '.htm'] } }],
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      loadHtmlIntoEditor(text, file.name, handle);
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      // Fallback to classic input if picker fails
+    }
+  }
+  const inp = document.getElementById('hidden-file-input');
+  inp.value = '';
+  inp.click();
+}
+
+function onFallbackFilePicked(inp) {
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadHtmlIntoEditor(String(reader.result || ''), file.name, null);
+  reader.onerror = () => showStatus('❌ 讀取檔案失敗', 'err');
+  reader.readAsText(file, 'utf-8');
+}
+
+async function tryFetchSameDir() {
+  try {
+    const res = await fetch('./index.html', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    loadHtmlIntoEditor(text, 'index.html', null);
+  } catch (e) {
+    showStatus('⚠️ 瀏覽器安全限制不允許 file:// 自動讀取同目錄檔案，請按上方「選擇本機 index.html」或直接將 index.html 拖入視窗。', 'warn');
+  }
+}
+
+async function saveDirectToFile() {
+  if (!STATE.fileHandle) {
+    downloadPatchedHtml();
+    return;
+  }
+  try {
+    const patched = buildPatchedHtml();
+    const writable = await STATE.fileHandle.createWritable();
+    await writable.write(patched);
+    await writable.close();
+    // Refresh baseline so modified counter resets cleanly to 0!
+    loadHtmlIntoEditor(patched, STATE.fileName, STATE.fileHandle);
+    showStatus(`💾 已直接覆寫儲存回 ${STATE.fileName}！現在可以 git commit & push 上 GitHub。`, 'ok');
+  } catch (e) {
+    showStatus('❌ 直接覆寫失敗：' + (e.message || e) + '（可改用「下載新 index.html」）', 'err');
+  }
+}
+
+function downloadPatchedHtml() {
+  try {
+    const patched = buildPatchedHtml();
+    const blob = new Blob([patched], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = STATE.fileName || 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showStatus(`⬇️ 已下載修改後的 ${a.download}，覆蓋原檔案後即可 Push 上 GitHub！`, 'ok');
+  } catch (e) {
+    showStatus('❌ 產生檔案失敗：' + (e.message || e), 'err');
+  }
+}
+
+// Drag & drop support anywhere on page
+document.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  const dz = document.getElementById('landing-view');
+  if (dz) dz.classList.add('dragover');
+});
+document.addEventListener('dragleave', (e) => {
+  if (e.relatedTarget === null) {
+    const dz = document.getElementById('landing-view');
+    if (dz) dz.classList.remove('dragover');
+  }
+});
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const dz = document.getElementById('landing-view');
+  if (dz) dz.classList.remove('dragover');
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadHtmlIntoEditor(String(reader.result || ''), file.name, null);
+  reader.readAsText(file, 'utf-8');
+});
+
+// ============================================================
+// Editing, Preview & Filters
+// ============================================================
+function countModified() {
+  let c = 0;
+  for (const k of Object.keys(STATE.itemMap)) {
+    if (STATE.itemMap[k].def !== STATE.originalDefs[k]) c++;
+  }
+  return c;
+}
+
+function formatPreview(item) {
+  if (item.multiline) {
+    const lines = String(item.def || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return `共 ${lines.length} 句隨機池 · 例：「${lines[0] || ''}」`;
+  }
+  const sample = item.sample || {};
+  return String(item.def || '').replace(/\{(\w+)\}/g, (m, k) => (sample[k] !== undefined ? String(sample[k]) : m));
+}
+
+function syncModCounters() {
+  const n = countModified();
+  const pill = document.getElementById('meta-mod-pill');
+  if (pill) {
+    pill.textContent = `已修改 ${n} 句`;
+    pill.className = 'pill ' + (n > 0 ? 'pill-gold' : 'pill-good');
+  }
+  const btnOnly = document.getElementById('btn-only-mod');
+  if (btnOnly) {
+    btnOnly.textContent = `僅顯示已修改 (${n})`;
+    btnOnly.className = 'btn btn-sm ' + (STATE.onlyMod ? 'btn-primary' : '');
+  }
+  const btnRst = document.getElementById('btn-reset-all');
+  if (btnRst) btnRst.disabled = (n === 0);
+}
+
+function renderFilters() {
+  const clsEl = document.getElementById('cls-filters');
+  clsEl.innerHTML = ['ALL', 'Innocent', 'Meddler', 'Underling', 'Traitor'].map(c => `
+    <button class="chip-btn ${STATE.clsFilter === c ? 'active' : ''}" onclick="setClsFilter('${c}')">
+      ${c === 'ALL' ? '全部陣營' : CLASS_ZH[c]}
+    </button>
+  `).join('');
+
+  const tierEl = document.getElementById('tier-filters');
+  tierEl.innerHTML = `
+    <button class="chip-btn ${STATE.tierFilter === 0 ? 'active' : ''}" onclick="setTierFilter(0)">全階級</button>
+    ${[1,2,3,4,5,6,7,8,9].map(t => `
+      <button class="chip-btn ${STATE.tierFilter === t ? 'active' : ''}" onclick="setTierFilter(${t})">T${t}</button>
+    `).join('')}
+  `;
+}
+
+function setClsFilter(c) { STATE.clsFilter = c; renderFilters(); renderRoleGrid(); }
+function setTierFilter(t) { STATE.tierFilter = t; renderFilters(); renderRoleGrid(); }
+function toggleOnlyModified() { STATE.onlyMod = !STATE.onlyMod; syncModCounters(); renderRoleGrid(); }
+function onSearchChange(v) { STATE.search = v; renderRoleGrid(); }
+
+function renderRoleGrid() {
+  const q = STATE.search.trim().toLowerCase();
+  const list = STATE.catalog.filter(entry => {
+    const r = STATE.rolesMap[entry.roleId] || { zh: entry.roleId, cls: 'Innocent', tier: 1, glyph: '💬', desc: '' };
+    if (STATE.clsFilter !== 'ALL' && r.cls !== STATE.clsFilter) return false;
+    if (STATE.tierFilter > 0 && r.tier !== STATE.tierFilter) return false;
+    if (STATE.onlyMod && !entry.items.some(it => it.def !== STATE.originalDefs[it.key])) return false;
+    if (q) {
+      const hay = [
+        entry.roleId, r.zh, r.desc,
+        ...entry.items.map(it => it.key),
+        ...entry.items.map(it => it.label),
+        ...entry.items.map(it => it.def),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('list-summary').textContent =
+    `顯示 ${list.length} / ${STATE.catalog.length} 名發言角色（點擊藍色變數按鈕可直接插入佔位符）`;
+
+  const grid = document.getElementById('role-grid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--ink-muted)">沒有符合條件的角色台詞。</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(entry => {
+    const r = STATE.rolesMap[entry.roleId] || { zh: entry.roleId, cls: 'Innocent', tier: 1, glyph: '💬', desc: '' };
+    const roleHasMod = entry.items.some(it => it.def !== STATE.originalDefs[it.key]);
+    const rSid = safeId(entry.roleId);
+    return `
+      <div class="role-card ${roleHasMod ? 'has-mod' : ''}" id="rc-${rSid}">
+        <div class="role-head">
+          <div class="role-name">
+            <span>${r.glyph || '💬'}</span>
+            <span>${esc(r.zh)}</span>
+            <span class="role-en">${esc(entry.roleId)}</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <span class="pill pill-${r.cls}">${CLASS_ZH[r.cls] || r.cls}</span>
+            <span class="pill pill-gold">T${r.tier}</span>
+          </div>
+        </div>
+        ${r.desc ? `<div class="role-desc">${esc(r.desc)}</div>` : ''}
+        ${entry.items.map(item => {
+          const sid = safeId(item.key);
+          const isMod = item.def !== STATE.originalDefs[item.key];
+          return `
+            <div class="item-box ${isMod ? 'is-mod' : ''}" id="ib-${sid}">
+              <div class="item-head">
+                <div class="item-label">
+                  <span>${esc(item.label)}</span>
+                  <span class="item-key">${esc(item.key)}</span>
+                  <span class="mod-badge" id="mb-${sid}" style="${isMod ? '' : 'display:none'}">已修改</span>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="rb-${sid}" style="padding:2px 8px;font-size:11px"
+                  ${isMod ? '' : 'disabled'} onclick="resetOne('${item.key}')">↺ 還原</button>
+              </div>
+              ${item.vars && item.vars.length ? `
+                <div class="vars-row">
+                  <span style="font-size:11px;color:var(--ink-muted)">可用變數：</span>
+                  ${item.vars.map(v => `<button type="button" class="var-chip" onclick="insertVar('${item.key}','${v}')">{${esc(v)}}</button>`).join('')}
+                </div>
+              ` : ''}
+              ${item.multiline ? `
+                <textarea class="speech-ta" id="in-${sid}" oninput="onItemEdit('${item.key}', this.value)">${esc(item.def)}</textarea>
+              ` : `
+                <input class="speech-inp" id="in-${sid}" type="text" value="${esc(item.def)}" oninput="onItemEdit('${item.key}', this.value)" />
+              `}
+              <div class="preview-line">
+                <strong style="color:var(--gold)">預覽：</strong><span id="pv-${sid}">${esc(formatPreview(item))}</span>
+              </div>
+              <div class="orig-line" id="og-${sid}" style="${isMod ? '' : 'display:none'}">
+                原本：${esc(STATE.originalDefs[item.key])}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function onItemEdit(key, val) {
+  const item = STATE.itemMap[key];
+  if (!item) return;
+  item.def = val;
+  syncOneItemDom(key);
+  syncModCounters();
+}
+
+function syncOneItemDom(key) {
+  const item = STATE.itemMap[key];
+  const sid = safeId(key);
+  const isMod = item.def !== STATE.originalDefs[key];
+  const pv = document.getElementById('pv-' + sid);
+  if (pv) pv.textContent = formatPreview(item);
+  const mb = document.getElementById('mb-' + sid);
+  if (mb) mb.style.display = isMod ? '' : 'none';
+  const rb = document.getElementById('rb-' + sid);
+  if (rb) rb.disabled = !isMod;
+  const og = document.getElementById('og-' + sid);
+  if (og) og.style.display = isMod ? '' : 'none';
+  const ib = document.getElementById('ib-' + sid);
+  if (ib) ib.classList.toggle('is-mod', isMod);
+
+  // Update parent role card highlight
+  const entry = STATE.catalog.find(e => e.items.some(i => i.key === key));
+  if (entry) {
+    const rc = document.getElementById('rc-' + safeId(entry.roleId));
+    if (rc) rc.classList.toggle('has-mod', entry.items.some(i => i.def !== STATE.originalDefs[i.key]));
+  }
+}
+
+function insertVar(key, v) {
+  const inp = document.getElementById('in-' + safeId(key));
+  if (!inp) return;
+  const token = '{' + v + '}';
+  const st = typeof inp.selectionStart === 'number' ? inp.selectionStart : inp.value.length;
+  const en = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : inp.value.length;
+  inp.value = inp.value.slice(0, st) + token + inp.value.slice(en);
+  inp.focus();
+  try { inp.setSelectionRange(st + token.length, st + token.length); } catch {}
+  onItemEdit(key, inp.value);
+}
+
+function resetOne(key) {
+  const item = STATE.itemMap[key];
+  if (!item) return;
+  item.def = STATE.originalDefs[key];
+  const inp = document.getElementById('in-' + safeId(key));
+  if (inp) inp.value = item.def;
+  syncOneItemDom(key);
+  syncModCounters();
+}
+
+function resetAllEdits() {
+  if (!confirm('確定還原本次尚未儲存的所有修改？')) return;
+  for (const k of Object.keys(STATE.itemMap)) {
+    STATE.itemMap[k].def = STATE.originalDefs[k];
+  }
+  renderRoleGrid();
+  syncModCounters();
+  showStatus('↺ 已還原本次所有修改。', 'warn');
+}
+
+// ============================================================
+// JSON Import / Export (Compatible with In-Game Speech Editor!)
+// ============================================================
+function toggleIoPanel(mode) {
+  STATE.ioMode = (STATE.ioMode === mode) ? null : mode;
+  const panel = document.getElementById('io-panel');
+  const title = document.getElementById('io-title');
+  const ta = document.getElementById('io-textarea');
+  const btns = document.getElementById('io-btns');
+
+  if (!STATE.ioMode) {
+    panel.classList.remove('show');
+    return;
+  }
+  panel.classList.add('show');
+
+  if (STATE.ioMode === 'export') {
+    const obj = {};
+    for (const k of Object.keys(STATE.itemMap)) {
+      obj[k] = STATE.itemMap[k].def;
+    }
+    title.textContent = '📋 匯出目前全部 68 句台詞為 JSON（或複製給手機遊戲匯入）';
+    ta.readOnly = true;
+    ta.value = JSON.stringify(obj, null, 2);
+    btns.innerHTML = `
+      <button class="btn btn-sm btn-primary" onclick="copyIoTextarea()">📄 複製 JSON</button>
+      <button class="btn btn-sm" onclick="exportModifiedOnly()">僅匯出已修改項目</button>
+    `;
+  } else {
+    title.textContent = '📥 貼上從遊戲內匯出的 JSON，一次套用到此 index.html';
+    ta.readOnly = false;
+    ta.value = '';
+    ta.placeholder = '貼上 JSON，例如：\n{\n  "doppelganger.bad": "事情不太對勁。",\n  "therapist.count": "我有 {n} 位邪惡的客戶。"\n}';
+    btns.innerHTML = `
+      <button class="btn btn-sm btn-good" onclick="applyJsonImport()">✓ 匯入並套用到編輯器</button>
+    `;
+  }
+}
+
+function exportModifiedOnly() {
+  const obj = {};
+  for (const k of Object.keys(STATE.itemMap)) {
+    if (STATE.itemMap[k].def !== STATE.originalDefs[k]) obj[k] = STATE.itemMap[k].def;
+  }
+  document.getElementById('io-textarea').value = JSON.stringify(obj, null, 2);
+  showStatus(`已切換為僅匯出已修改項目（共 ${Object.keys(obj).length} 句）。`, 'ok');
+}
+
+function copyIoTextarea() {
+  const ta = document.getElementById('io-textarea');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => showStatus('✓ 已複製 JSON 到剪貼簿！', 'ok'));
+  } else {
+    ta.select();
+    showStatus('已全選文字框，請按 Ctrl+C 複製。', 'warn');
+  }
+}
+
+function applyJsonImport() {
+  const raw = document.getElementById('io-textarea').value.trim();
+  if (!raw) return showStatus('⚠️ 請先貼上 JSON 內容。', 'warn');
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('JSON 格式必須為物件 { "key": "台詞" }');
+    }
+    let applied = 0;
+    for (const k of Object.keys(parsed)) {
+      if (STATE.itemMap[k] && typeof parsed[k] === 'string' && parsed[k].trim() !== '') {
+        STATE.itemMap[k].def = parsed[k];
+        applied++;
+      }
+    }
+    renderRoleGrid();
+    syncModCounters();
+    toggleIoPanel(null);
+    showStatus(`✓ 成功從 JSON 套用 ${applied} 句台詞！記得按上方「儲存 / 下載」寫入 index.html。`, 'ok');
+  } catch (e) {
+    showStatus('❌ JSON 解析失敗：' + e.message, 'err');
+  }
+}
+
+function copyGitCmd() {
+  const cmd = document.getElementById('git-cmd').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cmd).then(() => showStatus('✓ 已複製 Git Push 指令！', 'ok'));
+  }
+}
+
+window.addEventListener('beforeunload', (e) => {
+  if (countModified() > 0) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
