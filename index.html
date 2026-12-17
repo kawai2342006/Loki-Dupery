@@ -701,7 +701,7 @@ const ROLES = {
     id: 'Romantic', zh: '浪漫主義者', cls: 'Innocent', tier: 1, glyph: '💘',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '選擇一名相鄰的老實人作為戀人。被調查時公布對方的門牌號。',
-    extra: '說謊或被污染時，戀人會改為一名爪牙（不一定相鄰）。若情聖在場且未說謊/污染，會宣告戀人私奔。若無合法目標，會宣告「我愛我自己！」。',
+    extra: '說謊或被污染時，戀人會改為一名爪牙（不一定相鄰）。若風流人士在場且未說謊/污染，會宣告戀人私奔。若無合法目標，會宣告「我愛我自己！」。',
   },
   'Priest': {
     id: 'Priest', zh: '牧師', cls: 'Innocent', tier: 1, glyph: '⛪',
@@ -724,7 +724,7 @@ const ROLES = {
     extra: '可選擇自己。說謊或被污染時必定打偏（不會擊殺任何人）。',
   },
   'Empath': {
-    id: 'Empath', zh: '共情者', cls: 'Innocent', tier: 1, glyph: '🧠',
+    id: 'Empath', zh: '讀心者', cls: 'Innocent', tier: 1, glyph: '🧠',
     ability: true, abilityTargets: 1, abilityTargetType: 'role', canTargetSelf: true, canTargetAnyState: true,
     lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '【技能】選擇 1 名角色。若對方是「說謊/被污染的邪惡角色」或「誠實的善良角色」，公布「堅定」；否則公布「困惑」。',
@@ -805,7 +805,7 @@ const ROLES = {
     extra: '說謊或被污染時，前半句與後半句全都是假的（在場的說不在，不在的說在場）。酒保變出的酒鬼不計入不在場名單。',
   },
   'Gossip': {
-    id: 'Gossip', zh: '八卦者', cls: 'Innocent', tier: 1, glyph: '🗣️',
+    id: 'Gossip', zh: '流言者', cls: 'Innocent', tier: 1, glyph: '🗣️',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '被調查時公布某名邪惡角色周圍（八方向）共有多少名角色鄰居。',
     extra: '說謊或被污染時公布一個沒有任何邪惡角色符合的鄰居數。詞條「黑暗低語」使其優先選擇叛徒。',
@@ -820,7 +820,7 @@ const ROLES = {
     id: 'Broker', zh: '經紀人', cls: 'Innocent', tier: 4, glyph: '💼',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '被調查時公布犯罪現場周圍（八方向）共有幾名邪惡角色。',
-    extra: '說謊或被污染時公布 0 至 4 之間的錯誤數字。即使清理人員隱藏了犯罪現場，仍以真實犯罪現場計算。',
+    extra: '說謊或被污染時公布 0 至 4 之間的錯誤數字。即使清潔工隱藏了犯罪現場，仍以真實犯罪現場計算。',
   },
   'Iconographer': {
     id: 'Iconographer', zh: '聖像畫師', cls: 'Innocent', tier: 4, glyph: '🖼️',
@@ -841,7 +841,7 @@ const ROLES = {
     extra: '說謊或被污染時公布一個在場但沒有任何邪惡角色假扮的老實人身份。',
   },
   'Mythomaniac': {
-    id: 'Mythomaniac', zh: '妄想症患者', cls: 'Innocent', tier: 5, glyph: '🎭',
+    id: 'Mythomaniac', zh: '偽裝大師', cls: 'Innocent', tier: 5, glyph: '🎭',
     ability: true, abilityTargets: 1, abilityTargetType: 'suspectInnocent', canTargetSelf: false, canTargetAnyState: false,
     lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '【技能】從嫌疑名單選擇一個老實人身份並立即假扮成該角色。',
@@ -879,7 +879,7 @@ const ROLES = {
     extra: '說謊或被污染時不觸發額外響鐘，且響鐘時改為公布一個不在場邪惡身份。',
   },
   'Alerter': {
-    id: 'Alerter', zh: '警報員', cls: 'Innocent', tier: 7, glyph: '🚨',
+    id: 'Alerter', zh: '報警人', cls: 'Innocent', tier: 7, glyph: '🚨',
     ability: true, abilityTargets: 1, abilityTargetType: 'location', canTargetSelf: false, canTargetAnyState: false,
     lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '【技能】選擇版圖上的一個地點，公布與其相鄰（上下左右）的邪惡人數，並揭露該地點的真實名稱。',
@@ -920,7 +920,7 @@ const ROLES = {
     extra: '即使目標原本說謊或被污染，未受污染的跟蹤狂複製後給出的資訊依然誠實。自身說謊或被污染時絕不殺人。',
   },
   'Jinx': {
-    id: 'Jinx', zh: '厄運者', cls: 'Meddler', tier: 1, glyph: '🐈‍⬛',
+    id: 'Jinx', zh: '掃把星', cls: 'Meddler', tier: 1, glyph: '🐈‍⬛',
     ability: false, lies: false, pretends: 'inPlayInnocent', selfConfirm: false, startInvestigated: false,
     desc: '假扮成一個在場的老實人（誠實發言）。被調查時，令你下一個調查的角色變為「模糊狀態」。',
     extra: '若已死亡或被逮捕，不會觸發模糊效果。',
@@ -944,7 +944,7 @@ const ROLES = {
     extra: '說謊或被污染時絕不殺人。詞條「醫學突破」令其機率提升至 100%。',
   },
   'Chatter Box': {
-    id: 'Chatter Box', zh: '話匣子', cls: 'Meddler', tier: 1, glyph: '💬',
+    id: 'Chatter Box', zh: '話癆', cls: 'Meddler', tier: 1, glyph: '💬',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '被調查時額外流逝 2 小時（共 4 小時）；若同一橫列存在至少 1 名邪惡角色，再額外流逝 1 小時（共 5 小時）。',
     extra: '檢查同列邪惡時不計入自身。說謊或被污染時不消耗額外時間。',
@@ -956,7 +956,7 @@ const ROLES = {
     extra: '若說謊或被污染，超過 24 小時後不會轉換陣營。轉變前逮捕仍屬誤捕好人！',
   },
   'Wannabe': {
-    id: 'Wannabe', zh: '跟屁蟲', cls: 'Meddler', tier: 1, glyph: '🤡',
+    id: 'Wannabe', zh: '冒牌貨', cls: 'Meddler', tier: 1, glyph: '🤡',
     ability: false, lies: false, pretends: 'wannabeUnderling', selfConfirm: false, startInvestigated: false,
     desc: '開局揭露場上一名隨機爪牙的真實外觀，並讓自己假扮成一個「被污染狀態的該爪牙」。',
     extra: '自身仍是善良攪局者！若被污染則不會揭露該爪牙。',
@@ -968,31 +968,31 @@ const ROLES = {
     extra: '實際上屬於善良陣營（逮捕會扣聲望）！被污染時會正常被視為善良攪局者。詞條「栽贓陷害」令替罪羊假扮在場老實人。',
   },
   'Wanderer': {
-    id: 'Wanderer', zh: '流浪者', cls: 'Meddler', tier: 2, glyph: '🎒',
+    id: 'Wanderer', zh: '漂泊旅人', cls: 'Meddler', tier: 2, glyph: '🎒',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '不在家，無法被調查（嘗試調查仍會消耗 2 小時）。',
     extra: '屬於善良陣營（不要誤捕！）。說謊或被污染時反而可以被調查。',
   },
   'Youngster': {
-    id: 'Youngster', zh: '年輕人', cls: 'Meddler', tier: 3, glyph: '🧢',
+    id: 'Youngster', zh: '小孩子', cls: 'Meddler', tier: 3, glyph: '🧢',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '若將其逮捕，扣除的聲望翻倍（基礎扣 4 點）。',
     extra: '說謊或被污染時，誤捕扣聲望恢復為正常值。',
   },
   'Plant': {
-    id: 'Plant', zh: '臥底線人', cls: 'Meddler', tier: 5, glyph: '🪴',
+    id: 'Plant', zh: '臥底', cls: 'Meddler', tier: 5, glyph: '🪴',
     ability: false, lies: true, pretends: 'evilDisguise', selfConfirm: false, startInvestigated: false,
     desc: '說謊並假扮成一個「場上某名爪牙或叛徒正在假扮的身份」。第 18 小時後顯露真身並宣告剛才假扮的身份。',
     extra: '屬於善良攪局者！若場上沒有正在假扮的邪惡，顯露時會說「找不到任何目標！」。',
   },
   'Sawbones': {
-    id: 'Sawbones', zh: '庸醫', cls: 'Meddler', tier: 6, glyph: '🪚',
+    id: 'Sawbones', zh: '鋸骨醫', cls: 'Meddler', tier: 6, glyph: '🪚',
     ability: false, lies: false, pretends: 'notInPlayInnocent', selfConfirm: false, startInvestigated: false,
     desc: '假扮成不在場的嫌疑老實人（誠實發言）。被調查時，若你的聲望狀態「不是良好」（即卓越或糟糕），隨機殺害一名非攪局者角色。',
     extra: '僅在場上至少有 2 名爪牙時才會出現。被污染時絕不殺人。',
   },
   'Belfry': {
-    id: 'Belfry', zh: '鐘樓守衛', cls: 'Meddler', tier: 7, glyph: '🔔',
+    id: 'Belfry', zh: '敲鐘人', cls: 'Meddler', tier: 7, glyph: '🔔',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false, addsClockTower: true,
     desc: '處於嫌疑名單時加入鐘樓。被調查時高喊「叮噹叮噹！」並令鐘樓額外敲響一次。',
     extra: '說謊或被污染時不會觸發鐘樓額外敲響。',
@@ -1006,19 +1006,19 @@ const ROLES = {
     extra: '例如對 #3 發動技能會實際作用於 #4。',
   },
   'Conman': {
-    id: 'Conman', zh: '騙子', cls: 'Underling', tier: 1, glyph: '🃏',
+    id: 'Conman', zh: '詐騙犯', cls: 'Underling', tier: 1, glyph: '🃏',
     ability: false, lies: false, pretends: 'inPlay', selfConfirm: false, startInvestigated: false,
     desc: '假扮成一個在場角色且「不會說謊」！被逮捕時不會揭露真實身份。',
     extra: '極少數不說謊的邪惡爪牙；即使逮捕後仍會保持假扮外觀。',
   },
   'Spectre': {
-    id: 'Spectre', zh: '幽靈', cls: 'Underling', tier: 1, glyph: '👻',
+    id: 'Spectre', zh: '幽魂', cls: 'Underling', tier: 1, glyph: '👻',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '開局令一名非攪局者角色處於「模糊狀態」（隱藏身份名與文字，僅保留數字與標點）。說謊並假扮嫌疑角色。',
-    extra: '幽靈有可能模糊自己。',
+    extra: '幽魂有可能模糊自己。',
   },
   'Casanova': {
-    id: 'Casanova', zh: '情聖', cls: 'Underling', tier: 1, glyph: '🌹',
+    id: 'Casanova', zh: '風流人士', cls: 'Underling', tier: 1, glyph: '🌹',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '必定位於浪漫主義者戀人的周圍（八方向），並誘使對方的戀人私奔。說謊並假扮嫌疑角色。',
     extra: '僅在浪漫主義者在場時出現。詞條「嫉妒」會令浪漫主義者因此黑化為邪惡。',
@@ -1042,13 +1042,13 @@ const ROLES = {
     extra: '可使實際在場攪局者突破比例上限。',
   },
   'Poisoner': {
-    id: 'Poisoner', zh: '投毒者', cls: 'Underling', tier: 1, glyph: '🧪',
+    id: 'Poisoner', zh: '下毒者', cls: 'Underling', tier: 1, glyph: '🧪',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '開局污染周圍（八方向）一名隨機老實人。說謊並假扮嫌疑角色。',
     extra: '被污染的老實人會被迫說謊。',
   },
   'Mobster': {
-    id: 'Mobster', zh: '黑幫成員', cls: 'Underling', tier: 1, glyph: '🕶️',
+    id: 'Mobster', zh: '黑幫', cls: 'Underling', tier: 1, glyph: '🕶️',
     ability: false, lies: true, pretends: 'inPlay', selfConfirm: false, startInvestigated: false,
     desc: '說謊並假扮成一個「在場」的角色。',
     extra: '會在場上製造重複的角色外觀（與真身相對照）。',
@@ -1057,7 +1057,7 @@ const ROLES = {
     id: 'Fugitive', zh: '逃犯', cls: 'Underling', tier: 2, glyph: '🏃',
     ability: false, lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
     desc: '已經潛逃，無法被調查（仍可直接逮捕或以技能指定）。',
-    extra: '不假扮也不說謊，注意與善良的「流浪者」區分！',
+    extra: '不假扮也不說謊，注意與善良的「漂泊旅人」區分！',
   },
   'Landlord': {
     id: 'Landlord', zh: '房東', cls: 'Underling', tier: 2, glyph: '🔑',
@@ -1066,10 +1066,10 @@ const ROLES = {
     extra: '逮捕或擊殺房東後，被鎖住的門牌即可正常調查。',
   },
   'Travel Agent': {
-    id: 'Travel Agent', zh: '旅行社職員', cls: 'Underling', tier: 2, glyph: '✈️',
+    id: 'Travel Agent', zh: '旅行社代理', cls: 'Underling', tier: 2, glyph: '✈️',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '存活且未逮捕時，無法調查場上「最後一個」未調查角色。說謊並假扮嫌疑角色。',
-    extra: '若旅行社職員自己留到最後一個，連自己也無法被調查。',
+    extra: '若旅行社代理自己留到最後一個，連自己也無法被調查。',
   },
   'Preacher': {
     id: 'Preacher', zh: '傳教士', cls: 'Underling', tier: 3, glyph: '📖',
@@ -1078,19 +1078,19 @@ const ROLES = {
     extra: '會誤導你以為場上叛徒已被抓獲！',
   },
   'Mole': {
-    id: 'Mole', zh: '內鬼', cls: 'Underling', tier: 4, glyph: '🕳️',
+    id: 'Mole', zh: '鼴鼠', cls: 'Underling', tier: 4, glyph: '🕳️',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '必定位於犯罪現場周圍（八方向）。處於未調查、存活且未逮捕時，每當你調查好人有 50% 機率立即將該好人滅口。說謊並假扮嫌疑角色。',
-    extra: '優先調查犯罪現場周圍以盡早揭穿內鬼！',
+    extra: '優先調查犯罪現場周圍以盡早揭穿鼴鼠！',
   },
   'Cleanup Crew': {
-    id: 'Cleanup Crew', zh: '清理人員', cls: 'Underling', tier: 4, glyph: '🧹',
+    id: 'Cleanup Crew', zh: '清潔工', cls: 'Underling', tier: 4, glyph: '🧹',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '將犯罪現場偽裝成「血跡」，並在版圖額外放置一處假的「血跡」。說謊並假扮嫌疑角色。',
     extra: '兩處血跡外觀完全相同，但只有真實犯罪現場參與經紀人、聖像畫師、目擊者等判定。',
   },
   'Strangler': {
-    id: 'Strangler', zh: '絞殺者', cls: 'Underling', tier: 5, glyph: '🧤',
+    id: 'Strangler', zh: '扼殺者', cls: 'Underling', tier: 5, glyph: '🧤',
     ability: false, lies: true, pretends: 'suspectedAbility', selfConfirm: false, startInvestigated: false,
     desc: '說謊並假扮成一個帶技能的嫌疑角色。每當你使用他的技能，被選中的每個角色有 50% 機率被勒死。',
     extra: '慎用可疑人物的技能！',
@@ -1155,7 +1155,7 @@ const ROLES = {
     id: 'Critic', zh: '評論家', cls: 'Traitor', tier: 1, glyph: '🧐',
     ability: false, lies: true, pretends: 'notInPlay', selfConfirm: false, startInvestigated: false,
     desc: '存活且未逮捕時：所有聲望損失翻倍，且其他角色皆將你的聲望評價視為「糟糕」。說謊並假扮不在場嫌疑角色。',
-    extra: '會影響懷疑論者、新聞工作者、庸醫、詆毀者等（但不影響反權威主義詞條）。',
+    extra: '會影響懷疑論者、新聞工作者、鋸骨醫、詆毀者等（但不影響反權威主義詞條）。',
   },
   'Kingpin': {
     id: 'Kingpin', zh: '頭目', cls: 'Traitor', tier: 3, glyph: '👑',
@@ -1176,7 +1176,7 @@ const ROLES = {
     extra: '有招募者在場時，攪局者全都必須逮捕或擊殺才能破案！',
   },
   'Interceptor': {
-    id: 'Interceptor', zh: '攔截者', cls: 'Traitor', tier: 6, glyph: '📡',
+    id: 'Interceptor', zh: '擾頻者', cls: 'Traitor', tier: 6, glyph: '📡',
     ability: false, lies: true, pretends: 'notInPlay', selfConfirm: false, startInvestigated: false,
     desc: '開局污染與自己同行或同列的所有「帶技能老實人」。說謊並假扮不在場嫌疑角色。',
     extra: '同行或同列中必有至少 1 名帶技能老實人。',
@@ -1194,7 +1194,7 @@ const ROLES = {
     extra: '逮捕或擊殺煙鬼後聲望條即恢復可見（除非觸發「陰魂不散」）。',
   },
   'Scrambler': {
-    id: 'Scrambler', zh: '擾頻者', cls: 'Traitor', tier: 9, glyph: '⚡',
+    id: 'Scrambler', zh: '攔截者', cls: 'Traitor', tier: 9, glyph: '⚡',
     ability: false, lies: true, pretends: 'suspected', selfConfirm: false, startInvestigated: false,
     desc: '存活且未逮捕時：所有需要選擇角色的技能將改為隨機選定目標。說謊並假扮任意嫌疑角色（可在場或不在場）。',
     extra: '唯一可假扮在場角色的辦公室叛徒！',
@@ -1253,7 +1253,7 @@ const QUIRKS = {
   // ===== Positive / Helpful Quirks (T1, IDs 0-8) =====
   'Evil Gaze':             { id: 'Evil Gaze',             zh: '邪惡凝視',     tier: 1, kind: 'pos', standard: true,  desc: '犯罪現場周圍（八方向）必有至少 1 名爪牙或叛徒。' },
   'Good Intuition':        { id: 'Good Intuition',        zh: '敏銳直覺',     tier: 1, kind: 'pos', standard: true,  desc: '搭檔公布門牌時，更傾向指向一名爪牙。' },
-  'Dark Whispers':         { id: 'Dark Whispers',         zh: '黑暗低語',     tier: 1, kind: 'pos', standard: true,  desc: '八卦者在可能時必會選擇叛徒作為八卦對象。' },
+  'Dark Whispers':         { id: 'Dark Whispers',         zh: '黑暗低語',     tier: 1, kind: 'pos', standard: true,  desc: '流言者在可能時必會選擇叛徒作為八卦對象。' },
   'Public Favour':         { id: 'Public Favour',         zh: '公眾偏愛',     tier: 1, kind: 'pos', standard: true,  desc: '每次破案額外恢復 +1 聲望（不受公眾動盪抵銷）。' },
   'Shot in the Dark':      { id: 'Shot in the Dark',      zh: '暗處開火',     tier: 1, kind: 'pos', standard: true,  desc: '每案首次逮捕「未調查」的邪惡角色時，恢復 +1 聲望。' },
   'Visible Justice':       { id: 'Visible Justice',       zh: '可見的正義',   tier: 1, kind: 'pos', standard: true,  desc: '聲望處於糟糕狀態時，逮捕叛徒可恢復 +1 聲望。' },
@@ -1261,7 +1261,7 @@ const QUIRKS = {
   'Deadly Aim':            { id: 'Deadly Aim',            zh: '致命瞄準',     tier: 1, kind: 'neg', standard: true,  desc: '職業殺手現在只會擊殺善良角色。' },
 
   // ===== Negative / Rule-Altering Quirks (T1–T9, IDs 10000+) =====
-  'Jealousy':              { id: 'Jealousy',              zh: '嫉妒',         tier: 1, kind: 'neg', standard: true,  desc: '若情聖在場，浪漫主義者轉化為邪惡陣營。' },
+  'Jealousy':              { id: 'Jealousy',              zh: '嫉妒',         tier: 1, kind: 'neg', standard: true,  desc: '若風流人士在場，浪漫主義者轉化為邪惡陣營。' },
   'Misty Streets':         { id: 'Misty Streets',         zh: '迷霧街區',     tier: 1, kind: 'neg', standard: true,  desc: '每個案件開局隨機有 1 名角色處於模糊狀態。' },
   'Hidden Smirk':          { id: 'Hidden Smirk',          zh: '隱匿奸笑',     tier: 1, kind: 'neg', standard: true,  desc: '惡棍改為說謊並假扮成一個嫌疑角色。' },
   'Radio Interference':    { id: 'Radio Interference',    zh: '無線電干擾',   tier: 1, kind: 'neg', standard: true,  desc: '陣營比例欄中一個類別錯誤 -1，另一個類別錯誤 +1。' },
@@ -1328,13 +1328,13 @@ const QUIRK_LIST = Object.values(QUIRKS);
 const TIER_INFO = [
   { tier: 1, title: 'T1 · 初出茅廬', sub: '基礎41角色 · 3×3起手' },
   { tier: 2, title: 'T2 · 封鎖門扉', sub: '解鎖門鎖系4角色 · 內外忠誠' },
-  { tier: 3, title: 'T3 · 頭目陰影', sub: '解鎖頭目/傳教士/年輕人 · 破損儀表' },
+  { tier: 3, title: 'T3 · 頭目陰影', sub: '解鎖頭目/傳教士/小孩子 · 破損儀表' },
   { tier: 4, title: 'T4 · 犯罪現場', sub: '解鎖現場系5角色 · 陰魂/恐懼/背信' },
-  { tier: 5, title: 'T5 · 雙面臥底', sub: '解鎖黑白警/刺客/絞殺者 · 滴答時鐘' },
-  { tier: 6, title: 'T6 · 招募攔截', sub: '解鎖招募/攔截/庸醫/圖書 · 沉默同伙' },
+  { tier: 5, title: 'T5 · 雙面臥底', sub: '解鎖黑白警/刺客/扼殺者 · 滴答時鐘' },
+  { tier: 6, title: 'T6 · 招募擾頻', sub: '解鎖招募/擾頻/鋸骨醫/圖書 · 沉默同伙' },
   { tier: 7, title: 'T7 · 鐘樓驚魂', sub: '解鎖鐘樓系6角色 · 反權威主義' },
   { tier: 8, title: 'T8 · 頭條煙霧', sub: '解鎖煙鬼/出版商/記者 · 惡劣影響' },
-  { tier: 9, title: 'T9 · 完美犯罪', sub: '解鎖擾頻/政客/魅惑/製錶 · 完美犯罪' },
+  { tier: 9, title: 'T9 · 完美犯罪', sub: '解鎖攔截/政客/魅惑/製錶 · 完美犯罪' },
 ];
 
 
@@ -2030,7 +2030,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
         const tc = getCoords(t.idx, size);
         if (tc.r === ic.r || tc.c === ic.c) {
           t.tainted = true;
-          t.meta.taintedBy = '攔截者';
+          t.meta.taintedBy = '擾頻者';
         }
       }
     }
@@ -2043,7 +2043,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     if (surInnos.length > 0) {
       const t = pick(surInnos);
       t.tainted = true;
-      t.meta.taintedBy = '投毒者';
+      t.meta.taintedBy = '下毒者';
     }
   }
 
@@ -2465,12 +2465,12 @@ function isInvestigationBlocked(state, tile) {
   const ta = getRoleTiles(state).find(t => t.realRole === 'Travel Agent' && !t.dead && !t.arrested && !t.tainted);
   if (ta) {
     const uninv = getRoleTiles(state).filter(t => !t.investigated && !t.dead && !t.arrested);
-    if (uninv.length === 1 && uninv[0].idx === tile.idx) return '旅行社職員';
+    if (uninv.length === 1 && uninv[0].idx === tile.idx) return '旅行社代理';
   }
   // Fugitive
   if (tile.realRole === 'Fugitive' && !tile.tainted) return '逃犯';
   // Wanderer
-  if (tile.realRole === 'Wanderer' && !isActingLying(tile)) return '流浪者';
+  if (tile.realRole === 'Wanderer' && !isActingLying(tile)) return '漂泊旅人';
   // Hermit (real or pretending!)
   if (tile.shownRole === 'Hermit') {
     const sur = getSurroundingRoles(state, tile.idx);
@@ -3055,7 +3055,7 @@ function advanceTime(state, hours) {
         addVisibleSuspect(state, plant);
         if (was) {
           plant.announcements = [{ text: `我剛才在假扮「${getRoleZh(was)}」！`, hour: h, refs: [] }];
-          addLog(state, `🪴 #${plant.addr} 臥底線人顯露真身：剛才在假扮「${getRoleZh(was)}」！`, 'info');
+          addLog(state, `🪴 #${plant.addr} 臥底顯露真身：剛才在假扮「${getRoleZh(was)}」！`, 'info');
         } else {
           plant.announcements = [{ text: '我找不到任何目標！', hour: h, refs: [] }];
         }
@@ -3102,7 +3102,7 @@ function advanceTime(state, hours) {
 function triggerSawbonesKill(state, sawbonesTile) {
   const targets = getRoleTiles(state).filter(t => !t.dead && !t.arrested && t.realClass !== 'Meddler' && t.idx !== sawbonesTile.idx);
   if (targets.length > 0) {
-    killRole(state, pick(targets), '庸醫');
+    killRole(state, pick(targets), '鋸骨醫');
   }
 }
 
@@ -3181,7 +3181,7 @@ function investigateTile(state, idx) {
   const mole = getRoleTiles(state).find(t => t.realRole === 'Mole' && !t.investigated && !t.dead && !t.arrested && !t.tainted);
   if (mole && tile.alignment === 'good' && Math.random() < 0.5) {
     addLog(state, `🔍 你打開了 #${tile.addr} 的門，但暗處的襲擊者瞬間將其滅口！`, 'danger');
-    killRole(state, tile, '內鬼');
+    killRole(state, tile, '鼴鼠');
     if (state.status === 'playing') advanceTime(state, 2);
     return { ok: true };
   }
@@ -3413,7 +3413,7 @@ function executeAbility(state, actorIdx, rawTargets) {
     for (const tIdx of targets) {
       const target = state.board[tIdx];
       if (target && !target.dead && !target.arrested && Math.random() < 0.5) {
-        killRole(state, target, '絞殺者');
+        killRole(state, target, '扼殺者');
         if (state.status !== 'playing') return;
       }
     }
@@ -3451,7 +3451,7 @@ function executeAbility(state, actorIdx, rawTargets) {
     const out = lying ? !committed : committed;
     const msg = `#${target.addr} 很${out ? '堅定' : '困惑'}！`;
     pushAnnouncement(actor, msg, state.time, [target.addr]);
-    addLog(state, `🧠 #${actor.addr} 共情者：${msg}`, 'info');
+    addLog(state, `🧠 #${actor.addr} 讀心者：${msg}`, 'info');
   }
   else if (role === 'Doppelganger') {
     const target = state.board[targets[0]];
@@ -3501,7 +3501,7 @@ function executeAbility(state, actorIdx, rawTargets) {
     if (!isAbilityRoleId(pickedRoleId) || pickedRoleId === 'Researcher') {
       triggerInvestigateAnnouncement(state, actor, false);
     }
-    addLog(state, `🎭 #${actor.addr} 妄想症患者變身為「${getRoleZh(pickedRoleId)}」！`, 'info');
+    addLog(state, `🎭 #${actor.addr} 偽裝大師變身為「${getRoleZh(pickedRoleId)}」！`, 'info');
   }
   else if (role === 'Alerter') {
     const locTile = state.board[targets[0]];
@@ -3511,7 +3511,7 @@ function executeAbility(state, actorIdx, rawTargets) {
     actor.meta.alerterLocIdx = locTile.idx;
     const msg = `「${locName}」相鄰處有 ${out} 名邪惡角色。`;
     pushAnnouncement(actor, msg, state.time);
-    addLog(state, `🚨 #${actor.addr} 警報員：${msg}`, 'info');
+    addLog(state, `🚨 #${actor.addr} 報警人：${msg}`, 'info');
   }
   else if (role === 'Politician') {
     const ts = targets.map(i => state.board[i]);
@@ -4723,15 +4723,15 @@ function renderInspector(g, tile) {
     const vis = getTileVisual(g, tile);
     let desc = '';
     if (tile.shownLocType === 'Crime Scene' || (g.revealAll && tile.locType === 'Crime Scene')) {
-      desc = '案件起點。經紀人、聖像畫師、目擊者、內鬼與詞條「邪惡凝視」皆會圍繞犯罪現場運作。';
+      desc = '案件起點。經紀人、聖像畫師、目擊者、鼴鼠與詞條「邪惡凝視」皆會圍繞犯罪現場運作。';
     } else if (tile.locType === 'Clock Tower') {
       const rings = g.rungHours.length ? `已敲響時刻：${g.rungHours.map(h => h + 'h').join('、')}` : '尚未敲響。';
       const sched = g.revealAll ? `（預定排程：${g.clockSchedule.map(h => h + 'h').join('、')}）` : '';
-      desc = `小鎮鐘樓。鐘錶匠、紳士、石像鬼、鐘樓守衛、女僕、狙擊手與恐懼使者會與鐘響互動。${rings}${sched}`;
+      desc = `小鎮鐘樓。鐘錶匠、紳士、石像鬼、敲鐘人、女僕、狙擊手與恐懼使者會與鐘響互動。${rings}${sched}`;
     } else {
       desc = g.revealAll
-        ? '這是清理人員放置的假血跡（無實際功能）。'
-        : '疑似遭到清理人員處理過的血跡——這可能是真正的犯罪現場，也可能是誘餌假血跡。';
+        ? '這是清潔工放置的假血跡（無實際功能）。'
+        : '疑似遭到清潔工處理過的血跡——這可能是真正的犯罪現場，也可能是誘餌假血跡。';
     }
     return `
       <div class="inspector">
@@ -5060,7 +5060,7 @@ function renderModal() {
   else if (mod.type === 'mytho_pick') {
     const g = APP.game;
     const innos = g.suspectList.filter(id => ROLES[id] && ROLES[id].cls === 'Innocent' && id !== 'Mythomaniac');
-    title = '🎭 妄想症患者：選擇假扮目標';
+    title = '🎭 偽裝大師：選擇假扮目標';
     body = `
       <div class="dim" style="font-size:12px;margin-bottom:10px">從本案嫌疑名單選擇一個老實人身份，你將立即假扮成該角色：</div>
       <div class="chip-wrap">
@@ -5136,7 +5136,7 @@ function renderModal() {
           • <b>逮捕（+1h）：</b>需連點兩次確認以防誤觸。誤捕善良角色扣 2 聲望；聲望歸零即失敗。<br>
           • <b>空間高亮：</b>點擊已調查角色時，版圖會自動高亮與其技能/口供相關的鄰居、行列、地點或門牌號。<br>
           • <b>模糊狀態：</b>隱藏文字但保留所有數字、#門牌號與標點符號，仍可據此推理！<br>
-          • <b>時間與鐘樓：</b>多數事件（私家偵探10h、外科醫生12h、臥底線人18h、送奶工24h、連環殺手每9h、職業殺手每4h、鐘樓敲響）皆隨時間推進自動觸發。
+          • <b>時間與鐘樓：</b>多數事件（私家偵探10h、外科醫生12h、臥底18h、送奶工24h、連環殺手每9h、職業殺手每4h、鐘樓敲響）皆隨時間推進自動觸發。
         </div>
       </div>
 
