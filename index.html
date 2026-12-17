@@ -1124,6 +1124,101 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   }
 }
 
+/* ---- Custom Role Speech Editor ---- */
+.speech-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.speech-io-panel {
+  background: var(--bg-desk);
+  border: 1px solid var(--border-hi);
+  border-radius: 10px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+}
+.speech-io-textarea {
+  width: 100%; min-height: 110px;
+  padding: 8px 9px; border-radius: 7px;
+  border: 1px solid var(--border-hi);
+  background: #120e0b; color: var(--ink);
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.45;
+  resize: vertical;
+}
+.speech-io-msg {
+  font-size: 11.5px; margin-top: 6px; color: var(--gold);
+}
+.speech-role-card {
+  background: var(--bg-desk);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+.speech-role-card.has-modified {
+  border-color: rgba(223,177,82,0.65);
+}
+.speech-item-box {
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.speech-item-box:first-of-type {
+  margin-top: 6px;
+}
+.speech-item-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-bottom: 4px;
+}
+.speech-item-label {
+  font-size: 11.5px; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.speech-mod-tag {
+  font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 99px;
+  background: rgba(223,177,82,0.22); color: var(--gold);
+  border: 1px solid rgba(223,177,82,0.45);
+}
+.speech-vars-row {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.speech-var-chip {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px;
+  background: var(--surface-2); color: var(--inn);
+  border: 1px solid rgba(83,169,236,0.38);
+}
+.speech-var-chip:active {
+  background: rgba(83,169,236,0.25);
+}
+.speech-input, .speech-textarea {
+  width: 100%; padding: 7px 9px; border-radius: 7px;
+  border: 1px solid var(--border-hi);
+  background: var(--surface); color: var(--ink);
+  font-family: inherit; font-size: 13px; line-height: 1.4;
+}
+.speech-input:focus, .speech-textarea:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(223,177,82,0.18);
+}
+.speech-item-box.is-modified .speech-input,
+.speech-item-box.is-modified .speech-textarea {
+  border-color: rgba(223,177,82,0.75);
+  background: #251f18;
+}
+.speech-textarea {
+  min-height: 92px; resize: vertical;
+}
+.speech-preview {
+  margin-top: 5px; padding: 5px 8px; border-radius: 6px;
+  background: rgba(242,232,213,0.10);
+  border-left: 3px solid var(--gold);
+  font-size: 11.5px; color: #f2e8d5;
+  word-break: break-word;
+}
+.speech-preview-lbl {
+  color: var(--gold); font-weight: 800; margin-right: 4px;
+}
+
 </style>
 </head>
 <body>
@@ -1782,6 +1877,349 @@ const TIER_INFO = [
   { tier: 8, title: 'T8 · 頭條煙霧', sub: '解鎖煙鬼/出版商/記者 · 惡劣影響' },
   { tier: 9, title: 'T9 · 完美犯罪', sub: '解鎖攔截/政客/魅惑/製錶 · 完美犯罪' },
 ];
+
+
+// ============================================================
+// DUPERY: THE OFFICE — Customizable Role Speech Templates (36 Roles)
+// Stored independently in localStorage so game resets keep custom lines!
+// ============================================================
+
+const SPEECH_STORAGE_KEY = 'dupery_office_v1_custom_speech';
+
+const SPEECH_CATALOG = [
+  {
+    roleId: 'Romantic',
+    items: [
+      { key: 'romantic.love',    label: '指向戀人', vars: ['addr'], def: '我深愛著 #{addr}！', sample: { addr: 4 } },
+      { key: 'romantic.runaway', label: '戀人被風流人士帶走', vars: [], def: '我的戀人和別人私奔了？！', sample: {} },
+      { key: 'romantic.self',    label: '無合法戀人目標', vars: [], def: '我愛我自己！', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Priest',
+    items: [
+      { key: 'priest.truth', label: '誠實發言', vars: [], def: '我是牧師。', sample: {} },
+      {
+        key: 'priest.lies', label: '說謊／被污染台詞（每行一句，隨機抽選）', vars: [], multiline: true,
+        def: '我是牧帥。\n我是僧侶。\n我感覺不太舒服……\n我是個好牧師嗎？\n我是個聖潔的牧師嗎？\n你是來祈禱的嗎？\n我曾經是牧師。\n我將會是牧師。',
+        sample: {},
+      },
+    ],
+  },
+  {
+    roleId: 'Tailor',
+    items: [
+      { key: 'tailor.same', label: '兩名角色同陣營', vars: ['a', 'b'], def: '#{a} 與 #{b} 屬於同一陣營。', sample: { a: 2, b: 5 } },
+      { key: 'tailor.diff', label: '兩名角色不同陣營', vars: ['a', 'b'], def: '#{a} 與 #{b} 屬於不同陣營。', sample: { a: 2, b: 5 } },
+    ],
+  },
+  {
+    roleId: 'Vigilante',
+    items: [
+      { key: 'vigilante.hit',  label: '成功擊殺邪惡', vars: ['addr'], def: '正義降臨在 #{addr} 身上。', sample: { addr: 6 } },
+      { key: 'vigilante.miss', label: '打偏／目標善良／說謊', vars: ['addr'], def: '*我打偏了 #{addr}*', sample: { addr: 6 } },
+    ],
+  },
+  {
+    roleId: 'Empath',
+    items: [
+      { key: 'empath.committed', label: '目標堅定', vars: ['addr'], def: '#{addr} 很堅定！', sample: { addr: 3 } },
+      { key: 'empath.confused',  label: '目標困惑', vars: ['addr'], def: '#{addr} 很困惑！', sample: { addr: 3 } },
+    ],
+  },
+  {
+    roleId: 'Weatherman',
+    items: [
+      { key: 'weatherman.normal', label: '正常預報（3門牌）', vars: ['list'], def: '今日預報：{list}。', sample: { list: '#2、#5、#9' } },
+      { key: 'weatherman.nomed',  label: '場上無攪局者時', vars: ['list'], def: '今日預報：無攪局者！{list}。', sample: { list: '#2、#9' } },
+    ],
+  },
+  {
+    roleId: 'Partner',
+    items: [
+      { key: 'partner.clue',    label: '公布未調查角色身份', vars: ['addr', 'role'], def: '#{addr} 是「{role}」。', sample: { addr: 7, role: '獵犬' } },
+      { key: 'partner.allDone', label: '所有角色均已調查時', vars: [], def: '嗨，搭檔！', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Mathematician',
+    items: [
+      { key: 'mathematician.sum', label: '邪惡門牌總和', vars: ['n'], def: '我計算出的數字是 {n}。', sample: { n: 14 } },
+    ],
+  },
+  {
+    roleId: 'Clock Maker',
+    items: [
+      { key: 'clockmaker.ring', label: '鐘樓響鐘時段', vars: ['h1', 'h2'], def: '鐘樓將於 {h1}時 至 {h2}時 敲響。', sample: { h1: 8, h2: 9 } },
+      { key: 'clockmaker.none', label: '版圖無鐘樓時', vars: [], def: '這座小鎮沒有鐘樓。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Blood Hound',
+    items: [
+      { key: 'bloodhound.N',     label: '最近邪惡在北方', vars: [], def: '*指向北方（↑）*', sample: {} },
+      { key: 'bloodhound.E',     label: '最近邪惡在東方', vars: [], def: '*指向東方（→）*', sample: {} },
+      { key: 'bloodhound.S',     label: '最近邪惡在南方', vars: [], def: '*指向南方（↓）*', sample: {} },
+      { key: 'bloodhound.W',     label: '最近邪惡在西方', vars: [], def: '*指向西方（←）*', sample: {} },
+      { key: 'bloodhound.bark',  label: '多個方向等距（大叫）', vars: [], def: '*汪！汪！汪！（多個方向等距）*', sample: {} },
+      { key: 'bloodhound.sniff', label: '同行同列無邪惡（嗅）', vars: [], def: '*嗅了嗅（同行同列無邪惡）*', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Reporter',
+    items: [
+      { key: 'reporter.steps', label: '距離最近邪惡步數', vars: ['n'], def: '我距離最近的邪惡身份有 {n} 步！', sample: { n: 2 } },
+      { key: 'reporter.none',  label: '未發現邪惡時', vars: [], def: '我沒有發現任何邪惡身份。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Skeptic',
+    items: [
+      { key: 'skeptic.good',   label: '公布目標為好人', vars: ['addr'], def: '#{addr} 是好人。', sample: { addr: 4 } },
+      { key: 'skeptic.evil',   label: '公布目標為邪惡', vars: ['addr'], def: '#{addr} 是邪惡的。', sample: { addr: 4 } },
+      { key: 'skeptic.refuse', label: '聲望不足拒絕發言', vars: [], def: '抱歉，你無法被信任。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Private Eye',
+    items: [
+      { key: 'privateeye.wait', label: '未滿 10 小時等待提示', vars: [], def: '（第 10 小時到達後公布線索…）', sample: {} },
+      { key: 'privateeye.clue', label: '第 10 小時指出爪牙', vars: ['addr'], def: '#{addr} 是爪牙。', sample: { addr: 8 } },
+      { key: 'privateeye.none', label: '無未調查爪牙時', vars: [], def: '我一無所獲。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Doppelganger',
+    items: [
+      { key: 'doppelganger.bad',  label: '目標說謊／被污染（或自身說謊）', vars: [], def: '事情不太對勁。', sample: {} },
+      { key: 'doppelganger.copy', label: '成功複製目標外觀', vars: ['addr', 'role'], def: '（已複製 #{addr}「{role}」的外觀）', sample: { addr: 3, role: '裁縫' } },
+    ],
+  },
+  {
+    roleId: 'Researcher',
+    items: [
+      { key: 'researcher.study', label: '被調查時宣告研究類別', vars: ['cls'], def: '我正在研究小鎮上的「{cls}」。', sample: { cls: '爪牙' } },
+      { key: 'researcher.yes',   label: '技能判定：屬於該類別', vars: ['addr', 'cls'], def: '#{addr} 是「{cls}」。', sample: { addr: 5, cls: '爪牙' } },
+      { key: 'researcher.no',    label: '技能判定：不屬於該類別', vars: ['addr', 'cls'], def: '#{addr} 不是「{cls}」。', sample: { addr: 5, cls: '爪牙' } },
+    ],
+  },
+  {
+    roleId: 'Therapist',
+    items: [
+      { key: 'therapist.count', label: '相鄰邪惡人數', vars: ['n'], def: '我有 {n} 位邪惡的客戶。', sample: { n: 2 } },
+    ],
+  },
+  {
+    roleId: 'Mailman',
+    items: [
+      { key: 'mailman.clue', label: '在場與不在場身份', vars: ['roleA', 'roleB'], def: '「{roleA}」住在鎮上，我從未聽說過「{roleB}」。', sample: { roleA: '牧師', roleB: '跟蹤狂' } },
+      { key: 'mailman.none', label: '無可選角色時', vars: [], def: '今天的郵件似乎送完了。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Gossip',
+    items: [
+      { key: 'gossip.count', label: '某名邪惡周圍鄰居數', vars: ['n'], def: '聽說鎮上有個怪人周圍有 {n} 位鄰居。', sample: { n: 5 } },
+    ],
+  },
+  {
+    roleId: 'Broker',
+    items: [
+      { key: 'broker.count', label: '犯罪現場周圍邪惡數', vars: ['n'], def: '犯罪現場周圍有 {n} 名邪惡身份。', sample: { n: 1 } },
+    ],
+  },
+  {
+    roleId: 'Iconographer',
+    items: [
+      { key: 'iconographer.count', label: '更近犯罪現場之非老實人門牌和', vars: ['n'], def: '我製作了 {n} 件聖像。', sample: { n: 11 } },
+    ],
+  },
+  {
+    roleId: 'Witness',
+    items: [
+      { key: 'witness.steps', label: '距離犯罪現場步數', vars: ['n'], def: '犯罪現場距離這裡有 {n} 步……', sample: { n: 3 } },
+    ],
+  },
+  {
+    roleId: 'Artist',
+    items: [
+      { key: 'artist.paint', label: '畫出邪惡假扮的身份', vars: ['role'], def: '我畫了一幅「{role}」的畫像。', sample: { role: '牧師' } },
+      { key: 'artist.blank', label: '無合法目標（空白畫布）', vars: [], def: '我畫了一張空白畫布。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Mythomaniac',
+    items: [
+      { key: 'mythomaniac.copy', label: '變身為嫌疑名單的老實人', vars: ['role'], def: '（已假扮成「{role}」）', sample: { role: '記者' } },
+    ],
+  },
+  {
+    roleId: 'Good Cop',
+    items: [
+      { key: 'goodcop.friend', label: '好警察／壞警察發動技能', vars: ['addr'], def: '我和 #{addr} 成了朋友。', sample: { addr: 4 } },
+    ],
+  },
+  {
+    roleId: 'Teacher',
+    items: [
+      { key: 'teacher.count', label: '相鄰直行邪惡人數', vars: ['n'], def: '我有 {n} 名學生。', sample: { n: 2 } },
+    ],
+  },
+  {
+    roleId: 'Librarian',
+    items: [
+      { key: 'librarian.read', label: '公布目標門牌', vars: ['addr'], def: '我讀到了關於 #{addr} 的書。', sample: { addr: 7 } },
+    ],
+  },
+  {
+    roleId: 'Gentleman',
+    items: [
+      { key: 'gentleman.wait',    label: '等待鐘響提示', vars: [], def: '（鐘樓敲響時將為相鄰老實人恢復技能）', sample: {} },
+      { key: 'gentleman.restore', label: '鐘響恢復鄰居技能', vars: ['addr'], def: '#{addr} 的朋友善用了我的服務（已恢復技能）。', sample: { addr: 3 } },
+      { key: 'gentleman.none',    label: '無可恢復目標時', vars: [], def: '抱歉，此時不需要我的服務。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Gargoyle',
+    items: [
+      { key: 'gargoyle.wait', label: '等待鐘響提示', vars: [], def: '（等待鐘樓敲響……）', sample: {} },
+      { key: 'gargoyle.see',  label: '鐘響看見邪惡身份', vars: ['role'], def: '我……看到了……「{role}」。', sample: { role: '下毒者' } },
+      { key: 'gargoyle.none', label: '已無剩餘邪惡可報', vars: [], def: '我……看不到……剩下的了。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Alerter',
+    items: [
+      { key: 'alerter.count', label: '地點相鄰邪惡數', vars: ['loc', 'n'], def: '「{loc}」相鄰處有 {n} 名邪惡角色。', sample: { loc: '犯罪現場', n: 1 } },
+    ],
+  },
+  {
+    roleId: 'Journalist',
+    items: [
+      { key: 'journalist.rep', label: '公布聲望評價', vars: ['rep'], def: '大家認為你是位「{rep}」的偵探。', sample: { rep: '卓越' } },
+    ],
+  },
+  {
+    roleId: 'Publisher',
+    items: [
+      { key: 'publisher.client', label: '指定保護客戶門牌', vars: ['addr'], def: '請不要打擾 #{addr}！', sample: { addr: 9 } },
+      { key: 'publisher.none',   label: '無可指定客戶時', vars: [], def: '我沒有客戶。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Politician',
+    items: [
+      { key: 'politician.good', label: '三人中多數為好人', vars: ['list'], def: '{list} 大多是好人。', sample: { list: '#1、#4、#7' } },
+      { key: 'politician.evil', label: '三人中多數為邪惡', vars: ['list'], def: '{list} 大多是邪惡份子。', sample: { list: '#1、#4、#7' } },
+    ],
+  },
+  {
+    roleId: 'Bounty Hunter',
+    items: [
+      { key: 'bountyhunter.pair', label: '公布兩個候選門牌', vars: ['a', 'b'], def: '我的目標是 #{a} 或 #{b}。', sample: { a: 3, b: 8 } },
+      { key: 'bountyhunter.none', label: '無目標時', vars: [], def: '我來晚了，沒有目標。', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Stalker',
+    items: [
+      { key: 'stalker.copy', label: '複製鄰居外觀', vars: ['addr', 'role'], def: '（已複製鄰居 #{addr}「{role}」的外觀）', sample: { addr: 5, role: '記者' } },
+    ],
+  },
+  {
+    roleId: 'Plant',
+    items: [
+      { key: 'plant.reveal', label: '第 18 小時顯露真身', vars: ['role'], def: '我剛才在假扮「{role}」！', sample: { role: '牧師' } },
+      { key: 'plant.none',   label: '無邪惡偽裝目標時', vars: [], def: '我找不到任何目標！', sample: {} },
+    ],
+  },
+  {
+    roleId: 'Belfry',
+    items: [
+      { key: 'belfry.ring', label: '被調查敲鐘發言', vars: [], def: '叮噹！叮噹！', sample: {} },
+    ],
+  },
+];
+
+const SPEECH_DEFAULTS = {};
+const SPEECH_ROLE_SET = new Set();
+for (const entry of SPEECH_CATALOG) {
+  SPEECH_ROLE_SET.add(entry.roleId);
+  for (const item of entry.items) {
+    SPEECH_DEFAULTS[item.key] = item.def;
+  }
+}
+
+let CUSTOM_SPEECH = loadCustomSpeech();
+
+function loadCustomSpeech() {
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    const raw = localStorage.getItem(SPEECH_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const clean = {};
+    for (const k of Object.keys(parsed)) {
+      if (SPEECH_DEFAULTS[k] !== undefined && typeof parsed[k] === 'string' && parsed[k].trim() !== '' && parsed[k] !== SPEECH_DEFAULTS[k]) {
+        clean[k] = parsed[k];
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function saveCustomSpeech() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(SPEECH_STORAGE_KEY, JSON.stringify(CUSTOM_SPEECH));
+  } catch {}
+}
+
+function getSpeechTemplate(key) {
+  if (CUSTOM_SPEECH && typeof CUSTOM_SPEECH[key] === 'string' && CUSTOM_SPEECH[key].trim() !== '') {
+    return CUSTOM_SPEECH[key];
+  }
+  return SPEECH_DEFAULTS[key] || '';
+}
+
+function fmtSpeech(key, vars = {}) {
+  const tpl = getSpeechTemplate(key);
+  return tpl.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+}
+
+function getPriestLiePool() {
+  const raw = getSpeechTemplate('priest.lies');
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  return lines.length > 0 ? lines : SPEECH_DEFAULTS['priest.lies'].split('\n');
+}
+
+function setCustomSpeech(key, val) {
+  if (SPEECH_DEFAULTS[key] === undefined) return;
+  const v = String(val == null ? '' : val);
+  if (v.trim() === '' || v === SPEECH_DEFAULTS[key]) {
+    delete CUSTOM_SPEECH[key];
+  } else {
+    CUSTOM_SPEECH[key] = v;
+  }
+  saveCustomSpeech();
+}
+
+function resetCustomSpeechKey(key) {
+  delete CUSTOM_SPEECH[key];
+  saveCustomSpeech();
+}
+
+function resetAllCustomSpeech() {
+  CUSTOM_SPEECH = {};
+  saveCustomSpeech();
+}
+
+function countCustomSpeech() {
+  return Object.keys(CUSTOM_SPEECH).length;
+}
 
 
 // ============================================================
@@ -3098,13 +3536,13 @@ function computeTruthfulSpeech(state, tile, roleOverride = null) {
 
   if (role === 'Romantic') {
     const cas = roles.find(t => t.realRole === 'Casanova' && !t.tainted);
-    if (cas) return '我的戀人和別人私奔了？！';
+    if (cas) return fmtSpeech('romantic.runaway');
     const adjInnos = getAdjacentRoles(state, tile.idx).filter(t => perceivedClass(t) === 'Innocent');
     let target = tile.meta.loverAddr ? getTileByAddr(state, tile.meta.loverAddr) : null;
     if (!target || !adjInnos.includes(target)) target = adjInnos[0] || null;
-    return target ? `我深愛著 #${target.addr}！` : '我愛我自己！';
+    return target ? fmtSpeech('romantic.love', { addr: target.addr }) : fmtSpeech('romantic.self');
   }
-  if (role === 'Priest') return '我是牧師。';
+  if (role === 'Priest') return fmtSpeech('priest.truth');
   if (role === 'Weatherman') {
     const innos = otherRoles.filter(t => perceivedClass(t) === 'Innocent');
     const meds = otherRoles.filter(t => perceivedClass(t) === 'Meddler');
@@ -3113,26 +3551,26 @@ function computeTruthfulSpeech(state, tile, roleOverride = null) {
     if (innos.length) picks.push(pick(innos).addr);
     if (meds.length) picks.push(pick(meds).addr);
     if (evils.length) picks.push(pick(evils).addr);
-    const sh = shuffle(picks);
+    const listStr = shuffle(picks).map(a => '#' + a).join('、');
     return meds.length === 0
-      ? `今日預報：無攪局者！${sh.map(a => '#' + a).join('、')}。`
-      : `今日預報：${sh.map(a => '#' + a).join('、')}。`;
+      ? fmtSpeech('weatherman.nomed', { list: listStr })
+      : fmtSpeech('weatherman.normal', { list: listStr });
   }
   if (role === 'Partner') {
     const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
-    if (uninv.length === 0) return '嗨，搭檔！';
+    if (uninv.length === 0) return fmtSpeech('partner.allDone');
     const target = pick(uninv);
-    return `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
+    return fmtSpeech('partner.clue', { addr: target.addr, role: getRoleZh(target.realRole) });
   }
   if (role === 'Mathematician') {
     const sum = roles.filter(t => perceivedAlignment(state, t, 'Mathematician') === 'evil').reduce((a, b) => a + b.addr, 0);
-    return `我計算出的數字是 ${sum}。`;
+    return fmtSpeech('mathematician.sum', { n: sum });
   }
   if (role === 'Clock Maker') {
-    if (!state.hasClockTower) return '這座小鎮沒有鐘樓。';
+    if (!state.hasClockTower) return fmtSpeech('clockmaker.none');
     const allRings = uniq([...state.clockSchedule, ...state.rungHours]);
     const h = allRings[0] || 6;
-    return `鐘樓將於 ${h}時 至 ${h + 1}時 敲響。`;
+    return fmtSpeech('clockmaker.ring', { h1: h, h2: h + 1 });
   }
   if (role === 'Blood Hound') {
     const me = getCoords(tile.idx, size);
@@ -3155,45 +3593,41 @@ function computeTruthfulSpeech(state, tile, roleOverride = null) {
       const mins = Object.keys(dirs).filter(k => dirs[k] === minD);
       trueRes = mins.length > 1 ? 'bark' : mins[0];
     }
-    const mapTxt = {
-      N: '*指向北方（↑）*', E: '*指向東方（→）*', S: '*指向南方（↓）*', W: '*指向西方（←）*',
-      bark: '*汪！汪！汪！（多個方向等距）*', sniff: '*嗅了嗅（同行同列無邪惡）*'
-    };
-    return mapTxt[trueRes];
+    return fmtSpeech('bloodhound.' + trueRes);
   }
   if (role === 'Reporter') {
     const evils = otherRoles.filter(t => perceivedAlignment(state, t, 'Reporter') === 'evil');
-    if (evils.length === 0) return '我沒有發現任何邪惡身份。';
+    if (evils.length === 0) return fmtSpeech('reporter.none');
     const minStep = Math.min(...evils.map(e => manhattan(tile.idx, e.idx, size)));
-    return `我距離最近的邪惡身份有 ${minStep} 步！`;
+    return fmtSpeech('reporter.steps', { n: minStep });
   }
   if (role === 'Skeptic') {
     const repSt = effectiveRepStatus(state);
     const needExcellent = hasQuirk(state, 'Paranoia');
-    if (repSt === 'poor' || (needExcellent && repSt !== 'excellent')) return '抱歉，你無法被信任。';
+    if (repSt === 'poor' || (needExcellent && repSt !== 'excellent')) return fmtSpeech('skeptic.refuse');
     const target = otherRoles[0];
     if (!target) return null;
     const isEvil = perceivedAlignment(state, target, 'Skeptic') === 'evil';
-    return `#${target.addr} 是${isEvil ? '邪惡的' : '好人'}。`;
+    return fmtSpeech(isEvil ? 'skeptic.evil' : 'skeptic.good', { addr: target.addr });
   }
   if (role === 'Private Eye') {
     const unds = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) === 'Underling');
-    if (unds.length > 0) return `#${unds[0].addr} 是爪牙。`;
+    if (unds.length > 0) return fmtSpeech('privateeye.clue', { addr: unds[0].addr });
     const allUnds = otherRoles.filter(t => perceivedClass(t) === 'Underling');
-    return allUnds.length > 0 ? `（第10小時若尚有未調查爪牙，例如 #${allUnds[0].addr}）` : '我一無所獲。';
+    return allUnds.length > 0 ? `（第10小時若尚有未調查爪牙，例如 #${allUnds[0].addr}）` : fmtSpeech('privateeye.none');
   }
   if (role === 'Therapist') {
     const cnt = getAdjacentRoles(state, tile.idx).filter(nb => perceivedAlignment(state, nb, 'Therapist') === 'evil').length;
-    return `我有 ${cnt} 位邪惡的客戶。`;
+    return fmtSpeech('therapist.count', { n: cnt });
   }
   if (role === 'Mailman') {
     const inPlayNames = uniq(roles.map(r => r.realRole));
     const inPlayPool = uniq([...state.suspectList.filter(id => inPlayNames.includes(id)), ...roles.filter(r => r.meta.barkeepCreated).map(r => r.realRole)]);
     const notInPlayPool = state.suspectList.filter(id => !inPlayNames.includes(id));
     if (inPlayPool.length && notInPlayPool.length) {
-      return `「${getRoleZh(inPlayPool[0])}」住在鎮上，我從未聽說過「${getRoleZh(notInPlayPool[0])}」。`;
+      return fmtSpeech('mailman.clue', { roleA: getRoleZh(inPlayPool[0]), roleB: getRoleZh(notInPlayPool[0]) });
     }
-    return '今天的郵件似乎送完了。';
+    return fmtSpeech('mailman.none');
   }
   if (role === 'Gossip') {
     const evils = roles.filter(t => perceivedAlignment(state, t, 'Gossip') === 'evil');
@@ -3202,36 +3636,34 @@ function computeTruthfulSpeech(state, tile, roleOverride = null) {
     const tr = hasQuirk(state, 'Dark Whispers') ? counts.find(x => x.tile.realClass === 'Traitor') : null;
     const chosen = tr || counts[0];
     const allNums = uniq(counts.map(x => x.n)).sort((a, b) => a - b);
-    return tr
-      ? `聽說鎮上有個怪人周圍有 ${chosen.n} 位鄰居。`
-      : `聽說鎮上有個怪人周圍有 ${allNums.join(' 或 ')} 位鄰居。`;
+    return fmtSpeech('gossip.count', { n: tr ? chosen.n : allNums.join(' 或 ') });
   }
   if (role === 'Broker') {
     const csIdx = getCrimeSceneIdx(state);
     const cnt = getSurroundingRoles(state, csIdx).filter(nb => perceivedAlignment(state, nb, 'Broker') === 'evil').length;
-    return `犯罪現場周圍有 ${cnt} 名邪惡身份。`;
+    return fmtSpeech('broker.count', { n: cnt });
   }
   if (role === 'Iconographer') {
     const csIdx = getCrimeSceneIdx(state);
     const myDist = manhattan(tile.idx, csIdx, size);
     const sum = roles.filter(t => perceivedClass(t) !== 'Innocent' && manhattan(t.idx, csIdx, size) < myDist).reduce((a, b) => a + b.addr, 0);
-    return `我製作了 ${sum} 件聖像。`;
+    return fmtSpeech('iconographer.count', { n: sum });
   }
   if (role === 'Witness') {
     const csIdx = getCrimeSceneIdx(state);
     const dist = manhattan(tile.idx, csIdx, size);
-    return `犯罪現場距離這裡有 ${dist} 步……`;
+    return fmtSpeech('witness.steps', { n: dist });
   }
   if (role === 'Artist') {
     const evilDisguises = uniq(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
     return evilDisguises.length > 0
-      ? `我畫了一幅「${evilDisguises.map(getRoleZh).join('／')}」的畫像。`
-      : '我畫了一張空白畫布。';
+      ? fmtSpeech('artist.paint', { role: evilDisguises.map(getRoleZh).join('／') })
+      : fmtSpeech('artist.blank');
   }
   if (role === 'Teacher') {
     const myCol = getCoords(tile.idx, size).c;
     const cnt = roles.filter(t => Math.abs(getCoords(t.idx, size).c - myCol) === 1 && perceivedAlignment(state, t, 'Teacher') === 'evil').length;
-    return `我有 ${cnt} 名學生。`;
+    return fmtSpeech('teacher.count', { n: cnt });
   }
   if (role === 'Librarian') {
     const cols = [];
@@ -3247,19 +3679,19 @@ function computeTruthfulSpeech(state, tile, roleOverride = null) {
   }
   if (role === 'Gargoyle') {
     const evils = uniq(roles.filter(r => perceivedAlignment(state, r, 'Gargoyle') === 'evil').map(r => getRoleZh(r.realRole)));
-    return evils.length > 0 ? `我……看到了……「${evils.join('／')}」。` : '我……看不到……剩下的了。';
+    return evils.length > 0 ? fmtSpeech('gargoyle.see', { role: evils.join('／') }) : fmtSpeech('gargoyle.none');
   }
   if (role === 'Journalist') {
-    return `大家認為你是位「${repStatusZh(effectiveRepStatus(state))}」的偵探。`;
+    return fmtSpeech('journalist.rep', { rep: repStatusZh(effectiveRepStatus(state)) });
   }
   if (role === 'Publisher') {
     const goods = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedAlignment(state, t, 'Publisher') === 'good');
-    return goods.length > 0 ? `請不要打擾 #${goods[0].addr}！（指向好人）` : '我沒有客戶。';
+    return goods.length > 0 ? fmtSpeech('publisher.client', { addr: goods[0].addr }) : fmtSpeech('publisher.none');
   }
   if (role === 'Bounty Hunter') {
-    return tile.meta.bhTargetAddr ? `我的目標是 #${tile.meta.bhTargetAddr}（與另一隨機門牌）。` : '我來晚了，沒有目標。';
+    return tile.meta.bhTargetAddr ? `我的目標是 #${tile.meta.bhTargetAddr}（與另一隨機門牌）。` : fmtSpeech('bountyhunter.none');
   }
-  if (role === 'Belfry') return '叮噹！叮噹！（並令鐘樓額外敲響）';
+  if (role === 'Belfry') return fmtSpeech('belfry.ring');
   return null;
 }
 
@@ -3275,30 +3707,34 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
     if (!lying) {
       const cas = roles.find(t => t.realRole === 'Casanova' && !t.tainted);
       if (cas) {
-        pushAnnouncement(tile, '我的戀人和別人私奔了？！', state.time, [], truthMsg, false);
+        const txt = fmtSpeech('romantic.runaway');
+        pushAnnouncement(tile, txt, state.time, [], truthMsg, false);
       } else {
         const adjInnos = getAdjacentRoles(state, tile.idx).filter(t => perceivedClass(t) === 'Innocent');
         let target = tile.meta.loverAddr ? getTileByAddr(state, tile.meta.loverAddr) : null;
         if (!target || !adjInnos.includes(target)) target = pick(adjInnos);
         if (target) {
-          pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr], `我深愛著 #${target.addr}！`, false);
+          const txt = fmtSpeech('romantic.love', { addr: target.addr });
+          pushAnnouncement(tile, txt, state.time, [target.addr], txt, false);
         } else {
-          pushAnnouncement(tile, '我愛我自己！', state.time, [], '我愛我自己！', false);
+          const txt = fmtSpeech('romantic.self');
+          pushAnnouncement(tile, txt, state.time, [], txt, false);
         }
       }
     } else {
       const unds = otherRoles.filter(t => perceivedClass(t) === 'Underling');
       if (unds.length > 0) {
         const target = pick(unds);
-        pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr], truthMsg, true);
+        pushAnnouncement(tile, fmtSpeech('romantic.love', { addr: target.addr }), state.time, [target.addr], truthMsg, true);
       } else {
-        pushAnnouncement(tile, '我愛我自己！', state.time, [], truthMsg, true);
+        pushAnnouncement(tile, fmtSpeech('romantic.self'), state.time, [], truthMsg, true);
       }
     }
   }
   else if (role === 'Priest') {
-    if (!lying) pushAnnouncement(tile, '我是牧師。', state.time, [], '我是牧師。', false);
-    else pushAnnouncement(tile, pick(PRIEST_LIES), state.time, [], '我是牧師。', true);
+    const truthTxt = fmtSpeech('priest.truth');
+    if (!lying) pushAnnouncement(tile, truthTxt, state.time, [], truthTxt, false);
+    else pushAnnouncement(tile, pick(getPriestLiePool()), state.time, [], truthTxt, true);
   }
   else if (role === 'Weatherman') {
     if (!lying) {
@@ -3310,9 +3746,8 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       if (meds.length) picks.push(pick(meds).addr);
       if (evils.length) picks.push(pick(evils).addr);
       const sh = shuffle(picks);
-      const txt = meds.length === 0
-        ? `今日預報：無攪局者！${sh.map(a => '#' + a).join('、')}。`
-        : `今日預報：${sh.map(a => '#' + a).join('、')}。`;
+      const listStr = sh.map(a => '#' + a).join('、');
+      const txt = meds.length === 0 ? fmtSpeech('weatherman.nomed', { list: listStr }) : fmtSpeech('weatherman.normal', { list: listStr });
       pushAnnouncement(tile, txt, state.time, sh, txt, false);
     } else {
       let goods = shuffle(otherRoles.filter(t => perceivedClass(t) === 'Innocent' || perceivedClass(t) === 'Meddler'));
@@ -3321,13 +3756,14 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       }
       const sh = goods.slice(0, 3).map(t => t.addr);
       const truthMsg = computeTruthfulSpeech(state, tile, 'Weatherman');
-      pushAnnouncement(tile, `今日預報：${sh.map(a => '#' + a).join('、')}。`, state.time, sh, truthMsg, true);
+      pushAnnouncement(tile, fmtSpeech('weatherman.normal', { list: sh.map(a => '#' + a).join('、') }), state.time, sh, truthMsg, true);
     }
   }
   else if (role === 'Partner') {
     const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
     if (uninv.length === 0) {
-      pushAnnouncement(tile, '嗨，搭檔！', state.time, [], '嗨，搭檔！', false);
+      const txt = fmtSpeech('partner.allDone');
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else if (!lying) {
       let target;
       const unds = uninv.filter(t => perceivedClass(t) === 'Underling');
@@ -3336,20 +3772,20 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       } else {
         target = pick(uninv);
       }
-      const txt = `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
+      const txt = fmtSpeech('partner.clue', { addr: target.addr, role: getRoleZh(target.realRole) });
       pushAnnouncement(tile, txt, state.time, [target.addr], txt, false);
     } else {
       const target = pick(uninv);
       const inPlayIds = roles.map(r => r.realRole);
       const nip = state.suspectList.filter(id => !inPlayIds.includes(id));
       const fakeId = pick(nip.length ? nip : state.suspectList.filter(id => id !== target.realRole));
-      const truthMsg = `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
-      pushAnnouncement(tile, `#${target.addr} 是「${getRoleZh(fakeId)}」。`, state.time, [target.addr], truthMsg, true);
+      const truthMsg = fmtSpeech('partner.clue', { addr: target.addr, role: getRoleZh(target.realRole) });
+      pushAnnouncement(tile, fmtSpeech('partner.clue', { addr: target.addr, role: getRoleZh(fakeId) }), state.time, [target.addr], truthMsg, true);
     }
   }
   else if (role === 'Mathematician') {
     const sum = roles.filter(t => perceivedAlignment(state, t, 'Mathematician') === 'evil').reduce((a, b) => a + b.addr, 0);
-    const truthMsg = `我計算出的數字是 ${sum}。`;
+    const truthMsg = fmtSpeech('mathematician.sum', { n: sum });
     if (!lying) {
       pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
@@ -3358,16 +3794,17 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       for (let d = -maxOff; d <= maxOff; d++) {
         if (d !== 0 && sum + d >= 0) cands.push(sum + d);
       }
-      pushAnnouncement(tile, `我計算出的數字是 ${pick(cands)}。`, state.time, [], truthMsg, true);
+      pushAnnouncement(tile, fmtSpeech('mathematician.sum', { n: pick(cands) }), state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Clock Maker') {
     if (!state.hasClockTower) {
-      pushAnnouncement(tile, '這座小鎮沒有鐘樓。', state.time, [], '這座小鎮沒有鐘樓。', false);
+      const txt = fmtSpeech('clockmaker.none');
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const allRings = uniq([...state.clockSchedule, ...state.rungHours]);
       const trueH = pick(allRings) || 6;
-      const truthMsg = `鐘樓將於 ${trueH}時 至 ${trueH + 1}時 敲響。`;
+      const truthMsg = fmtSpeech('clockmaker.ring', { h1: trueH, h2: trueH + 1 });
       if (!lying) {
         pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
       } else {
@@ -3380,7 +3817,7 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
           if (!bad.has(h)) cands.push(h);
         }
         const fh = pick(cands.length ? cands : [2, 3, 22, 23]);
-        pushAnnouncement(tile, `鐘樓將於 ${fh}時 至 ${fh + 1}時 敲響。`, state.time, [], truthMsg, true);
+        pushAnnouncement(tile, fmtSpeech('clockmaker.ring', { h1: fh, h2: fh + 1 }), state.time, [], truthMsg, true);
       }
     }
   }
@@ -3405,22 +3842,19 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       const mins = Object.keys(dirs).filter(k => dirs[k] === minD);
       trueRes = mins.length > 1 ? 'bark' : mins[0];
     }
-    const mapTxt = {
-      N: '*指向北方（↑）*', E: '*指向東方（→）*', S: '*指向南方（↓）*', W: '*指向西方（←）*',
-      bark: '*汪！汪！汪！（多個方向等距）*', sniff: '*嗅了嗅（同行同列無邪惡）*'
-    };
-    const res = !lying ? trueRes : pick(Object.keys(mapTxt).filter(k => k !== trueRes));
-    pushAnnouncement(tile, mapTxt[res], state.time, [], mapTxt[trueRes], lying);
+    const keys = ['N', 'E', 'S', 'W', 'bark', 'sniff'];
+    const res = !lying ? trueRes : pick(keys.filter(k => k !== trueRes));
+    pushAnnouncement(tile, fmtSpeech('bloodhound.' + res), state.time, [], fmtSpeech('bloodhound.' + trueRes), lying);
   }
   else if (role === 'Reporter') {
     const evils = otherRoles.filter(t => perceivedAlignment(state, t, 'Reporter') === 'evil');
     const minStep = evils.length ? Math.min(...evils.map(e => manhattan(tile.idx, e.idx, size))) : 99;
-    const truthMsg = evils.length === 0 ? '我沒有發現任何邪惡身份。' : `我距離最近的邪惡身份有 ${minStep} 步！`;
+    const truthMsg = evils.length === 0 ? fmtSpeech('reporter.none') : fmtSpeech('reporter.steps', { n: minStep });
     if (!lying) {
       pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
       const fake = pick([1, 2, 3, 4].filter(n => n !== minStep));
-      pushAnnouncement(tile, `我距離最近的邪惡身份有 ${fake} 步！`, state.time, [], truthMsg, true);
+      pushAnnouncement(tile, fmtSpeech('reporter.steps', { n: fake }), state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Skeptic') {
@@ -3428,35 +3862,35 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
     const needExcellent = hasQuirk(state, 'Paranoia');
     const refused = repSt === 'poor' || (needExcellent && repSt !== 'excellent');
     if (!lying && refused) {
-      pushAnnouncement(tile, '抱歉，你無法被信任。', state.time, [], '抱歉，你無法被信任。', false);
+      const txt = fmtSpeech('skeptic.refuse');
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const target = pick(otherRoles);
       const isEvil = perceivedAlignment(state, target, 'Skeptic') === 'evil';
       const sayEvil = lying ? !isEvil : isEvil;
-      const truthMsg = refused
-        ? `抱歉，你無法被信任。（對 #${target.addr} 實為${isEvil ? '邪惡的' : '好人'}）`
-        : `#${target.addr} 是${isEvil ? '邪惡的' : '好人'}。`;
-      pushAnnouncement(tile, `#${target.addr} 是${sayEvil ? '邪惡的' : '好人'}。`, state.time, [target.addr], truthMsg, lying);
+      const trueLine = fmtSpeech(isEvil ? 'skeptic.evil' : 'skeptic.good', { addr: target.addr });
+      const truthMsg = refused ? `${fmtSpeech('skeptic.refuse')}（${trueLine}）` : trueLine;
+      pushAnnouncement(tile, fmtSpeech(sayEvil ? 'skeptic.evil' : 'skeptic.good', { addr: target.addr }), state.time, [target.addr], truthMsg, lying);
     }
   }
   else if (role === 'Private Eye') {
     if (state.time >= 10) {
       triggerPrivateEyeAnnouncement(state, tile);
     } else {
-      pushAnnouncement(tile, '（第 10 小時到達後公布線索…）', state.time, [], null, false);
+      pushAnnouncement(tile, fmtSpeech('privateeye.wait'), state.time, [], null, false);
     }
   }
   else if (role === 'Researcher') {
     const cls = pick(['Innocent', 'Meddler', 'Underling', 'Traitor']);
     tile.meta.researchClass = cls;
-    const txt = `我正在研究小鎮上的「${getClassZh(cls)}」。`;
+    const txt = fmtSpeech('researcher.study', { cls: getClassZh(cls) });
     pushAnnouncement(tile, txt, state.time, [], txt, false);
   }
   else if (role === 'Therapist') {
     const adj = getAdjacentRoles(state, tile.idx);
     const cnt = adj.filter(nb => perceivedAlignment(state, nb, 'Therapist') === 'evil').length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4].filter(n => n !== cnt));
-    pushAnnouncement(tile, `我有 ${out} 位邪惡的客戶。`, state.time, [], `我有 ${cnt} 位邪惡的客戶。`, lying);
+    pushAnnouncement(tile, fmtSpeech('therapist.count', { n: out }), state.time, [], fmtSpeech('therapist.count', { n: cnt }), lying);
   }
   else if (role === 'Mailman') {
     const inPlayNames = uniq(roles.map(r => r.realRole));
@@ -3466,11 +3900,12 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
     if (inPlayPool.length && notInPlayPool.length) {
       const a = !lying ? pick(inPlayPool) : pick(notInPlayPool);
       const b = !lying ? pick(notInPlayPool) : pick(inPlayPool);
-      const actualMsg = `「${getRoleZh(a)}」住在鎮上，我從未聽說過「${getRoleZh(b)}」。`;
-      const truthMsg = !lying ? actualMsg : `「${getRoleZh(b)}」住在鎮上，我從未聽說過「${getRoleZh(a)}」。`;
+      const actualMsg = fmtSpeech('mailman.clue', { roleA: getRoleZh(a), roleB: getRoleZh(b) });
+      const truthMsg = !lying ? actualMsg : fmtSpeech('mailman.clue', { roleA: getRoleZh(b), roleB: getRoleZh(a) });
       pushAnnouncement(tile, actualMsg, state.time, [], truthMsg, lying);
     } else {
-      pushAnnouncement(tile, '今天的郵件似乎送完了。', state.time, [], '今天的郵件似乎送完了。', false);
+      const txt = fmtSpeech('mailman.none');
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     }
   }
   else if (role === 'Gossip') {
@@ -3485,20 +3920,20 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       } else {
         chosen = pick(counts);
       }
-      const txt = `聽說鎮上有個怪人周圍有 ${chosen.n} 位鄰居。`;
+      const txt = fmtSpeech('gossip.count', { n: chosen.n });
       pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const evilNums = new Set(counts.map(x => x.n));
       const cands = [2, 3, 4, 5, 6, 7, 8].filter(n => !evilNums.has(n));
       const n = pick(cands.length ? cands : [1, 8]);
-      pushAnnouncement(tile, `聽說鎮上有個怪人周圍有 ${n} 位鄰居。`, state.time, [], truthMsg, true);
+      pushAnnouncement(tile, fmtSpeech('gossip.count', { n }), state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Broker') {
     const csIdx = getCrimeSceneIdx(state);
     const cnt = getSurroundingRoles(state, csIdx).filter(nb => perceivedAlignment(state, nb, 'Broker') === 'evil').length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4].filter(n => n !== cnt));
-    pushAnnouncement(tile, `犯罪現場周圍有 ${out} 名邪惡身份。`, state.time, [], `犯罪現場周圍有 ${cnt} 名邪惡身份。`, lying);
+    pushAnnouncement(tile, fmtSpeech('broker.count', { n: out }), state.time, [], fmtSpeech('broker.count', { n: cnt }), lying);
   }
   else if (role === 'Iconographer') {
     const csIdx = getCrimeSceneIdx(state);
@@ -3506,31 +3941,31 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
     const sum = roles
       .filter(t => perceivedClass(t) !== 'Innocent' && manhattan(t.idx, csIdx, size) < myDist)
       .reduce((a, b) => a + b.addr, 0);
-    const truthMsg = `我製作了 ${sum} 件聖像。`;
+    const truthMsg = fmtSpeech('iconographer.count', { n: sum });
     if (!lying) {
       pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
       const cands = [];
       for (let d = -6; d <= 6; d++) { if (d !== 0 && sum + d >= 0) cands.push(sum + d); }
-      pushAnnouncement(tile, `我製作了 ${pick(cands)} 件聖像。`, state.time, [], truthMsg, true);
+      pushAnnouncement(tile, fmtSpeech('iconographer.count', { n: pick(cands) }), state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Witness') {
     const csIdx = getCrimeSceneIdx(state);
     const dist = manhattan(tile.idx, csIdx, size);
     const out = !lying ? dist : pick([1, 2, 3, 4].filter(n => n !== dist));
-    pushAnnouncement(tile, `犯罪現場距離這裡有 ${out} 步……`, state.time, [], `犯罪現場距離這裡有 ${dist} 步……`, lying);
+    pushAnnouncement(tile, fmtSpeech('witness.steps', { n: out }), state.time, [], fmtSpeech('witness.steps', { n: dist }), lying);
   }
   else if (role === 'Artist') {
     const truthMsg = computeTruthfulSpeech(state, tile, 'Artist');
     if (!lying) {
       const evilDisguises = uniq(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
-      const txt = evilDisguises.length > 0 ? `我畫了一幅「${getRoleZh(pick(evilDisguises))}」的畫像。` : '我畫了一張空白畫布。';
+      const txt = evilDisguises.length > 0 ? fmtSpeech('artist.paint', { role: getRoleZh(pick(evilDisguises)) }) : fmtSpeech('artist.blank');
       pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const evilDisguises = new Set(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
       const cleanInnos = uniq(roles.filter(t => t.realClass === 'Innocent' && !evilDisguises.has(t.realRole)).map(t => t.realRole));
-      const txt = cleanInnos.length > 0 ? `我畫了一幅「${getRoleZh(pick(cleanInnos))}」的畫像。` : '我畫了一張空白畫布。';
+      const txt = cleanInnos.length > 0 ? fmtSpeech('artist.paint', { role: getRoleZh(pick(cleanInnos)) }) : fmtSpeech('artist.blank');
       pushAnnouncement(tile, txt, state.time, [], truthMsg, true);
     }
   }
@@ -3541,7 +3976,7 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       return Math.abs(c - myCol) === 1 && perceivedAlignment(state, t, 'Teacher') === 'evil';
     }).length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4, 5].filter(n => n !== cnt));
-    pushAnnouncement(tile, `我有 ${out} 名學生。`, state.time, [], `我有 ${cnt} 名學生。`, lying);
+    pushAnnouncement(tile, fmtSpeech('teacher.count', { n: out }), state.time, [], fmtSpeech('teacher.count', { n: cnt }), lying);
   }
   else if (role === 'Librarian') {
     setupLibrarianQueue(state, tile);
@@ -3555,27 +3990,27 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
         state.clockSchedule.sort((a, b) => a - b);
       }
     }
-    pushAnnouncement(tile, '（等待鐘樓敲響……）', state.time, [], null, false);
+    pushAnnouncement(tile, fmtSpeech('gargoyle.wait'), state.time, [], null, false);
   }
   else if (role === 'Journalist') {
     const st = effectiveRepStatus(state);
     const out = !lying ? st : pick(['poor', 'good', 'excellent'].filter(x => x !== st));
-    pushAnnouncement(tile, `大家認為你是位「${repStatusZh(out)}」的偵探。`, state.time, [], `大家認為你是位「${repStatusZh(st)}」的偵探。`, lying);
+    pushAnnouncement(tile, fmtSpeech('journalist.rep', { rep: repStatusZh(out) }), state.time, [], fmtSpeech('journalist.rep', { rep: repStatusZh(st) }), lying);
   }
   else if (role === 'Publisher') {
     const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
     const goodPool = uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'good');
     const evilPool = uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'evil');
     const targetPool = !lying ? goodPool : evilPool;
-    const truthMsg = goodPool.length > 0 ? `請不要打擾 #${goodPool[0].addr}！（指向未調查好人）` : '我沒有客戶。';
+    const truthMsg = goodPool.length > 0 ? fmtSpeech('publisher.client', { addr: goodPool[0].addr }) : fmtSpeech('publisher.none');
     if (targetPool.length > 0) {
       const target = pick(targetPool);
       tile.meta.publisherClientAddr = target.addr;
       tile.meta.publisherTruthful = !lying;
-      const txt = `請不要打擾 #${target.addr}！`;
+      const txt = fmtSpeech('publisher.client', { addr: target.addr });
       pushAnnouncement(tile, txt, state.time, [target.addr], !lying ? txt : truthMsg, lying);
     } else {
-      pushAnnouncement(tile, '我沒有客戶。', state.time, [], truthMsg, lying);
+      pushAnnouncement(tile, fmtSpeech('publisher.none'), state.time, [], truthMsg, lying);
     }
   }
   else if (role === 'Bounty Hunter') {
@@ -3584,32 +4019,35 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       const other = pick(otherRoles.filter(t => t.addr !== tile.meta.bhTargetAddr));
       if (other) {
         const pair = shuffle([tile.meta.bhTargetAddr, other.addr]);
-        const txt = `我的目標是 #${pair[0]} 或 #${pair[1]}。`;
+        const txt = fmtSpeech('bountyhunter.pair', { a: pair[0], b: pair[1] });
         pushAnnouncement(tile, txt, state.time, pair, txt, false);
       } else {
-        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time, [], '我來晚了，沒有目標。', false);
+        const txt = fmtSpeech('bountyhunter.none');
+        pushAnnouncement(tile, txt, state.time, [], txt, false);
       }
     } else {
       const nonInnos = shuffle(otherRoles.filter(t => perceivedClass(t) !== 'Innocent'));
       if (nonInnos.length >= 2) {
         const pair = [nonInnos[0].addr, nonInnos[1].addr];
-        pushAnnouncement(tile, `我的目標是 #${pair[0]} 或 #${pair[1]}。`, state.time, pair, truthMsg, true);
+        pushAnnouncement(tile, fmtSpeech('bountyhunter.pair', { a: pair[0], b: pair[1] }), state.time, pair, truthMsg, true);
       } else {
-        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time, [], truthMsg, true);
+        pushAnnouncement(tile, fmtSpeech('bountyhunter.none'), state.time, [], truthMsg, true);
       }
     }
   }
   else if (role === 'Belfry') {
-    pushAnnouncement(tile, '叮噹！叮噹！', state.time, [], '叮噹！叮噹！（令鐘樓額外敲響）', lying);
+    const txt = fmtSpeech('belfry.ring');
+    pushAnnouncement(tile, txt, state.time, [], `${txt}（令鐘樓額外敲響）`, lying);
     if (!lying && state.hasClockTower && !isStart) {
       ringClockTower(state, state.time, true);
     }
   }
   else if (role === 'Gentleman') {
-    pushAnnouncement(tile, '（鐘樓敲響時將為相鄰老實人恢復技能）', state.time, [], null, false);
+    pushAnnouncement(tile, fmtSpeech('gentleman.wait'), state.time, [], null, false);
   }
   else if (role === 'Plant' && tile.meta.plantNoTargets) {
-    pushAnnouncement(tile, '我找不到任何目標！', state.time, [], '我找不到任何目標！', false);
+    const txt = fmtSpeech('plant.none');
+    pushAnnouncement(tile, txt, state.time, [], txt, false);
   }
 }
 
@@ -3619,23 +4057,24 @@ function triggerPrivateEyeAnnouncement(state, tile) {
   const lying = isActingLying(tile);
   const roles = getRoleTiles(state).filter(t => t.idx !== tile.idx);
   const realUnds = roles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) === 'Underling');
-  const truthMsg = realUnds.length > 0 ? `#${realUnds[0].addr} 是爪牙。` : '我一無所獲。';
+  const truthMsg = realUnds.length > 0 ? fmtSpeech('privateeye.clue', { addr: realUnds[0].addr }) : fmtSpeech('privateeye.none');
   if (!lying) {
     if (realUnds.length > 0) {
       const target = pick(realUnds);
-      const txt = `#${target.addr} 是爪牙。`;
+      const txt = fmtSpeech('privateeye.clue', { addr: target.addr });
       tile.announcements = [{ text: txt, hour: state.time, refs: [target.addr], truthText: txt, wasLie: false }];
     } else {
-      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [], truthText: '我一無所獲。', wasLie: false }];
+      const txt = fmtSpeech('privateeye.none');
+      tile.announcements = [{ text: txt, hour: state.time, refs: [], truthText: txt, wasLie: false }];
     }
   } else {
     let pool = roles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) !== 'Underling');
     if (pool.length === 0) pool = roles.filter(t => perceivedClass(t) !== 'Underling');
     if (pool.length > 0) {
       const target = pick(pool);
-      tile.announcements = [{ text: `#${target.addr} 是爪牙。`, hour: state.time, refs: [target.addr], truthText: truthMsg, wasLie: true }];
+      tile.announcements = [{ text: fmtSpeech('privateeye.clue', { addr: target.addr }), hour: state.time, refs: [target.addr], truthText: truthMsg, wasLie: true }];
     } else {
-      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [], truthText: truthMsg, wasLie: true }];
+      tile.announcements = [{ text: fmtSpeech('privateeye.none'), hour: state.time, refs: [], truthText: truthMsg, wasLie: true }];
     }
   }
   addLog(state, `🕵️ #${tile.addr} 私家偵探在第 ${state.time} 小時發出了線索！`, 'info');
@@ -3663,7 +4102,6 @@ function setupLibrarianQueue(state, tile) {
   tile.meta.libQueue = lying ? [...evils, ...goods] : [...goods, ...evils];
   tile.meta.libIdx = 0;
 
-  // Also store true-mode queue for Reveal All truth sentence
   const trueMax = Math.max(...cols.map(col => col.evilCnt));
   const trueBest = cols.find(col => col.evilCnt === trueMax);
   const tGoods = trueBest.inCol.filter(t => perceivedAlignment(state, t, 'Librarian') === 'good').map(t => t.addr);
@@ -3678,7 +4116,7 @@ function triggerLibrarianNext(state, tile) {
     const addr = tile.meta.libQueue[idx];
     const lying = isActingLying(tile);
     const trueAddr = (tile.meta.libTrueQueue && tile.meta.libTrueQueue[idx]) || addr;
-    pushAnnouncement(tile, `我讀到了關於 #${addr} 的書。`, state.time, [addr], `我讀到了關於 #${trueAddr} 的書。`, lying);
+    pushAnnouncement(tile, fmtSpeech('librarian.read', { addr }), state.time, [addr], fmtSpeech('librarian.read', { addr: trueAddr }), lying);
   }
 }
 
@@ -3728,6 +4166,7 @@ function ringClockTower(state, hour, forcedExtra = false) {
   for (const t of roles) {
     if (t.shownRole === 'Gentleman' && t.investigated && !t.dead) {
       const lying = isActingLying(t);
+      const noneTxt = fmtSpeech('gentleman.none');
       if (!lying) {
         const adjSpent = getAdjacentRoles(state, t.idx).filter(nb =>
           !nb.dead && nb.realClass === 'Innocent' && isAbilityRoleId(nb.shownRole) && nb.abilityUsed
@@ -3735,13 +4174,14 @@ function ringClockTower(state, hour, forcedExtra = false) {
         if (adjSpent.length > 0) {
           const target = pick(adjSpent);
           target.abilityUsed = false;
-          pushAnnouncement(t, `#${target.addr} 的朋友善用了我的服務（已恢復技能）。`, state.time, [target.addr]);
+          const txt = fmtSpeech('gentleman.restore', { addr: target.addr });
+          pushAnnouncement(t, txt, state.time, [target.addr], txt, false);
           addLog(state, `🎩 #${t.addr} 紳士恢復了 #${target.addr} 的技能！`, 'good');
         } else {
-          pushAnnouncement(t, '抱歉，此時不需要我的服務。', state.time);
+          pushAnnouncement(t, noneTxt, state.time, [], noneTxt, false);
         }
       } else {
-        pushAnnouncement(t, '抱歉，此時不需要我的服務。', state.time);
+        pushAnnouncement(t, noneTxt, state.time, [], noneTxt, true);
       }
     }
   }
@@ -3752,16 +4192,17 @@ function ringClockTower(state, hour, forcedExtra = false) {
       const lying = isActingLying(t);
       const seen = t.meta.gargoyleSeen || [];
       const aliveEvils = uniq(roles.filter(r => perceivedAlignment(state, r, 'Gargoyle') === 'evil' && !seen.includes(r.realRole)).map(r => r.realRole));
-      const truthMsg = aliveEvils.length > 0 ? `我……看到了……「${getRoleZh(aliveEvils[0])}」。` : '我……看不到……剩下的了。';
+      const truthMsg = aliveEvils.length > 0 ? fmtSpeech('gargoyle.see', { role: getRoleZh(aliveEvils[0]) }) : fmtSpeech('gargoyle.none');
       if (!lying) {
         if (aliveEvils.length > 0) {
           const pickId = pick(aliveEvils);
           seen.push(pickId);
           t.meta.gargoyleSeen = seen;
-          const txt = `我……看到了……「${getRoleZh(pickId)}」。`;
+          const txt = fmtSpeech('gargoyle.see', { role: getRoleZh(pickId) });
           pushAnnouncement(t, txt, state.time, [], txt, false);
         } else {
-          pushAnnouncement(t, '我……看不到……剩下的了。', state.time, [], '我……看不到……剩下的了。', false);
+          const txt = fmtSpeech('gargoyle.none');
+          pushAnnouncement(t, txt, state.time, [], txt, false);
         }
       } else {
         const inPlayIds = roles.map(r => r.realRole);
@@ -3770,9 +4211,9 @@ function ringClockTower(state, hour, forcedExtra = false) {
           const pickId = pick(nipEvils);
           seen.push(pickId);
           t.meta.gargoyleSeen = seen;
-          pushAnnouncement(t, `我……看到了……「${getRoleZh(pickId)}」。`, state.time, [], truthMsg, true);
+          pushAnnouncement(t, fmtSpeech('gargoyle.see', { role: getRoleZh(pickId) }), state.time, [], truthMsg, true);
         } else {
-          pushAnnouncement(t, '我……看不到……剩下的了。', state.time, [], truthMsg, true);
+          pushAnnouncement(t, fmtSpeech('gargoyle.none'), state.time, [], truthMsg, true);
         }
       }
     }
@@ -3854,10 +4295,12 @@ function advanceTime(state, hours) {
         plant.investigated = true;
         addVisibleSuspect(state, plant);
         if (was) {
-          plant.announcements = [{ text: `我剛才在假扮「${getRoleZh(was)}」！`, hour: h, refs: [] }];
-          addLog(state, `🪴 #${plant.addr} 臥底顯露真身：剛才在假扮「${getRoleZh(was)}」！`, 'info');
+          const txt = fmtSpeech('plant.reveal', { role: getRoleZh(was) });
+          plant.announcements = [{ text: txt, hour: h, refs: [], truthText: txt, wasLie: false }];
+          addLog(state, `🪴 #${plant.addr} 臥底顯露真身：${txt}`, 'info');
         } else {
-          plant.announcements = [{ text: '我找不到任何目標！', hour: h, refs: [] }];
+          const txt = fmtSpeech('plant.none');
+          plant.announcements = [{ text: txt, hour: h, refs: [], truthText: txt, wasLie: false }];
         }
       }
     }
@@ -4226,21 +4669,23 @@ function executeAbility(state, actorIdx, rawTargets) {
     const a = state.board[targets[0]], b = state.board[targets[1]];
     const same = perceivedAlignment(state, a, 'Tailor') === perceivedAlignment(state, b, 'Tailor');
     const out = lying ? !same : same;
-    const msg = `#${a.addr} 與 #${b.addr} ${out ? '屬於同一陣營。' : '屬於不同陣營。'}`;
-    const truthMsg = `#${a.addr} 與 #${b.addr} ${same ? '屬於同一陣營。' : '屬於不同陣營。'}`;
+    const msg = fmtSpeech(out ? 'tailor.same' : 'tailor.diff', { a: a.addr, b: b.addr });
+    const truthMsg = fmtSpeech(same ? 'tailor.same' : 'tailor.diff', { a: a.addr, b: b.addr });
     pushAnnouncement(actor, msg, state.time, [a.addr, b.addr], truthMsg, lying);
     addLog(state, `🧵 #${actor.addr} 裁縫：${msg}`, 'info');
   }
   else if (role === 'Vigilante') {
     const target = state.board[targets[0]];
-    const trueMsg = target.alignment === 'evil' ? `正義降臨在 #${target.addr} 身上（實為邪惡）。` : `*我打偏了 #${target.addr}*（實為善良）`;
+    const trueMsg = target.alignment === 'evil'
+      ? `${fmtSpeech('vigilante.hit', { addr: target.addr })}（實為邪惡）`
+      : `${fmtSpeech('vigilante.miss', { addr: target.addr })}（實為善良）`;
     if (!lying && target.alignment === 'evil') {
       const killed = killRole(state, target, '法外義警');
-      const msg = killed ? `正義降臨在 #${target.addr} 身上。` : `*我打偏了 #${target.addr}*`;
+      const msg = killed ? fmtSpeech('vigilante.hit', { addr: target.addr }) : fmtSpeech('vigilante.miss', { addr: target.addr });
       pushAnnouncement(actor, msg, state.time, [target.addr], msg, false);
       addLog(state, `🔫 #${actor.addr} 法外義警：${msg}`, killed ? 'good' : 'warn');
     } else {
-      const msg = `*我打偏了 #${target.addr}*`;
+      const msg = fmtSpeech('vigilante.miss', { addr: target.addr });
       pushAnnouncement(actor, msg, state.time, [target.addr], trueMsg, lying && target.alignment === 'evil');
       addLog(state, `🔫 #${actor.addr} 法外義警：${msg}`, 'info');
     }
@@ -4251,24 +4696,25 @@ function executeAbility(state, actorIdx, rawTargets) {
     const tLying = isActingLying(target);
     const committed = (tLying && tAlign === 'evil') || (!tLying && tAlign === 'good');
     const out = lying ? !committed : committed;
-    const msg = `#${target.addr} 很${out ? '堅定' : '困惑'}！`;
-    const truthMsg = `#${target.addr} 很${committed ? '堅定' : '困惑'}！`;
+    const msg = fmtSpeech(out ? 'empath.committed' : 'empath.confused', { addr: target.addr });
+    const truthMsg = fmtSpeech(committed ? 'empath.committed' : 'empath.confused', { addr: target.addr });
     pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     addLog(state, `🧠 #${actor.addr} 讀心者：${msg}`, 'info');
   }
   else if (role === 'Doppelganger') {
     const target = state.board[targets[0]];
     const tBad = isActingLying(target);
+    const badMsg = fmtSpeech('doppelganger.bad');
     if (lying || tBad) {
       const truthMsg = tBad
-        ? '事情不太對勁。（目標確實說謊或被污染）'
+        ? `${badMsg}（目標確實說謊或被污染）`
         : `（若未說謊會成功複製 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`;
-      pushAnnouncement(actor, '事情不太對勁。', state.time, [target.addr], truthMsg, lying && !tBad);
-      addLog(state, `🪞 #${actor.addr} 替身檢視 #${target.addr}：事情不太對勁。`, 'warn');
+      pushAnnouncement(actor, badMsg, state.time, [target.addr], truthMsg, lying && !tBad);
+      addLog(state, `🪞 #${actor.addr} 替身檢視 #${target.addr}：${badMsg}`, 'warn');
     } else {
       actor.shownRole = target.shownRole;
       actor.abilityUsed = false;
-      const msg = `（已複製 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`;
+      const msg = fmtSpeech('doppelganger.copy', { addr: target.addr, role: getRoleZh(target.shownRole) });
       pushAnnouncement(actor, msg, state.time, [target.addr], msg, false);
       if (target.shownRole === 'Researcher') {
         triggerInvestigateAnnouncement(state, actor, false);
@@ -4281,16 +4727,16 @@ function executeAbility(state, actorIdx, rawTargets) {
     const cls = actor.meta.researchClass || 'Innocent';
     const match = perceivedClass(target) === cls;
     const out = lying ? !match : match;
-    const msg = `#${target.addr} ${out ? '是' : '不是'}「${getClassZh(cls)}」。`;
-    const truthMsg = `#${target.addr} ${match ? '是' : '不是'}「${getClassZh(cls)}」。`;
+    const msg = fmtSpeech(out ? 'researcher.yes' : 'researcher.no', { addr: target.addr, cls: getClassZh(cls) });
+    const truthMsg = fmtSpeech(match ? 'researcher.yes' : 'researcher.no', { addr: target.addr, cls: getClassZh(cls) });
     pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     addLog(state, `🔬 #${actor.addr} 研究員：${msg}`, 'info');
   }
   else if (role === 'Good Cop') {
     const target = state.board[targets[0]];
-    const msg = `我和 #${target.addr} 成了朋友。`;
+    const msg = fmtSpeech('goodcop.friend', { addr: target.addr });
     const newAlign = perceivedAlignment(state, actor, 'Good Cop');
-    const truthMsg = `我和 #${target.addr} 成了朋友。（將 #${target.addr} 轉為${newAlign === 'evil' ? '邪惡' : '善良'}）`;
+    const truthMsg = `${msg}（將 #${target.addr} 轉為${newAlign === 'evil' ? '邪惡' : '善良'}）`;
     pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     if (!lying) {
       if (target.alignment !== newAlign) {
@@ -4302,11 +4748,11 @@ function executeAbility(state, actorIdx, rawTargets) {
     checkWin(state);
   }
   else if (role === 'Mythomaniac') {
-    const pickedRoleId = targets[0]; // string roleId
+    const pickedRoleId = targets[0];
     actor.shownRole = pickedRoleId;
     actor.pretends = true;
     actor.abilityUsed = !isAbilityRoleId(pickedRoleId);
-    const msg = `（已假扮成「${getRoleZh(pickedRoleId)}」）`;
+    const msg = fmtSpeech('mythomaniac.copy', { role: getRoleZh(pickedRoleId) });
     pushAnnouncement(actor, msg, state.time, [], msg, false);
     if (!isAbilityRoleId(pickedRoleId) || pickedRoleId === 'Researcher') {
       triggerInvestigateAnnouncement(state, actor, false);
@@ -4319,8 +4765,8 @@ function executeAbility(state, actorIdx, rawTargets) {
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4].filter(n => n !== cnt));
     const locName = locTile.locType === 'Crime Scene' ? '犯罪現場' : locTile.locType === 'Clock Tower' ? '鐘樓' : '血跡';
     actor.meta.alerterLocIdx = locTile.idx;
-    const msg = `「${locName}」相鄰處有 ${out} 名邪惡角色。`;
-    const truthMsg = `「${locName}」相鄰處有 ${cnt} 名邪惡角色。`;
+    const msg = fmtSpeech('alerter.count', { loc: locName, n: out });
+    const truthMsg = fmtSpeech('alerter.count', { loc: locName, n: cnt });
     pushAnnouncement(actor, msg, state.time, [], truthMsg, lying);
     addLog(state, `🚨 #${actor.addr} 報警人：${msg}`, 'info');
   }
@@ -4330,8 +4776,9 @@ function executeAbility(state, actorIdx, rawTargets) {
     const majEvil = evilCnt >= 2;
     const outEvil = lying ? !majEvil : majEvil;
     const addrs = ts.map(t => t.addr);
-    const msg = `${addrs.map(a => '#' + a).join('、')} 大多是${outEvil ? '邪惡份子' : '好人'}。`;
-    const truthMsg = `${addrs.map(a => '#' + a).join('、')} 大多是${majEvil ? '邪惡份子' : '好人'}。`;
+    const listStr = addrs.map(a => '#' + a).join('、');
+    const msg = fmtSpeech(outEvil ? 'politician.evil' : 'politician.good', { list: listStr });
+    const truthMsg = fmtSpeech(majEvil ? 'politician.evil' : 'politician.good', { list: listStr });
     pushAnnouncement(actor, msg, state.time, addrs, truthMsg, lying);
     addLog(state, `🏛️ #${actor.addr} 政客：${msg}`, 'info');
   }
@@ -4341,7 +4788,8 @@ function executeAbility(state, actorIdx, rawTargets) {
     actor.shownRole = target.shownRole;
     actor.pretends = true;
     actor.abilityUsed = !isAbilityRoleId(target.shownRole);
-    pushAnnouncement(actor, `（已複製鄰居 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`, state.time, [target.addr]);
+    const msg = fmtSpeech('stalker.copy', { addr: target.addr, role: getRoleZh(target.shownRole) });
+    pushAnnouncement(actor, msg, state.time, [target.addr], msg, false);
     if (!isAbilityRoleId(target.shownRole) || target.shownRole === 'Researcher') {
       triggerInvestigateAnnouncement(state, actor, false);
     }
@@ -4790,6 +5238,11 @@ let APP = {
   codexCls: 'ALL',
   codexTier: 0, // 0 = all
   codexSearch: '',
+  speechSearch: '',
+  speechFilterModified: false,
+  speechRoleFilter: null,
+  speechIoMode: null, // null | 'export' | 'import'
+  speechIoMsg: '',
   quickCfg: { tier: 1, mode: 'standard', size: 4, setId: 'random' },
   toolMode: 'interact', // 'interact' | 'pen' | 'eraser' | 'pin'
   toolColor: 'evil',
@@ -5189,6 +5642,18 @@ function openQuickCaseModal() {
 
 function openSettingsModal() {
   APP.modal = { type: 'settings' };
+  render();
+}
+
+function openSpeechEditor(roleId = null) {
+  APP.speechRoleFilter = roleId || null;
+  if (roleId) {
+    APP.speechSearch = '';
+    APP.speechFilterModified = false;
+  }
+  APP.speechIoMode = null;
+  APP.speechIoMsg = '';
+  APP.modal = { type: 'speech_editor' };
   render();
 }
 
@@ -5644,7 +6109,8 @@ function renderHome() {
         </button>
         <button class="btn" onclick="openQuickCaseModal()">⚡ 快速單局練習</button>
         <button class="btn" onclick="openCodex('roles')">📖 角色與詞條圖鑑</button>
-        <button class="btn btn-ghost full btn-sm" onclick="openSettingsModal()">⚙️ 玩法說明與進度設定（可開啟全階級解鎖）</button>
+        <button class="btn" onclick="openSpeechEditor()">✏️ 自定義角色句子${countCustomSpeech() > 0 ? ` (${countCustomSpeech()})` : ''}</button>
+        <button class="btn btn-ghost" onclick="openSettingsModal()">⚙️ 說明與進度設定</button>
       </div>
     </div>
   </div>`;
@@ -6414,6 +6880,11 @@ function renderModal() {
           <b>說謊 / 被污染 / 進階說明：</b><br>${esc(r.extra)}
         </div>
       </div>
+      ${SPEECH_ROLE_SET.has(r.id) ? `
+        <button class="btn btn-sm btn-block" style="margin-top:8px" onclick="openSpeechEditor('${r.id}')">
+          ✏️ 編輯「${esc(r.zh)}」的自定義發言句子
+        </button>
+      ` : ''}
     `;
   }
   else if (mod.type === 'mytho_pick') {
@@ -6433,6 +6904,10 @@ function renderModal() {
   else if (mod.type === 'codex') {
     title = '📖 辦公室完整圖鑑（The Office）';
     body = renderCodexBody();
+  }
+  else if (mod.type === 'speech_editor') {
+    title = '✏️ 角色自定義句子編輯器';
+    body = renderSpeechEditorBody();
   }
   else if (mod.type === 'log') {
     const g = APP.game;
@@ -6527,6 +7002,16 @@ function renderModal() {
 
       <div class="codex-item" style="margin-top:8px">
         <div class="codex-item-head">
+          <strong>✏️ 角色自定義句子編輯器</strong>
+          <button class="btn btn-sm" onclick="openSpeechEditor()">
+            開啟編輯器${countCustomSpeech() > 0 ? ` (${countCustomSpeech()})` : ''}
+          </button>
+        </div>
+        <div class="codex-item-desc dim">可自行核對、修改全部 36 名發言角色的每一句中文台詞並支援 JSON 匯出／匯入；資料獨立儲存，重置遊戲存檔不會清除自定義句子。</div>
+      </div>
+
+      <div class="codex-item" style="margin-top:8px">
+        <div class="codex-item-head">
           <strong>🗑️ 重置本機存檔</strong>
           <button class="btn btn-sm btn-danger" onclick="if(confirm('確定重置所有解鎖階級與戰績？')){localStorage.removeItem(STORAGE_KEY);APP.meta={...DEFAULT_META};APP.run=null;APP.game=null;APP.modal=null;APP.screen='home';render();}">
             重置存檔
@@ -6580,6 +7065,295 @@ function onCodexSearchInput(val) {
   APP.codexSearch = val;
   const el = document.getElementById('codex-roles-list');
   if (el) el.innerHTML = renderCodexRolesList();
+}
+
+// ---------- CUSTOM ROLE SPEECH EDITOR ----------
+const SPEECH_ITEM_MAP = {};
+for (const _entry of SPEECH_CATALOG) {
+  for (const _item of _entry.items) SPEECH_ITEM_MAP[_item.key] = _item;
+}
+
+function speechSafeId(key) {
+  return String(key).replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+function formatSpeechPreview(item) {
+  if (!item) return '';
+  if (item.multiline) {
+    const lines = getPriestLiePool();
+    return `共 ${lines.length} 句隨機池 · 例：「${lines[0] || ''}」`;
+  }
+  return fmtSpeech(item.key, item.sample || {});
+}
+
+function renderSpeechEditorList() {
+  const q = (APP.speechSearch || '').trim().toLowerCase();
+  const entries = SPEECH_CATALOG.filter(entry => {
+    const r = ROLES[entry.roleId];
+    if (!r) return false;
+    if (APP.speechRoleFilter && entry.roleId !== APP.speechRoleFilter) return false;
+    if (APP.speechFilterModified) {
+      const anyMod = entry.items.some(it => CUSTOM_SPEECH[it.key] !== undefined);
+      if (!anyMod) return false;
+    }
+    if (q) {
+      const hay = [
+        r.zh, r.id,
+        ...entry.items.map(it => it.label),
+        ...entry.items.map(it => getSpeechTemplate(it.key)),
+        ...entry.items.map(it => it.def),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (entries.length === 0) {
+    return `<div class="muted" style="text-align:center;padding:18px 8px;font-size:12px">
+      找不到符合條件的角色台詞。
+    </div>`;
+  }
+
+  return `
+    <div class="muted" style="font-size:11px;margin-bottom:6px">
+      共顯示 ${entries.length} 名發言角色（點擊變數標籤可直接插入佔位符）
+    </div>
+    ${entries.map(entry => {
+      const r = ROLES[entry.roleId];
+      const roleMod = entry.items.some(it => CUSTOM_SPEECH[it.key] !== undefined);
+      return `
+        <div class="speech-role-card ${roleMod ? 'has-modified' : ''}" id="speech-role-${speechSafeId(entry.roleId)}">
+          <div class="codex-item-head">
+            <strong>${r.glyph} ${esc(r.zh)} <span class="muted mono" style="font-size:10.5px">${esc(r.id)}</span></strong>
+            <div style="display:flex;gap:4px">
+              <span class="pill pill-${r.cls}">${getClassZh(r.cls)}</span>
+              <span class="pill pill-gold">T${r.tier}</span>
+            </div>
+          </div>
+          ${entry.items.map(item => {
+            const sid = speechSafeId(item.key);
+            const curVal = getSpeechTemplate(item.key);
+            const isMod = CUSTOM_SPEECH[item.key] !== undefined;
+            const prevTxt = formatSpeechPreview(item);
+            return `
+              <div class="speech-item-box ${isMod ? 'is-modified' : ''}" id="speech-item-${sid}">
+                <div class="speech-item-head">
+                  <div class="speech-item-label">
+                    <span>${esc(item.label)}</span>
+                    <span class="speech-mod-tag" id="speech-mod-${sid}" style="${isMod ? '' : 'display:none'}">已自定義</span>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" id="speech-rst-${sid}" style="padding:2px 7px;font-size:10.5px"
+                    ${isMod ? '' : 'disabled'} onclick="onSpeechResetOne('${item.key}')">↺ 還原</button>
+                </div>
+                ${item.vars && item.vars.length ? `
+                  <div class="speech-vars-row">
+                    <span class="muted" style="font-size:10.5px">可用變數：</span>
+                    ${item.vars.map(v => `
+                      <button type="button" class="speech-var-chip" onclick="onSpeechInsertVar('${item.key}','${v}')">{${esc(v)}}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${item.multiline ? `
+                  <textarea class="speech-textarea" id="speech-inp-${sid}" rows="4"
+                    oninput="onSpeechEditInput('${item.key}', this.value)">${esc(curVal)}</textarea>
+                ` : `
+                  <input class="speech-input" id="speech-inp-${sid}" type="text"
+                    value="${esc(curVal)}" oninput="onSpeechEditInput('${item.key}', this.value)" />
+                `}
+                <div class="speech-preview">
+                  <span class="speech-preview-lbl">預覽：</span><span id="speech-prev-${sid}">${esc(prevTxt)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function renderSpeechEditorBody() {
+  const modCount = countCustomSpeech();
+  const totalRoles = SPEECH_CATALOG.length;
+  const totalItems = Object.keys(SPEECH_DEFAULTS).length;
+  const filterRole = APP.speechRoleFilter ? ROLES[APP.speechRoleFilter] : null;
+
+  return `
+    <div class="dim" style="font-size:11.5px;margin-bottom:8px;line-height:1.5">
+      共收錄 <b>${totalRoles}</b> 名發言角色、<b>${totalItems}</b> 句台詞模板。修改後立即自動儲存並套用於遊戲內對話與「檢視完整真相」（保留 <code>{addr}</code>、<code>{n}</code> 等變數佔位符即可自動代入數值）。
+    </div>
+
+    <div class="speech-toolbar">
+      <button class="btn btn-sm ${APP.speechIoMode === 'export' ? 'btn-primary' : ''}"
+        onclick="APP.speechIoMode=(APP.speechIoMode==='export'?null:'export');APP.speechIoMsg='';render()">📋 匯出 JSON</button>
+      <button class="btn btn-sm ${APP.speechIoMode === 'import' ? 'btn-primary' : ''}"
+        onclick="APP.speechIoMode=(APP.speechIoMode==='import'?null:'import');APP.speechIoMsg='';render()">📥 匯入 JSON</button>
+      <button class="btn btn-sm btn-danger" onclick="onSpeechResetAll()" ${modCount === 0 ? 'disabled' : ''}>
+        ↺ 全部還原 (<span id="speech-mod-count">${modCount}</span>)
+      </button>
+    </div>
+
+    ${APP.speechIoMode === 'export' ? `
+      <div class="speech-io-panel">
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:5px;color:var(--gold)">
+          📋 匯出目前的自定義台詞（共 ${modCount} 句已修改）
+        </div>
+        <textarea class="speech-io-textarea" id="speech-export-textarea" readonly>${esc(JSON.stringify(CUSTOM_SPEECH, null, 2))}</textarea>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn btn-sm btn-primary" style="flex:1" onclick="onSpeechCopyExport()">📄 複製到剪貼簿</button>
+          <button class="btn btn-sm btn-ghost" onclick="APP.speechIoMode=null;render()">收起</button>
+        </div>
+        <div class="speech-io-msg" id="speech-io-msg">${esc(APP.speechIoMsg)}</div>
+      </div>
+    ` : ''}
+
+    ${APP.speechIoMode === 'import' ? `
+      <div class="speech-io-panel">
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:5px;color:var(--gold)">
+          📥 貼上先前匯出的 JSON 以套用自定義台詞
+        </div>
+        <textarea class="speech-io-textarea" id="speech-import-textarea" placeholder='例如：{ "doppelganger.bad": "事情不太對勁。" }'></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn btn-sm btn-good" style="flex:1" onclick="onSpeechApplyImport()">✓ 匯入並合併套用</button>
+          <button class="btn btn-sm btn-ghost" onclick="APP.speechIoMode=null;render()">收起</button>
+        </div>
+        <div class="speech-io-msg" id="speech-io-msg">${esc(APP.speechIoMsg)}</div>
+      </div>
+    ` : ''}
+
+    ${filterRole ? `
+      <div class="speech-toolbar" style="justify-content:space-between;background:var(--bg-desk);padding:6px 9px;border-radius:8px;border:1px solid var(--border-hi)">
+        <span style="font-size:12px">目前篩選：<b>${filterRole.glyph} ${esc(filterRole.zh)}</b></span>
+        <button class="btn btn-sm" onclick="APP.speechRoleFilter=null;render()">顯示全部 ${totalRoles} 名角色</button>
+      </div>
+    ` : `
+      <input class="codex-search" id="speech-search-input" type="text"
+        placeholder="搜尋角色名稱或台詞關鍵字…"
+        value="${esc(APP.speechSearch)}" oninput="onSpeechSearchInput(this.value)" />
+      <div class="codex-filter">
+        <button class="btn btn-sm ${!APP.speechFilterModified ? 'btn-primary' : ''}"
+          onclick="APP.speechFilterModified=false;render()">全部發言角色 (${totalRoles})</button>
+        <button class="btn btn-sm ${APP.speechFilterModified ? 'btn-primary' : ''}"
+          onclick="APP.speechFilterModified=true;render()">僅顯示已修改 (<span id="speech-filter-mod-count">${modCount}</span>)</button>
+      </div>
+    `}
+
+    <div id="speech-editor-list">${renderSpeechEditorList()}</div>
+  `;
+}
+
+function onSpeechSearchInput(val) {
+  APP.speechSearch = val;
+  const el = document.getElementById('speech-editor-list');
+  if (el) el.innerHTML = renderSpeechEditorList();
+}
+
+function syncSpeechItemDom(key) {
+  const sid = speechSafeId(key);
+  const item = SPEECH_ITEM_MAP[key];
+  const isMod = CUSTOM_SPEECH[key] !== undefined;
+  const prevEl = document.getElementById('speech-prev-' + sid);
+  if (prevEl && item) prevEl.textContent = formatSpeechPreview(item);
+  const modEl = document.getElementById('speech-mod-' + sid);
+  if (modEl) modEl.style.display = isMod ? '' : 'none';
+  const rstEl = document.getElementById('speech-rst-' + sid);
+  if (rstEl) rstEl.disabled = !isMod;
+  const boxEl = document.getElementById('speech-item-' + sid);
+  if (boxEl) boxEl.classList.toggle('is-modified', isMod);
+  const cnt = countCustomSpeech();
+  const c1 = document.getElementById('speech-mod-count');
+  if (c1) {
+    c1.textContent = String(cnt);
+    if (c1.parentElement && c1.parentElement.tagName === 'BUTTON') {
+      c1.parentElement.disabled = (cnt === 0);
+    }
+  }
+  const c2 = document.getElementById('speech-filter-mod-count');
+  if (c2) c2.textContent = String(cnt);
+}
+
+function onSpeechEditInput(key, val) {
+  setCustomSpeech(key, val);
+  syncSpeechItemDom(key);
+}
+
+function onSpeechInsertVar(key, varName) {
+  const sid = speechSafeId(key);
+  const inp = document.getElementById('speech-inp-' + sid);
+  const token = '{' + varName + '}';
+  if (!inp) return;
+  const start = typeof inp.selectionStart === 'number' ? inp.selectionStart : inp.value.length;
+  const end = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : inp.value.length;
+  inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+  if (inp.focus) inp.focus();
+  if (inp.setSelectionRange) {
+    try { inp.setSelectionRange(start + token.length, start + token.length); } catch {}
+  }
+  onSpeechEditInput(key, inp.value);
+}
+
+function onSpeechResetOne(key) {
+  resetCustomSpeechKey(key);
+  const sid = speechSafeId(key);
+  const inp = document.getElementById('speech-inp-' + sid);
+  if (inp) inp.value = SPEECH_DEFAULTS[key] || '';
+  syncSpeechItemDom(key);
+}
+
+function onSpeechResetAll() {
+  if (!confirm('確定要將所有角色台詞還原為遊戲預設值？')) return;
+  resetAllCustomSpeech();
+  render();
+}
+
+function onSpeechCopyExport() {
+  const ta = document.getElementById('speech-export-textarea');
+  const msgEl = document.getElementById('speech-io-msg');
+  const txt = JSON.stringify(CUSTOM_SPEECH, null, 2);
+  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      APP.speechIoMsg = '✓ 已複製 JSON 到剪貼簿！';
+      if (msgEl) msgEl.textContent = APP.speechIoMsg;
+    }).catch(() => {
+      if (ta) { ta.select(); }
+      APP.speechIoMsg = '請長按上方文字框全選複製。';
+      if (msgEl) msgEl.textContent = APP.speechIoMsg;
+    });
+  } else {
+    if (ta) { ta.select(); }
+    APP.speechIoMsg = '已全選文字框，請直接複製。';
+    if (msgEl) msgEl.textContent = APP.speechIoMsg;
+  }
+}
+
+function onSpeechApplyImport() {
+  const ta = document.getElementById('speech-import-textarea');
+  const raw = ta ? ta.value.trim() : '';
+  if (!raw) {
+    APP.speechIoMsg = '⚠️ 請先貼上 JSON 內容。';
+    const msgEl = document.getElementById('speech-io-msg');
+    if (msgEl) msgEl.textContent = APP.speechIoMsg;
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('格式需為 JSON 物件 { "key": "台詞" }');
+    }
+    let applied = 0;
+    for (const k of Object.keys(parsed)) {
+      if (SPEECH_DEFAULTS[k] !== undefined && typeof parsed[k] === 'string') {
+        setCustomSpeech(k, parsed[k]);
+        applied++;
+      }
+    }
+    APP.speechIoMsg = `✓ 成功匯入並套用 ${applied} 筆自定義台詞！`;
+    render();
+  } catch (e) {
+    APP.speechIoMsg = '❌ JSON 解析失敗：' + (e.message || '格式錯誤');
+    const msgEl = document.getElementById('speech-io-msg');
+    if (msgEl) msgEl.textContent = APP.speechIoMsg;
+  }
 }
 
 function renderCodexBody() {
