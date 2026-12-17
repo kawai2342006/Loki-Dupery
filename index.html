@@ -1064,16 +1064,34 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     -webkit-overflow-scrolling: touch;
     justify-content: flex-start;
   }
-  .game-center .board-wrap {
+  .game-center .banner {
+    order: 1;
     margin: 0 auto;
     width: 100%;
     max-width: 440px;
   }
+  .game-center .board-wrap {
+    order: 2;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 440px;
+  }
+  .game-center .hud-strip {
+    order: 3;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 440px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .game-center .hud-strip .rep-pip { width: 12px; height: 12px; font-size: 8.5px; }
+  .game-center .hud-strip .rep-label { font-size: 10.5px; margin-left: 3px; }
+  .game-center .hud-strip .ratio-strip { gap: 3px; }
+  .game-center .hud-strip .ratio-tag { font-size: 10.5px; padding: 1.5px 5px; }
   .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
   .game-left .hud-left { flex: 1 1 100%; }
   .game-left .hud-right { width: 100%; justify-content: space-between; }
   .game-left .hud-icons { gap: 6px; }
-  .game-left .hud-strip { padding: 5px 7px; gap: 5px; }
   .game-left .inspector { padding: 8px 9px; }
   .game-left .inspector .insp-head .btn { white-space: nowrap; flex-shrink: 0; padding: 4px 7px; font-size: 11px; }
   .game-left .insp-actions .btn { min-width: 78px; padding: 7px 6px; font-size: 12px; }
@@ -5029,8 +5047,33 @@ function getTileVisual(g, tile) {
 // ============================================================
 // Render Functions
 // ============================================================
+const SCROLL_PRESERVE_SELECTORS = [
+  '.landscape-suspects-panel',
+  '.portrait-drawer-panel',
+  '.game-left',
+  '.game-center',
+  '.game-main-col',
+  '.log-list',
+];
+
 function render() {
   const root = document.getElementById('app');
+  const sameGameView =
+    APP.screen === 'game' &&
+    APP._lastRenderedScreen === 'game' &&
+    APP._lastRenderedGame === APP.game;
+
+  const savedScrolls = [];
+  const savedWinY = sameGameView ? window.scrollY : 0;
+  if (sameGameView && root) {
+    for (const sel of SCROLL_PRESERVE_SELECTORS) {
+      const el = root.querySelector(sel);
+      if (el && el.scrollTop > 0) {
+        savedScrolls.push([sel, el.scrollTop]);
+      }
+    }
+  }
+
   let html = '';
   if (APP.screen === 'home') html = renderHome();
   else if (APP.screen === 'leads') html = renderLeads();
@@ -5040,6 +5083,19 @@ function render() {
 
   if (APP.modal) html += renderModal();
   root.innerHTML = html;
+
+  APP._lastRenderedScreen = APP.screen;
+  APP._lastRenderedGame = APP.screen === 'game' ? APP.game : null;
+
+  if (savedScrolls.length && root) {
+    for (const [sel, top] of savedScrolls) {
+      const el = root.querySelector(sel);
+      if (el) el.scrollTop = top;
+    }
+  }
+  if (sameGameView && savedWinY > 0 && window.scrollY !== savedWinY) {
+    window.scrollTo(0, savedWinY);
+  }
 
   if (APP.screen === 'game' && APP.game) {
     attachBoardOverlay();
@@ -5454,27 +5510,6 @@ function renderGame() {
           </div>
         </div>
 
-        <!-- Rep & Ratio Strip -->
-        <div class="hud-strip">
-          <div class="rep-bar">
-            ${smokerHidden ? `
-              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
-            ` : `
-              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
-              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
-                ${repStatusZh(rawRepSt)}
-              </span>
-            `}
-          </div>
-          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
-            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
-            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
-            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
-            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
-            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
-          </div>
-        </div>
-
         <!-- Detective Corkboard Toolkit (Interact / Pen / Eraser / Pushpin) -->
         ${renderToolkitBar(g)}
 
@@ -5536,6 +5571,27 @@ function renderGame() {
                 return `<div class="board-pin" data-pin-id="${esc(pin.id)}" style="left:${(pin.x*100).toFixed(2)}%;top:${(pin.y*100).toFixed(2)}%;background:${col.hex};${col.id==='black'?'border-color:#d8cbb4;':''}"><span class="board-pin-dot"></span></div>`;
               }).join('')}
             </div>
+          </div>
+        </div>
+
+        <!-- Rep & Ratio Strip -->
+        <div class="hud-strip">
+          <div class="rep-bar">
+            ${smokerHidden ? `
+              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
+            ` : `
+              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
+              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
+                ${repStatusZh(rawRepSt)}
+              </span>
+            `}
+          </div>
+          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
+            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
+            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
+            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
+            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
+            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
           </div>
         </div>
       </div>
