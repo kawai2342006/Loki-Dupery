@@ -1949,39 +1949,39 @@ const START_PRETEND_ROLES = ROLE_LIST.filter(r => r.pretends !== null).map(r => 
 
 const OFFICE_ROLE_SETS = [
   // T1 (12 sets)
-  { id: 'wedding_woes',       tier: 1, zh: '婚禮風波組', en: 'Wedding Woes Set',       roles: ['Tailor','Priest','Romantic','Drunkard','Accountant'] },
-  { id: 'helping_hands',      tier: 1, zh: '援手暗影組', en: 'Helping Hands Set',      roles: ['Vigilante','Doppelganger','Stalker','Jinx','Conman'] },
-  { id: 'misty_weather',      tier: 1, zh: '迷霧天氣組', en: 'Misty Weather Set',      roles: ['Weatherman','Partner','Jinx','Copycat','Spectre'] },
-  { id: 'obsessed',           tier: 1, zh: '偏執迷戀組', en: 'Obsessed Set',           roles: ['Romantic','Mathematician','Bounty Hunter','Casanova','Serial Killer'] },
-  { id: 'deadly_dangers',     tier: 1, zh: '致命危機組', en: 'Deadly Dangers Set',     roles: ['Vigilante','Surgeon','Serial Killer','Conman','Hitman'] },
-  { id: 'confirmation',       tier: 1, zh: '鐵證自白組', en: 'Confirmation Set',       roles: ['Priest','Clock Maker','Chatter Box','Scoundrel','Judge'] },
-  { id: 'false_confidence',   tier: 1, zh: '虛假自信組', en: 'False Confidence Set',   roles: ['Mathematician','Blood Hound','Bounty Hunter','Barkeep','Idol'] },
-  { id: 'critical_onlookers', tier: 1, zh: '苛刻旁觀組', en: 'Critical Onlookers Set', roles: ['Skeptic','Empath','Reporter','Poisoner','Critic'] },
-  { id: 'calculated_patience',tier: 1, zh: '精算耐心組', en: 'Calculated Patience Set',roles: ['Private Eye','Clock Maker','Milkman','Surgeon','Hitman'] },
-  { id: 'twin_terrors',       tier: 1, zh: '雙生夢魘組', en: 'Twin Terrors Set',       roles: ['Doppelganger','Copycat','Stalker','Wannabe','Mobster'] },
-  { id: 'false_positive',     tier: 1, zh: '偽陽誤判組', en: 'False Positive Set',     roles: ['Researcher','Tailor','Fall Guy','Poisoner','Accountant'] },
-  { id: 'rumour',             tier: 1, zh: '流言蜚語組', en: 'Rumour Set',             roles: ['Therapist','Mailman','Gossip','Mobster','Scoundrel'] },
+  { id: 'wedding_woes',       tier: 1, zh: '婚禮風波組合', en: 'Wedding Woes Set',       roles: ['Tailor','Priest','Romantic','Drunkard','Accountant'] },
+  { id: 'helping_hands',      tier: 1, zh: '援手相助組合', en: 'Helping Hands Set',      roles: ['Vigilante','Doppelganger','Stalker','Jinx','Conman'] },
+  { id: 'misty_weather',      tier: 1, zh: '迷霧天氣組合', en: 'Misty Weather Set',      roles: ['Weatherman','Partner','Jinx','Copycat','Spectre'] },
+  { id: 'obsessed',           tier: 1, zh: '執念組合',     en: 'Obsessed Set',           roles: ['Romantic','Mathematician','Bounty Hunter','Casanova','Serial Killer'] },
+  { id: 'deadly_dangers',     tier: 1, zh: '致命危機組合', en: 'Deadly Dangers Set',     roles: ['Vigilante','Surgeon','Serial Killer','Conman','Hitman'] },
+  { id: 'confirmation',       tier: 1, zh: '確認組合',     en: 'Confirmation Set',       roles: ['Priest','Clock Maker','Chatter Box','Scoundrel','Judge'] },
+  { id: 'false_confidence',   tier: 1, zh: '虛假自信組合', en: 'False Confidence Set',   roles: ['Mathematician','Blood Hound','Bounty Hunter','Barkeep','Idol'] },
+  { id: 'critical_onlookers', tier: 1, zh: '關鍵旁觀者組合',en: 'Critical Onlookers Set', roles: ['Skeptic','Empath','Reporter','Poisoner','Critic'] },
+  { id: 'calculated_patience',tier: 1, zh: '謀定後動組合', en: 'Calculated Patience Set',roles: ['Private Eye','Clock Maker','Milkman','Surgeon','Hitman'] },
+  { id: 'twin_terrors',       tier: 1, zh: '雙重恐懼組合', en: 'Twin Terrors Set',       roles: ['Doppelganger','Copycat','Stalker','Wannabe','Mobster'] },
+  { id: 'false_positive',     tier: 1, zh: '錯誤判斷組合', en: 'False Positive Set',     roles: ['Researcher','Tailor','Fall Guy','Poisoner','Accountant'] },
+  { id: 'rumour',             tier: 1, zh: '謠言四起組合', en: 'Rumour Set',             roles: ['Therapist','Mailman','Gossip','Mobster','Scoundrel'] },
   // T2 (1 set)
-  { id: 'lockout',            tier: 2, zh: '全面封鎖組', en: 'Lockout Set',            roles: ['Hermit','Wanderer','Fugitive','Landlord','Travel Agent'] },
+  { id: 'lockout',            tier: 2, zh: '封鎖調查組合', en: 'Lockout Set',            roles: ['Hermit','Wanderer','Fugitive','Landlord','Travel Agent'] },
   // T3 (2 sets)
-  { id: 'insecure',           tier: 3, zh: '不安疑雲組', en: 'Insecure Set',           roles: ['Mailman','Researcher','Fall Guy','Wannabe','Youngster'] },
-  { id: 'troubled_minds',     tier: 3, zh: '紛亂心智組', en: 'Troubled Minds Set',     roles: ['Therapist','Gossip','Preacher','Idol','Kingpin'] },
+  { id: 'insecure',           tier: 3, zh: '不安組合',     en: 'Insecure Set',           roles: ['Mailman','Researcher','Fall Guy','Wannabe','Youngster'] },
+  { id: 'troubled_minds',     tier: 3, zh: '煩擾之心組合', en: 'Troubled Minds Set',     roles: ['Therapist','Gossip','Preacher','Idol','Kingpin'] },
   // T4 (1 set)
-  { id: 'last_witness',       tier: 4, zh: '最後證人組', en: 'Last Witness Set',       roles: ['Broker','Iconographer','Witness','Mole','Cleanup Crew'] },
+  { id: 'last_witness',       tier: 4, zh: '最後目擊者組合',en: 'Last Witness Set',       roles: ['Broker','Iconographer','Witness','Mole','Cleanup Crew'] },
   // T5 (2 sets)
-  { id: 'painted_faces',      tier: 5, zh: '畫皮偽面組', en: 'Painted Faces Set',      roles: ['Doppelganger','Artist','Mythomaniac','Plant','Strangler'] },
-  { id: 'special_forces',     tier: 5, zh: '特勤警網組', en: 'Special Forces Set',     roles: ['Private Eye','Partner','Good Cop','Bad Cop','Assassin'] },
+  { id: 'painted_faces',      tier: 5, zh: '彩繪面孔組合', en: 'Painted Faces Set',      roles: ['Doppelganger','Artist','Mythomaniac','Plant','Strangler'] },
+  { id: 'special_forces',     tier: 5, zh: '特別行動組合', en: 'Special Forces Set',     roles: ['Private Eye','Partner','Good Cop','Bad Cop','Assassin'] },
   // T6 (3 sets)
-  { id: 'hopeless',           tier: 6, zh: '絕望深淵組', en: 'Hopeless Set',           roles: ['Artist','Drunkard','Sawbones','Plant','Recruiter'] },
-  { id: 'looming_dread',      tier: 6, zh: '陰雲逼近組', en: 'Looming Dread Set',      roles: ['Preacher','Critic','Kingpin','Recruiter','Interceptor'] },
-  { id: 'telephone_line',     tier: 6, zh: '熱線追蹤組', en: 'Telephone Line Set',     roles: ['Blood Hound','Teacher','Librarian','Chatter Box','Interceptor'] },
+  { id: 'hopeless',           tier: 6, zh: '絕望者組合',   en: 'Hopeless Set',           roles: ['Artist','Drunkard','Sawbones','Plant','Recruiter'] },
+  { id: 'looming_dread',      tier: 6, zh: '迫近恐懼組合', en: 'Looming Dread Set',      roles: ['Preacher','Critic','Kingpin','Recruiter','Interceptor'] },
+  { id: 'telephone_line',     tier: 6, zh: '電話線組合',   en: 'Telephone Line Set',     roles: ['Blood Hound','Teacher','Librarian','Chatter Box','Interceptor'] },
   // T7 (2 sets)
-  { id: 'esteemed',           tier: 7, zh: '名流鐘鳴組', en: 'Esteemed Set',           roles: ['Gentleman','Gargoyle','Belfry','Maid','Fearmonger'] },
-  { id: 'sharpshooter',       tier: 7, zh: '神槍警戒組', en: 'Sharpshooter Set',       roles: ['Alerter','Gentleman','Belfry','Sniper','Fearmonger'] },
+  { id: 'esteemed',           tier: 7, zh: '德高望重組合', en: 'Esteemed Set',           roles: ['Gentleman','Gargoyle','Belfry','Maid','Fearmonger'] },
+  { id: 'sharpshooter',       tier: 7, zh: '神槍手組合',   en: 'Sharpshooter Set',       roles: ['Alerter','Gentleman','Belfry','Sniper','Fearmonger'] },
   // T8 (1 set)
-  { id: 'scandal',            tier: 8, zh: '頭條醜聞組', en: 'Scandal Set',            roles: ['Journalist','Publisher','Sawbones','Detractor','Smoker'] },
+  { id: 'scandal',            tier: 8, zh: '流言蜚語組合', en: 'Scandal Set',            roles: ['Journalist','Publisher','Sawbones','Detractor','Smoker'] },
   // T9 (1 set)
-  { id: 'eager_hands',        tier: 9, zh: '狂熱操控組', en: 'Eager Hands Set',        roles: ['Mythomaniac','Politician','Charmer','Watchmaker','Scrambler'] },
+  { id: 'eager_hands',        tier: 9, zh: '躁動之心組合', en: 'Eager Hands Set',        roles: ['Mythomaniac','Politician','Charmer','Watchmaker','Scrambler'] },
 ];
 
 const QUIRKS = {
@@ -7342,13 +7342,14 @@ function renderInspector(g, tile) {
       : '<span class="pill pill-Innocent">✨ 轉化為善良</span>');
   }
 
-  // Announcements block
+  // Announcements block (skip empty speech strings completely — render nothing if no speech!)
+  const nonEmptyAnns = tile.announcements.filter(a => a && a.text && String(a.text).trim() !== '');
   let speechHtml = '';
-  if (!tile.dead && tile.announcements.length > 0) {
+  if (!tile.dead && nonEmptyAnns.length > 0) {
     const ob = tile.obscured && !g.revealAll;
     speechHtml = `
       <div class="speech-box ${ob ? 'obscured-speech' : ''}">
-        ${tile.announcements.map(a => {
+        ${nonEmptyAnns.map(a => {
           const txt = ob ? obscureText(a.text) : a.text;
           return `<div class="speech-line">${ob ? esc(txt) : renderRichSpeech(txt)}</div>`;
         }).join('')}
@@ -7356,14 +7357,12 @@ function renderInspector(g, tile) {
     `;
   } else if (tile.dead && !g.revealAll) {
     speechHtml = `<div class="speech-box obscured-speech">☠️ 該角色已死亡，生前資訊已隨之遺失且無法發動技能。</div>`;
-  } else if (tile.dead && g.revealAll && tile.announcements.length > 0) {
+  } else if (tile.dead && g.revealAll && nonEmptyAnns.length > 0) {
     speechHtml = `
       <div class="speech-box">
-        ${tile.announcements.map(a => `<div class="speech-line">${renderRichSpeech(a.text)}</div>`).join('')}
+        ${nonEmptyAnns.map(a => `<div class="speech-line">${renderRichSpeech(a.text)}</div>`).join('')}
       </div>
     `;
-  } else if (tile.investigated && !tile.dead) {
-    speechHtml = `<div style="font-size:12px;color:var(--ink-dim);margin-top:6px">（此角色目前沒有發言內容${canAbility ? '，可點擊下方「發動技能」' : ''}）</div>`;
   }
 
   // Reveal All truth breakdown + truthful-if-not-lying sentence!
@@ -7422,9 +7421,7 @@ function renderInspector(g, tile) {
               ${vis.cls ? `<span class="pill pill-${vis.cls}">${getClassZh(vis.cls)}</span>` : ''}
               ${statusTags.join('')}
             </div>
-            <div class="insp-sub">
-              ${vis.roleId ? `${esc(ROLES[vis.roleId].id)} · T${ROLES[vis.roleId].tier}` : '尚未揭露外觀'}
-            </div>
+            ${vis.roleId ? '' : '<div class="insp-sub">尚未揭露外觀</div>'}
           </div>
         </div>
         ${vis.roleId ? `<button class="btn btn-sm" onclick="openRoleModal('${vis.roleId}')">ⓘ 技能</button>` : ''}
