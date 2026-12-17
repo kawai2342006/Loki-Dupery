@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dupery 辦公室">
 <meta name="theme-color" content="#110e0c">
 <title>DUPERY：辦公室 The Office（離線手機版）</title>
 <style>
@@ -12,6 +14,10 @@
    DUPERY: THE OFFICE — Noir Casebook Mobile-First Stylesheet
    ============================================================ */
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --bg: #110e0c;
   --bg-desk: #181310;
   --surface: #211a16;
@@ -61,6 +67,16 @@ body {
     radial-gradient(ellipse at 50% 0%, rgba(223, 177, 82, 0.08) 0%, transparent 55%),
     repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
 }
+/* Solid shield over iOS PWA status bar / Dynamic Island so scrolled content never collides */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--safe-top);
+  background: var(--bg);
+  z-index: 80;
+  pointer-events: none;
+}
 
 #app {
   max-width: 520px;
@@ -68,7 +84,10 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom, 12px);
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  padding-bottom: max(12px, var(--safe-bottom));
 }
 
 button {
@@ -288,6 +307,17 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   display: flex; flex-direction: column;
   padding: 6px 8px 18px; gap: 6px;
 }
+.game-main-col, .game-left, .game-center, .game-right, .game-sidebar-card {
+  display: contents;
+}
+.game-shell .hud-top      { order: 1; }
+.game-shell .hud-strip    { order: 2; }
+.game-shell .banner       { order: 3; }
+.game-shell .toolkit-wrap { order: 4; }
+.game-shell .board-wrap   { order: 5; }
+.game-shell .inspector    { order: 6; }
+.game-shell .tabs-bar     { order: 7; }
+.game-shell .drawer-panel { order: 8; }
 .hud-top {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   background: var(--surface); border: 1px solid var(--border);
@@ -788,12 +818,13 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   backdrop-filter: blur(3px);
 }
 .modal-sheet {
-  width: 100%; max-width: 520px; max-height: 85dvh;
+  width: 100%; max-width: 520px;
+  max-height: calc(100dvh - var(--safe-top) - 24px);
   background: var(--surface);
   border: 1px solid var(--border-hi);
   border-bottom: none;
   border-radius: 18px 18px 0 0;
-  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 14px calc(18px + var(--safe-bottom));
   overflow-y: auto;
   box-shadow: 0 -10px 32px rgba(0,0,0,0.65);
   animation: fadeIn 0.16s ease;
@@ -831,6 +862,228 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
   border: 1px solid var(--border); background: var(--bg-desk);
   color: var(--ink); font-size: 12px; font-family: inherit;
+}
+
+/* ---- Suspect Vertical List Styling (used in Landscape Right Sidebar) ---- */
+.suspect-vlist { display: none; }
+
+/* ============================================================
+   LANDSCAPE MOBILE / TABLET / DESKTOP LAYOUT (Dupery Desk View)
+   Right-hand vertical Suspect List just like the original game!
+   ============================================================ */
+@media (orientation: landscape) and (min-width: 600px), (min-width: 820px) {
+  #app {
+    max-width: 1120px;
+    width: 100%;
+  }
+  .screen {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* 2-Column Landscape (600px – 739px): Main Left | Vertical Suspect Sidebar Right */
+  .game-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 204px;
+    gap: 8px;
+    padding: 6px 8px 10px;
+    align-items: start;
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    overflow: hidden;
+  }
+  .game-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+  .game-left, .game-center {
+    display: contents;
+  }
+  .game-right {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .game-sidebar-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--border-hi);
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .game-right .tabs-bar {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding: 4px;
+    flex-shrink: 0;
+    background: var(--bg-desk);
+  }
+  .game-right .tab-btn {
+    padding: 5px 3px;
+    font-size: 11px;
+  }
+  .game-right .drawer-panel {
+    border: none;
+    border-radius: 0;
+    padding: 6px 7px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(180deg, #211a15 0%, #1a1410 100%);
+  }
+
+  /* Switch Suspect List to Vertical Single-Column Clipboard Style! */
+  .suspect-chips-view { display: none; }
+  .suspect-vlist {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .sv-head {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    padding: 5px 4px 3px;
+    margin-top: 4px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sv-head:first-child { margin-top: 0; }
+  .sv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.055);
+    transition: background 0.1s;
+  }
+  .sv-row:active { background: rgba(223,177,82,0.12); }
+  .sv-row.mark-1 { opacity: 0.38; }
+  .sv-row.mark-1 .sv-name { text-decoration: line-through; }
+  .sv-row.mark-2 { background: rgba(78,184,114,0.14); }
+  .sv-row.mark-3 { background: rgba(190,114,245,0.16); }
+  .sv-main {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .sv-dot {
+    width: 14px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1;
+  }
+  .sv-glyph { font-size: 13px; flex-shrink: 0; }
+  .sv-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sv-info {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--ink-dim);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .game-right .log-list {
+    max-height: none;
+    height: 100%;
+  }
+
+  /* Compact board tiles in short landscape phone height */
+  .size-3 .tile { min-height: 76px; }
+  .size-4 .tile { min-height: 60px; padding: 3px 2px; }
+  .size-5 .tile { min-height: 50px; padding: 2px; }
+  .size-4 .t-glyph { font-size: 17px; margin-top: 5px; }
+  .size-4 .t-name { font-size: 10.5px; }
+}
+
+/* 3-Column Authentic Dupery Desk Layout on Phone Landscape >= 740px & Desktop */
+@media (orientation: landscape) and (min-width: 740px), (min-width: 900px) {
+  .game-shell {
+    grid-template-columns: 232px minmax(0, 1fr) 202px;
+    gap: 8px;
+  }
+  .game-main-col {
+    display: contents;
+  }
+  .game-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+  .game-center {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    min-width: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+  .game-center .board-wrap {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 440px;
+  }
+  .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
+  .game-left .hud-left { flex: 1 1 100%; }
+  .game-left .hud-right { width: 100%; justify-content: space-between; }
+  .game-left .hud-strip { padding: 5px 7px; gap: 5px; }
+  .game-left .inspector { padding: 8px 9px; }
+  .game-left .inspector .insp-head .btn { white-space: nowrap; flex-shrink: 0; padding: 4px 7px; font-size: 11px; }
+  .game-left .insp-actions .btn { min-width: 78px; padding: 7px 6px; font-size: 12px; }
+  .game-left .toolkit-modes { grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .game-left .tool-btn { padding: 5px 4px; font-size: 11px; }
+  .game-left .color-row { flex-wrap: wrap; }
+  .game-left .color-swatch { flex: 0 0 calc(25% - 3px); max-width: none; height: 24px; }
+  .game-left .pin-row { flex-wrap: wrap; }
+  .game-left, .game-center, .game-right .drawer-panel {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Crisp board fit inside ~390px phone landscape height */
+  @media (max-height: 500px) {
+    .size-3 .tile { min-height: 92px; }
+    .size-4 .tile { min-height: 70px; }
+    .size-5 .tile { min-height: 56px; }
+  }
 }
 
 </style>
@@ -5151,129 +5404,139 @@ function renderGame() {
 
   return `
   <div class="game-shell">
-    <!-- Top HUD -->
-    <div class="hud-top">
-      <div class="hud-left">
-        <button class="btn btn-sm btn-ghost" style="padding:4px 8px" onclick="goHome()">☰</button>
-        <div style="min-width:0">
-          <div class="hud-title">
-            ${run.isQuickCase ? '⚡ 快速單局' : `案件 ${run.caseIndex}/${run.casesTotal}`}
-            · <span class="gold">T${run.tier}</span>
-            <span class="${run.mode === 'challenge' ? 'cls-Underling' : 'cls-Innocent'}">${run.mode === 'challenge' ? '挑戰' : '標準'}</span>
+    <div class="game-main-col">
+      <div class="game-left">
+        <!-- Top HUD -->
+        <div class="hud-top">
+          <div class="hud-left">
+            <button class="btn btn-sm btn-ghost" style="padding:4px 8px" onclick="goHome()">☰</button>
+            <div style="min-width:0">
+              <div class="hud-title">
+                ${run.isQuickCase ? '⚡ 快速單局' : `案件 ${run.caseIndex}/${run.casesTotal}`}
+                · <span class="gold">T${run.tier}</span>
+                <span class="${run.mode === 'challenge' ? 'cls-Underling' : 'cls-Innocent'}">${run.mode === 'challenge' ? '挑戰' : '標準'}</span>
+              </div>
+              <div class="muted" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(run.setNameZh)}</div>
+            </div>
           </div>
-          <div class="muted" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(run.setNameZh)}</div>
+          <div class="hud-right">
+            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="APP.drawerTab='quirks';render()">
+              ⚡${activeQuirkCount}
+            </button>
+            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="openCodex('roles')">📖</button>
+            <div class="hud-clock ${clockRinging ? 'ringing' : ''} ${hasQuirk(g,'Ticking Clock') && g.time >= 18 ? 'warn' : ''}"
+                 title="${clockGlitch ? '時鐘受到詞條干擾！' : '已流逝時間'}">
+              ${clockRinging ? '🔔' : '⏱️'} ${dispHour}h${clockGlitch && !g.revealAll ? '?' : ''}
+            </div>
+          </div>
         </div>
+
+        <!-- Rep & Ratio Strip -->
+        <div class="hud-strip">
+          <div class="rep-bar">
+            ${smokerHidden ? `
+              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
+            ` : `
+              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
+              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
+                ${repStatusZh(rawRepSt)}
+              </span>
+            `}
+          </div>
+          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
+            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
+            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
+            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
+            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
+            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
+          </div>
+        </div>
+
+        <!-- Detective Corkboard Toolkit (Interact / Pen / Eraser / Pushpin) -->
+        ${renderToolkitBar(g)}
+
+        <!-- Selected Tile Inspector Dock -->
+        ${renderInspector(g, selTile)}
       </div>
-      <div class="hud-right">
-        <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="APP.drawerTab='quirks';render()">
-          ⚡${activeQuirkCount}
-        </button>
-        <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="openCodex('roles')">📖</button>
-        <div class="hud-clock ${clockRinging ? 'ringing' : ''} ${hasQuirk(g,'Ticking Clock') && g.time >= 18 ? 'warn' : ''}"
-             title="${clockGlitch ? '時鐘受到詞條干擾！' : '已流逝時間'}">
-          ${clockRinging ? '🔔' : '⏱️'} ${dispHour}h${clockGlitch && !g.revealAll ? '?' : ''}
+
+      <div class="game-center">
+        <!-- Contextual Banners -->
+        ${g.status === 'playing' && g.judgeLocked ? `
+          <div class="banner banner-judge">
+            <span>⚖️ 法官敲槌封鎖！必須先逮捕 1 名角色才能繼續調查。</span>
+          </div>
+        ` : ''}
+
+        ${g.status === 'playing' && pa ? `
+          <div class="banner banner-ability">
+            <span>✋ ${esc(getRoleZh(pa.roleId))}：請點擊選擇 ${pa.needed} 個${pa.targetType === 'location' ? '地點' : pa.targetType === 'surrounding' ? '周圍鄰居' : pa.targetType === 'abilityRole' ? '已調查的技能角色' : '角色'}（${pa.targets.length}/${pa.needed}）</span>
+            <button class="btn btn-sm btn-ghost" onclick="cancelPendingAbility()">取消</button>
+          </div>
+        ` : ''}
+
+        ${g.status === 'won' ? `
+          <div class="banner banner-won" style="flex-direction:column;align-items:stretch;gap:7px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>🎉 案件告破！（耗時 ${g.winSummary.time}h · 聲望 ${g.winSummary.oldRep}→${g.winSummary.newRep}）</span>
+            </div>
+            <div style="font-size:11px;font-weight:500;opacity:0.9">${g.winSummary.repBreakdown.map(esc).join(' · ')}</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm" style="flex:1" onclick="toggleRevealAll()">${g.revealAll ? '🙈 隱藏真相' : '👁️ 檢視完整真相'}</button>
+              <button class="btn btn-good btn-sm" style="flex:1.4" onclick="proceedAfterCaseWin()">
+                ${run.isQuickCase ? '🏁 完成練習' : run.caseIndex >= run.casesTotal ? '🏆 結算線索勝利' : '📩 領取局後印章 →'}
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${g.status === 'lost' ? `
+          <div class="banner banner-lost" style="flex-direction:column;align-items:stretch;gap:7px">
+            <div>💀 調查失敗：${esc(g.lossReason)}</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm" style="flex:1" onclick="toggleRevealAll()">${g.revealAll ? '🙈 隱藏真相' : '👁️ 檢視完整真相'}</button>
+              <button class="btn btn-danger btn-sm" style="flex:1" onclick="abandonRun()">返回辦公室</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Board Grid + Drawing Canvas + Pushpins Overlay -->
+        <div class="board-wrap mode-${APP.toolMode}">
+          <div class="board-stage">
+            <div class="board-grid size-${g.size}">
+              ${g.board.map(tile => renderTile(g, tile, highlights, pa, paActor, paCfg)).join('')}
+            </div>
+            <canvas id="board-draw-canvas" class="board-draw-canvas ${(APP.toolMode === 'pen' || APP.toolMode === 'eraser') ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}"></canvas>
+            <div id="eraser-cursor" class="eraser-cursor"></div>
+            <div id="board-pins-layer" class="board-pins-layer ${APP.toolMode === 'pin' ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}">
+              ${(g.boardPins || []).map(pin => {
+                const col = TOOL_COLOR_MAP[pin.color] || TOOL_COLORS[0];
+                return `<div class="board-pin" data-pin-id="${esc(pin.id)}" style="left:${(pin.x*100).toFixed(2)}%;top:${(pin.y*100).toFixed(2)}%;background:${col.hex};${col.id==='black'?'border-color:#d8cbb4;':''}"><span class="board-pin-dot"></span></div>`;
+              }).join('')}
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Rep & Ratio Strip -->
-    <div class="hud-strip">
-      <div class="rep-bar">
-        ${smokerHidden ? `
-          <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
-        ` : `
-          ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
-          <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
-            ${repStatusZh(rawRepSt)}
-          </span>
-        `}
-      </div>
-      <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
-        <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
-        <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
-        <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
-        <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
-        ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
-      </div>
-    </div>
-
-    <!-- Contextual Banners -->
-    ${g.status === 'playing' && g.judgeLocked ? `
-      <div class="banner banner-judge">
-        <span>⚖️ 法官敲槌封鎖！必須先逮捕 1 名角色才能繼續調查。</span>
-      </div>
-    ` : ''}
-
-    ${g.status === 'playing' && pa ? `
-      <div class="banner banner-ability">
-        <span>✋ ${esc(getRoleZh(pa.roleId))}：請點擊選擇 ${pa.needed} 個${pa.targetType === 'location' ? '地點' : pa.targetType === 'surrounding' ? '周圍鄰居' : pa.targetType === 'abilityRole' ? '已調查的技能角色' : '角色'}（${pa.targets.length}/${pa.needed}）</span>
-        <button class="btn btn-sm btn-ghost" onclick="cancelPendingAbility()">取消</button>
-      </div>
-    ` : ''}
-
-    ${g.status === 'won' ? `
-      <div class="banner banner-won" style="flex-direction:column;align-items:stretch;gap:7px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span>🎉 案件告破！（耗時 ${g.winSummary.time}h · 聲望 ${g.winSummary.oldRep}→${g.winSummary.newRep}）</span>
-        </div>
-        <div style="font-size:11px;font-weight:500;opacity:0.9">${g.winSummary.repBreakdown.map(esc).join(' · ')}</div>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-sm" style="flex:1" onclick="toggleRevealAll()">${g.revealAll ? '🙈 隱藏真相' : '👁️ 檢視完整真相'}</button>
-          <button class="btn btn-good btn-sm" style="flex:1.4" onclick="proceedAfterCaseWin()">
-            ${run.isQuickCase ? '🏁 完成練習' : run.caseIndex >= run.casesTotal ? '🏆 結算線索勝利' : '📩 領取局後印章 →'}
+    <!-- Bottom Drawer (Portrait) / Right Vertical Suspect Sidebar (Landscape) -->
+    <div class="game-right">
+      <div class="game-sidebar-card">
+        <div class="tabs-bar">
+          <button class="tab-btn ${APP.drawerTab === 'suspects' ? 'active' : ''}" onclick="APP.drawerTab='suspects';render()">
+            📋 嫌疑 (${g.visibleSuspects.length})
+          </button>
+          <button class="tab-btn ${APP.drawerTab === 'log' ? 'active' : ''}" onclick="APP.drawerTab='log';render()">
+            📜 日誌 (${g.log.length})
+          </button>
+          <button class="tab-btn ${APP.drawerTab === 'quirks' ? 'active' : ''}" onclick="APP.drawerTab='quirks';render()">
+            ⚡ 詞條 (${activeQuirkCount})
           </button>
         </div>
-      </div>
-    ` : ''}
-
-    ${g.status === 'lost' ? `
-      <div class="banner banner-lost" style="flex-direction:column;align-items:stretch;gap:7px">
-        <div>💀 調查失敗：${esc(g.lossReason)}</div>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-sm" style="flex:1" onclick="toggleRevealAll()">${g.revealAll ? '🙈 隱藏真相' : '👁️ 檢視完整真相'}</button>
-          <button class="btn btn-danger btn-sm" style="flex:1" onclick="abandonRun()">返回辦公室</button>
+        <div class="drawer-panel">
+          ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g) :
+            APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
         </div>
       </div>
-    ` : ''}
-
-    <!-- Detective Corkboard Toolkit (Interact / Pen / Eraser / Pushpin) -->
-    ${renderToolkitBar(g)}
-
-    <!-- Board Grid + Drawing Canvas + Pushpins Overlay -->
-    <div class="board-wrap mode-${APP.toolMode}">
-      <div class="board-stage">
-        <div class="board-grid size-${g.size}">
-          ${g.board.map(tile => renderTile(g, tile, highlights, pa, paActor, paCfg)).join('')}
-        </div>
-        <canvas id="board-draw-canvas" class="board-draw-canvas ${(APP.toolMode === 'pen' || APP.toolMode === 'eraser') ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}"></canvas>
-        <div id="eraser-cursor" class="eraser-cursor"></div>
-        <div id="board-pins-layer" class="board-pins-layer ${APP.toolMode === 'pin' ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}">
-          ${(g.boardPins || []).map(pin => {
-            const col = TOOL_COLOR_MAP[pin.color] || TOOL_COLORS[0];
-            return `<div class="board-pin" data-pin-id="${esc(pin.id)}" style="left:${(pin.x*100).toFixed(2)}%;top:${(pin.y*100).toFixed(2)}%;background:${col.hex};${col.id==='black'?'border-color:#d8cbb4;':''}"><span class="board-pin-dot"></span></div>`;
-          }).join('')}
-        </div>
-      </div>
-    </div>
-
-    <!-- Selected Tile Inspector Dock -->
-    ${renderInspector(g, selTile)}
-
-    <!-- Bottom Drawer Tabs -->
-    <div class="tabs-bar">
-      <button class="tab-btn ${APP.drawerTab === 'suspects' ? 'active' : ''}" onclick="APP.drawerTab='suspects';render()">
-        📋 嫌疑名單 (${g.visibleSuspects.length})
-      </button>
-      <button class="tab-btn ${APP.drawerTab === 'log' ? 'active' : ''}" onclick="APP.drawerTab='log';render()">
-        📜 日誌 (${g.log.length})
-      </button>
-      <button class="tab-btn ${APP.drawerTab === 'quirks' ? 'active' : ''}" onclick="APP.drawerTab='quirks';render()">
-        ⚡ 詞條 (${activeQuirkCount})
-      </button>
-    </div>
-    <div class="drawer-panel">
-      ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g) :
-        APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
     </div>
   </div>`;
 }
@@ -5576,33 +5839,71 @@ function renderSuspectsDrawer(g) {
       🕵️ 詞條「完美犯罪」生效中：嫌疑名單初始空白，隨著調查角色逐步記錄。
     </div>`;
   }
-  return `
-    <div class="muted" style="font-size:10.5px;margin-bottom:7px">
-      點擊角色名稱可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看完整技能
-    </div>
-    ${classes.map(cls => {
-      const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
-      if (list.length === 0) return '';
-      return `
-        <div class="suspect-group">
-          <div class="suspect-group-title cls-${cls}">${getClassZh(cls)}（${list.length}）</div>
-          <div class="suspect-grid">
-            ${list.map(id => {
-              const r = ROLES[id];
-              const mk = g.suspectMarks[id] || 0;
-              const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
-              return `
-                <span class="suspect-chip mark-${mk}">
-                  <button onclick="cycleSuspectMark('${id}')">${mkSym}${r.glyph} ${esc(r.zh)}</button>
-                  <button class="s-info-btn" onclick="openRoleModal('${id}')">ⓘ</button>
-                </span>
-              `;
-            }).join('')}
+  const chipsView = `
+    <div class="suspect-chips-view">
+      <div class="muted" style="font-size:10.5px;margin-bottom:7px">
+        點擊角色名稱可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看完整技能
+      </div>
+      ${classes.map(cls => {
+        const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
+        if (list.length === 0) return '';
+        return `
+          <div class="suspect-group">
+            <div class="suspect-group-title cls-${cls}">${getClassZh(cls)}（${list.length}）</div>
+            <div class="suspect-grid">
+              ${list.map(id => {
+                const r = ROLES[id];
+                const mk = g.suspectMarks[id] || 0;
+                const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
+                return `
+                  <span class="suspect-chip mark-${mk}">
+                    <button onclick="cycleSuspectMark('${id}')">${mkSym}${r.glyph} ${esc(r.zh)}</button>
+                    <button class="s-info-btn" onclick="openRoleModal('${id}')">ⓘ</button>
+                  </span>
+                `;
+              }).join('')}
+            </div>
           </div>
-        </div>
-      `;
-    }).join('')}
+        `;
+      }).join('')}
+    </div>
   `;
+
+  const verticalListView = `
+    <div class="suspect-vlist">
+      <div class="muted" style="font-size:10px;padding:0 4px 4px;border-bottom:1px dashed var(--border)">
+        點列循環標記（●→❌→✅→🟣）· 點ⓘ看技能
+      </div>
+      ${classes.map(cls => {
+        const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
+        if (list.length === 0) return '';
+        const dotColor = CLASS_META[cls].color;
+        return `
+          <div class="sv-head cls-${cls}">
+            <span>${getClassZh(cls)}</span>
+            <span class="mono">${list.length}</span>
+          </div>
+          ${list.map(id => {
+            const r = ROLES[id];
+            const mk = g.suspectMarks[id] || 0;
+            const dotHtml = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : `<span style="color:${dotColor}">●</span>`;
+            return `
+              <div class="sv-row mark-${mk}">
+                <button class="sv-main" onclick="cycleSuspectMark('${id}')">
+                  <span class="sv-dot">${dotHtml}</span>
+                  <span class="sv-glyph">${r.glyph}</span>
+                  <span class="sv-name">${esc(r.zh)}</span>
+                </button>
+                <button class="sv-info" onclick="openRoleModal('${id}')">ⓘ</button>
+              </div>
+            `;
+          }).join('')}
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  return chipsView + verticalListView;
 }
 
 function renderLogDrawer(g) {
@@ -5990,9 +6291,47 @@ function renderCodexBody() {
   `;
 }
 
-// Initial boot
+function updateIosSafeAreaFallback() {
+  if (typeof document === 'undefined' || !document.documentElement || !window.getComputedStyle) return;
+  const root = document.documentElement;
+  const isStandalone = Boolean(
+    (window.navigator && window.navigator.standalone === true) ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+  );
+  if (!isStandalone) {
+    root.style.removeProperty('--safe-top');
+    return;
+  }
+  // Probe native env(safe-area-inset-top)
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+  document.body.appendChild(probe);
+  const nativeTop = probe.getBoundingClientRect().height;
+  document.body.removeChild(probe);
+
+  const isPortrait = window.innerHeight > window.innerWidth;
+  if (nativeTop < 4 && isPortrait) {
+    // Fallback for iOS PWA standalone if env() reports 0px
+    root.style.setProperty('--safe-top', window.innerHeight >= 760 ? '54px' : '24px');
+  } else {
+    root.style.removeProperty('--safe-top');
+  }
+}
+
+// Initial boot & orientation/resize sync
 window.addEventListener('DOMContentLoaded', () => {
+  updateIosSafeAreaFallback();
   render();
+});
+window.addEventListener('resize', () => {
+  updateIosSafeAreaFallback();
+  if (APP.screen === 'game') blitDrawBufferToVisible();
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    updateIosSafeAreaFallback();
+    if (APP.screen === 'game') blitDrawBufferToVisible();
+  }, 120);
 });
 
 </script>
