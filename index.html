@@ -325,34 +325,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .hud-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hud-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-.hud-icons { display: flex; align-items: center; gap: 4px; }
-.hud-icon-btn {
-  position: relative;
-  width: 28px; height: 26px;
-  padding: 0;
-  font-size: 13px;
-  display: inline-flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.hud-icon-btn.has-quirks {
-  border-color: rgba(223,177,82,0.55);
-  color: var(--gold);
-}
-.hud-icon-badge {
-  position: absolute;
-  top: -4px; right: -4px;
-  min-width: 14px; height: 14px;
-  padding: 0 3px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #19130b;
-  font-family: var(--font-mono);
-  font-size: 9px; font-weight: 900;
-  line-height: 14px; text-align: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.65);
-  pointer-events: none;
-}
+.hud-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 .hud-clock {
   display: inline-flex; align-items: center; gap: 4px;
@@ -679,8 +652,14 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 
 .t-name {
   font-size: 11px; font-weight: 800; color: var(--ink);
-  margin-top: 2px; line-height: 1.15;
+  margin-top: 2px; padding-bottom: 2px; line-height: 1.2;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.t-name.mark-lie, .insp-role-name.mark-lie {
+  text-decoration: underline;
+  text-decoration-color: #c576ff;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 2px;
 }
 .size-5 .t-name { font-size: 9.5px; }
 
@@ -752,6 +731,14 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   background: rgba(190,114,245,0.12); border: 1px solid rgba(190,114,245,0.4);
   font-size: 11.5px; color: #e9d2fc;
 }
+.truth-speech-box {
+  margin-top: 7px; padding: 7px 9px; border-radius: 8px;
+  background: rgba(78,184,114,0.14); border: 1px solid rgba(78,184,114,0.48);
+  font-size: 12px; color: #ccf7da; font-weight: 700;
+}
+.truth-speech-label {
+  font-size: 10.5px; font-weight: 800; color: #7ee3a0; margin-bottom: 3px;
+}
 
 .insp-actions {
   display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap;
@@ -762,12 +749,24 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border);
 }
-.pin-btns { display: flex; gap: 5px; }
+.pin-btns { display: flex; gap: 4px; flex-wrap: wrap; }
 .pin-choice {
-  padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-dim);
 }
 .pin-choice.active { border-color: var(--gold); color: var(--ink); background: var(--surface-3); }
+.pin-lie-btn {
+  color: #ddb3ff;
+  text-decoration: underline;
+  text-decoration-color: #c576ff;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+.pin-lie-btn.active {
+  border-color: #c576ff;
+  background: rgba(190,114,245,0.25);
+  color: #f4e2ff;
+}
 
 /* ---- Drawer Tabs (Suspect List / Log / Quirks) ---- */
 .tabs-bar {
@@ -796,22 +795,26 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .suspect-grid { display: flex; flex-wrap: wrap; gap: 5px; }
 .suspect-chip {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 3px;
   padding: 4px 7px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
   border: 1px solid var(--border); background: var(--surface-2);
+  white-space: nowrap; flex-shrink: 0;
   transition: all 0.12s;
 }
-.suspect-chip.mark-1 { opacity: 0.42; text-decoration: line-through; border-color: rgba(229,88,80,0.45); }
-.suspect-chip.mark-2 { border-color: var(--good); background: rgba(78,184,114,0.16); }
-.suspect-chip.mark-3 { border-color: var(--tra); background: rgba(190,114,245,0.18); }
+.suspect-chip.chip-cls-Innocent  { border-color: rgba(83,169,236,0.34); background: rgba(83,169,236,0.10); }
+.suspect-chip.chip-cls-Meddler   { border-color: rgba(235,160,59,0.36); background: rgba(235,160,59,0.10); }
+.suspect-chip.chip-cls-Underling { border-color: rgba(229,88,80,0.38);  background: rgba(229,88,80,0.11); }
+.suspect-chip.chip-cls-Traitor   { border-color: rgba(190,114,245,0.40);background: rgba(190,114,245,0.12); }
+.suspect-chip.mark-1 { opacity: 0.4; text-decoration: line-through; border-color: rgba(229,88,80,0.45); }
+.suspect-chip.mark-2 { border-color: var(--good); background: rgba(78,184,114,0.2); }
+.suspect-chip.mark-3 { border-color: var(--tra); background: rgba(190,114,245,0.24); }
 .suspect-chip .s-info-btn {
-  margin-left: 2px; opacity: 0.7; font-size: 11px; padding: 0 2px;
+  margin-left: 1px; opacity: 0.72; font-size: 10.5px; padding: 0 2px;
 }
 
 .log-list {
   max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
 }
-.modal-sheet .log-list { max-height: none; }
 .log-item {
   font-size: 11.5px; padding: 5px 8px; border-radius: 6px;
   background: var(--bg-desk); border-left: 3px solid var(--border-hi);
@@ -892,21 +895,15 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   color: var(--ink); font-size: 12px; font-family: inherit;
 }
 
-/* ---- Suspect Vertical List Styling (used in Landscape Right Sidebar) ---- */
-.landscape-suspects-panel { display: none; }
-.suspect-vlist { display: none; }
-
 /* ============================================================
    LANDSCAPE MOBILE / TABLET / DESKTOP LAYOUT (Dupery Desk View)
-   Right-hand vertical Suspect List just like the original game!
+   Flush-right compact multi-chip Suspect Sidebar maximizing space!
    ============================================================ */
 @media (orientation: landscape) and (min-width: 600px), (min-width: 820px) {
   #app {
-    max-width: 1120px;
+    max-width: 100%;
     width: 100%;
-  }
-  #app:has(.game-shell) {
-    padding-bottom: var(--safe-bottom);
+    padding-right: var(--safe-right);
   }
   .screen {
     max-width: 780px;
@@ -914,12 +911,12 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     margin: 0 auto;
   }
 
-  /* 2-Column Landscape (600px – 739px): Main Left | Vertical Suspect Sidebar Right */
+  /* 2-Column Landscape (600px – 739px): Main Left | Flush-Right Compact Suspect Sidebar */
   .game-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 204px;
-    gap: 8px;
-    padding: 6px 8px 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+    gap: 5px;
+    padding: 4px 2px 4px 4px;
     align-items: start;
     height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
     overflow: hidden;
@@ -927,7 +924,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-main-col {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     height: 100%;
     overflow-y: auto;
@@ -940,7 +937,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-right {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 0;
     height: 100%;
     min-height: 0;
     overflow: hidden;
@@ -952,20 +949,28 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     min-height: 0;
     background: var(--surface);
     border: 1.5px solid var(--border-hi);
-    border-radius: 11px;
+    border-right-width: 1px;
+    border-radius: 10px 4px 4px 10px;
     overflow: hidden;
     box-shadow: var(--shadow);
   }
-  .game-right .tabs-bar,
-  .game-right .portrait-drawer-panel {
-    display: none;
+  .game-right .tabs-bar {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding: 3px;
+    gap: 3px;
+    flex-shrink: 0;
+    background: var(--bg-desk);
   }
-  .game-right .landscape-suspects-panel {
-    display: flex;
-    flex-direction: column;
+  .game-right .tab-btn {
+    padding: 5px 2px;
+    font-size: 10.5px;
+  }
+  .game-right .drawer-panel {
     border: none;
     border-radius: 0;
-    padding: 4px 6px;
+    padding: 5px 4px 6px 5px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -973,59 +978,39 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     background: linear-gradient(180deg, #211a15 0%, #1a1410 100%);
   }
 
-  /* Switch Suspect List to Clean Vertical Single-Column Colored List! */
-  .suspect-chips-view { display: none; }
-  .suspect-vlist {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+  /* Compact Multi-Chip Suspect List in Landscape Right Sidebar (wrap whole chip!) */
+  .game-right .suspect-hint {
+    font-size: 9.5px !important;
+    margin-bottom: 4px !important;
+    line-height: 1.3;
   }
-  .sv-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 4px 4px;
-    border-bottom: 1px solid rgba(255,255,255,0.055);
-    transition: background 0.1s;
+  .game-right .suspect-group {
+    margin-bottom: 5px;
   }
-  .sv-row:last-child { border-bottom: none; }
-  .sv-row:active { background: rgba(223,177,82,0.12); }
-  .sv-row.mark-1 { opacity: 0.4; }
-  .sv-row.mark-1 .sv-name { text-decoration: line-through; }
-  .sv-row.mark-2 { background: rgba(78,184,114,0.14); }
-  .sv-row.mark-3 { background: rgba(190,114,245,0.16); }
-  .sv-main {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    flex: 1;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 700;
+  .game-right .suspect-group-title {
+    font-size: 10.5px;
+    margin-bottom: 3px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
   }
-  .sv-glyph { font-size: 13px; flex-shrink: 0; }
-  .sv-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .game-right .suspect-grid {
+    gap: 3px;
   }
-  .sv-mark {
-    margin-left: auto;
+  .game-right .suspect-chip {
+    padding: 2px 5px;
     font-size: 11px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-  .sv-info {
-    flex-shrink: 0;
-    width: 22px; height: 22px;
     border-radius: 5px;
-    font-size: 11px;
-    color: var(--ink-dim);
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    display: flex; align-items: center; justify-content: center;
+    gap: 2px;
+    line-height: 1.25;
+  }
+  .game-right .suspect-chip .s-info-btn {
+    font-size: 10px;
+    padding: 0 1px;
+  }
+
+  .game-right .log-list {
+    max-height: none;
+    height: 100%;
   }
 
   /* Compact board tiles in short landscape phone height */
@@ -1039,8 +1024,9 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 /* 3-Column Authentic Dupery Desk Layout on Phone Landscape >= 740px & Desktop */
 @media (orientation: landscape) and (min-width: 740px), (min-width: 900px) {
   .game-shell {
-    grid-template-columns: 232px minmax(0, 1fr) 202px;
-    gap: 8px;
+    grid-template-columns: 222px minmax(0, 1fr) minmax(248px, 34%);
+    gap: 5px;
+    padding: 4px 2px 4px 4px;
   }
   .game-main-col {
     display: contents;
@@ -1048,58 +1034,39 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-left {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-right: 2px;
+    padding-right: 1px;
   }
   .game-center {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     height: 100%;
     min-width: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     justify-content: flex-start;
   }
-  .game-center .banner {
-    order: 1;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 440px;
-  }
   .game-center .board-wrap {
-    order: 2;
     margin: 0 auto;
     width: 100%;
-    max-width: 440px;
+    max-width: 480px;
   }
-  .game-center .hud-strip {
-    order: 3;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 440px;
-    padding: 5px 8px;
-    gap: 5px;
-  }
-  .game-center .hud-strip .rep-pip { width: 12px; height: 12px; font-size: 8.5px; }
-  .game-center .hud-strip .rep-label { font-size: 10.5px; margin-left: 3px; }
-  .game-center .hud-strip .ratio-strip { gap: 3px; }
-  .game-center .hud-strip .ratio-tag { font-size: 10.5px; padding: 1.5px 5px; }
   .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
   .game-left .hud-left { flex: 1 1 100%; }
   .game-left .hud-right { width: 100%; justify-content: space-between; }
-  .game-left .hud-icons { gap: 6px; }
-  .game-left .inspector { padding: 8px 9px; }
+  .game-left .hud-strip { padding: 5px 7px; gap: 5px; }
+  .game-left .inspector { padding: 7px 8px; }
   .game-left .inspector .insp-head .btn { white-space: nowrap; flex-shrink: 0; padding: 4px 7px; font-size: 11px; }
-  .game-left .insp-actions .btn { min-width: 78px; padding: 7px 6px; font-size: 12px; }
+  .game-left .insp-actions .btn { min-width: 76px; padding: 7px 6px; font-size: 12px; }
   .game-left .toolkit-modes { grid-template-columns: repeat(2, 1fr); gap: 4px; }
   .game-left .tool-btn { padding: 5px 4px; font-size: 11px; }
   .game-left .color-row { flex-wrap: wrap; }
   .game-left .color-swatch { flex: 0 0 calc(25% - 3px); max-width: none; height: 24px; }
-  .game-left .pin-row { flex-wrap: wrap; }
+  .game-left .pin-row { flex-wrap: wrap; gap: 4px; }
   .game-left, .game-center, .game-right .drawer-panel {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
@@ -1110,7 +1077,6 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     .size-3 .tile { min-height: 92px; }
     .size-4 .tile { min-height: 70px; }
     .size-5 .tile { min-height: 56px; }
-    .sv-row { padding: 3.5px 4px; }
   }
 }
 
@@ -1218,8 +1184,8 @@ const ROLES = {
     id: 'Doppelganger', zh: '替身', cls: 'Innocent', tier: 1, glyph: '🪞',
     ability: true, abilityTargets: 1, abilityTargetType: 'abilityRole', canTargetSelf: false, canTargetAnyState: false,
     lies: false, pretends: null, selfConfirm: false, startInvestigated: false,
-    desc: '【技能】選擇一名已調查且擁有技能的角色（不可選自己）。若對方說謊或被污染，公布「有些不對勁」；否則複製其外觀並獲得技能。',
-    extra: '自身說謊或被污染時必定公布「有些不對勁」。',
+    desc: '【技能】選擇一名已調查且擁有技能的角色（不可選自己）。若對方說謊或被污染，公布「事情不太對勁」；否則複製其外觀並獲得技能。',
+    extra: '自身說謊或被污染時必定公布「事情不太對勁」。',
   },
   'Researcher': {
     id: 'Researcher', zh: '研究員', cls: 'Innocent', tier: 1, glyph: '🔬',
@@ -2238,6 +2204,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     if (c === 'Traitor' && chosen.Traitor.length < targetTraitor && Math.random() < 0.75) addRole(id);
     else if (c === 'Underling' && chosen.Underling.length < targetUnderling && Math.random() < 0.7) {
       if (size === 3 && id === 'Cleanup Crew') continue;
+      if (!hasTraitor && id === 'Preacher') continue;
       addRole(id);
     } else if (c === 'Meddler' && chosen.Meddler.length < targetMeddler && Math.random() < 0.65) {
       addRole(id);
@@ -2266,6 +2233,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     for (const id of avail) {
       if (chosen[cls].length >= target) break;
       if (size === 3 && id === 'Cleanup Crew') continue;
+      if (!hasTraitor && id === 'Preacher') continue;
       if (id === 'Casanova' && !chosen.Innocent.includes('Romantic')) continue;
       if (id === 'Bad Cop' && !chosen.Innocent.includes('Good Cop')) continue;
       if (id === 'Good Cop' && (!poolByCls.Underling.includes('Bad Cop') || chosen.Underling.length >= targetUnderling)) continue;
@@ -2292,7 +2260,9 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
 
   // Check locations count & compute final balanced emptyCount + Innocent count!
   const hasCleanup = chosen.Underling.includes('Cleanup Crew');
-  const tempSuspects = uniq([...forcedSuspected, ...chosen.Innocent, ...chosen.Meddler, ...chosen.Underling, ...chosen.Traitor]);
+  const allowTraitorTemp = chosen.Traitor.length > 0;
+  const filteredForced = forcedSuspected.filter(id => allowTraitorTemp || ROLES[id].cls !== 'Traitor');
+  const tempSuspects = uniq([...filteredForced, ...chosen.Innocent, ...chosen.Meddler, ...chosen.Underling, ...chosen.Traitor]);
   const hasClockTower = tempSuspects.some(id => CLOCK_TOWER_ROLES.includes(id));
 
   const locCount = 1 + (hasCleanup ? 1 : 0) + (hasClockTower ? 1 : 0);
@@ -2341,10 +2311,14 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
 
   // Enforce >= 1 ability innocent if Strangler / Watchmaker is in play? They can pretend as suspected ability role!
   // Build full Suspect List (in-play + prime suspects + extra not-in-play roles!)
+  // Rule: If preset ratio has 0 Traitors, NO Traitors appear in the suspect list!
+  const allowTraitorSuspect = chosen.Traitor.length > 0;
   const inPlayAll = [...chosen.Innocent, ...chosen.Meddler, ...chosen.Underling, ...chosen.Traitor];
   const suspectSet = new Set(inPlayAll);
   for (const id of forcedSuspected) {
-    if (!(hasQ('Breach of Trust') && ROLES[id].selfConfirm)) suspectSet.add(id);
+    if (hasQ('Breach of Trust') && ROLES[id].selfConfirm) continue;
+    if (!allowTraitorSuspect && ROLES[id].cls === 'Traitor') continue;
+    suspectSet.add(id);
   }
   // Ensure extra not-in-play roles per classification so Drunkard / Traitors / Preacher / Mailman / Sawbones / Gargoyle have rich choices
   const ensureNotInPlay = (cls, minExtra, filterFn = null) => {
@@ -2359,7 +2333,9 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
   ensureNotInPlay('Innocent', size === 3 ? 2 : 4, id => canPretendAs(id));
   ensureNotInPlay('Meddler', 1, id => canPretendAs(id));
   ensureNotInPlay('Underling', size === 3 ? 1 : 2);
-  ensureNotInPlay('Traitor', chosen.Underling.includes('Preacher') ? 2 : 1);
+  if (allowTraitorSuspect) {
+    ensureNotInPlay('Traitor', chosen.Underling.includes('Preacher') ? 2 : 1);
+  }
   // Make sure at least 1 suspected ability role if Strangler or Watchmaker is in play
   if (chosen.Underling.includes('Strangler') || chosen.Underling.includes('Watchmaker')) {
     if (![...suspectSet].some(id => ROLES[id].ability && canPretendAs(id))) {
@@ -2429,6 +2405,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
       meta: {},
       // User deduction pin
       pin: null, // null | 'good' | 'evil' | 'warn' | 'meddler'
+      markLie: false, // independent purple underline mark ("謊")
       note: '',
     };
   });
@@ -2552,6 +2529,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
       const ta = pick(surInnos);
       ta.tainted = true;
       ta.meta.taintedBy = '頭目';
+      kingpinTile.meta.actionSummary = `策反 #${ev.addr}、污染 #${ta.addr}`;
     }
   }
 
@@ -2620,6 +2598,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
       const t = pick(surInnos);
       t.tainted = true;
       t.meta.taintedBy = '下毒者';
+      poisonerTile.meta.actionSummary = `下毒污染了 #${t.addr}`;
     }
   }
 
@@ -3060,10 +3039,184 @@ function isInvestigationBlocked(state, tile) {
 }
 
 // ============================================================
-// Announcement Engine (ALL Announcement Roles)
+// Announcement Engine (ALL Announcement Roles + Truth Capture)
 // ============================================================
-function pushAnnouncement(tile, text, hour, refs = []) {
-  tile.announcements.push({ text, hour, refs });
+function pushAnnouncement(tile, text, hour, refs = [], truthText = null, wasLie = false) {
+  tile.announcements.push({ text, hour, refs, truthText: truthText || text, wasLie: Boolean(wasLie) });
+}
+
+// Compute what a tile's appearance (`shownRole`) would truthfully announce right now (if NOT lying/tainted)
+function computeTruthfulSpeech(state, tile, roleOverride = null) {
+  const role = roleOverride || tile.shownRole;
+  const roles = getRoleTiles(state);
+  const otherRoles = roles.filter(t => t.idx !== tile.idx);
+  const size = state.size;
+
+  if (role === 'Romantic') {
+    const cas = roles.find(t => t.realRole === 'Casanova' && !t.tainted);
+    if (cas) return '我的戀人和別人私奔了？！';
+    const adjInnos = getAdjacentRoles(state, tile.idx).filter(t => perceivedClass(t) === 'Innocent');
+    let target = tile.meta.loverAddr ? getTileByAddr(state, tile.meta.loverAddr) : null;
+    if (!target || !adjInnos.includes(target)) target = adjInnos[0] || null;
+    return target ? `我深愛著 #${target.addr}！` : '我愛我自己！';
+  }
+  if (role === 'Priest') return '我是牧師。';
+  if (role === 'Weatherman') {
+    const innos = otherRoles.filter(t => perceivedClass(t) === 'Innocent');
+    const meds = otherRoles.filter(t => perceivedClass(t) === 'Meddler');
+    const evils = otherRoles.filter(t => perceivedClass(t) === 'Underling' || perceivedClass(t) === 'Traitor');
+    const picks = [];
+    if (innos.length) picks.push(pick(innos).addr);
+    if (meds.length) picks.push(pick(meds).addr);
+    if (evils.length) picks.push(pick(evils).addr);
+    const sh = shuffle(picks);
+    return meds.length === 0
+      ? `今日預報：無攪局者！${sh.map(a => '#' + a).join('、')}。`
+      : `今日預報：${sh.map(a => '#' + a).join('、')}。`;
+  }
+  if (role === 'Partner') {
+    const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
+    if (uninv.length === 0) return '嗨，搭檔！';
+    const target = pick(uninv);
+    return `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
+  }
+  if (role === 'Mathematician') {
+    const sum = roles.filter(t => perceivedAlignment(state, t, 'Mathematician') === 'evil').reduce((a, b) => a + b.addr, 0);
+    return `我計算出的數字是 ${sum}。`;
+  }
+  if (role === 'Clock Maker') {
+    if (!state.hasClockTower) return '這座小鎮沒有鐘樓。';
+    const allRings = uniq([...state.clockSchedule, ...state.rungHours]);
+    const h = allRings[0] || 6;
+    return `鐘樓將於 ${h}時 至 ${h + 1}時 敲響。`;
+  }
+  if (role === 'Blood Hound') {
+    const me = getCoords(tile.idx, size);
+    const dirs = { N: 999, E: 999, S: 999, W: 999 };
+    for (const o of otherRoles) {
+      if (perceivedAlignment(state, o, 'Blood Hound') !== 'evil') continue;
+      const oc = getCoords(o.idx, size);
+      if (oc.c === me.c) {
+        if (oc.r < me.r) dirs.N = Math.min(dirs.N, me.r - oc.r);
+        if (oc.r > me.r) dirs.S = Math.min(dirs.S, oc.r - me.r);
+      } else if (oc.r === me.r) {
+        if (oc.c > me.c) dirs.E = Math.min(dirs.E, oc.c - me.c);
+        if (oc.c < me.c) dirs.W = Math.min(dirs.W, me.c - oc.c);
+      }
+    }
+    const minD = Math.min(dirs.N, dirs.E, dirs.S, dirs.W);
+    let trueRes;
+    if (minD === 999) trueRes = 'sniff';
+    else {
+      const mins = Object.keys(dirs).filter(k => dirs[k] === minD);
+      trueRes = mins.length > 1 ? 'bark' : mins[0];
+    }
+    const mapTxt = {
+      N: '*指向北方（↑）*', E: '*指向東方（→）*', S: '*指向南方（↓）*', W: '*指向西方（←）*',
+      bark: '*汪！汪！汪！（多個方向等距）*', sniff: '*嗅了嗅（同行同列無邪惡）*'
+    };
+    return mapTxt[trueRes];
+  }
+  if (role === 'Reporter') {
+    const evils = otherRoles.filter(t => perceivedAlignment(state, t, 'Reporter') === 'evil');
+    if (evils.length === 0) return '我沒有發現任何邪惡身份。';
+    const minStep = Math.min(...evils.map(e => manhattan(tile.idx, e.idx, size)));
+    return `我距離最近的邪惡身份有 ${minStep} 步！`;
+  }
+  if (role === 'Skeptic') {
+    const repSt = effectiveRepStatus(state);
+    const needExcellent = hasQuirk(state, 'Paranoia');
+    if (repSt === 'poor' || (needExcellent && repSt !== 'excellent')) return '抱歉，你無法被信任。';
+    const target = otherRoles[0];
+    if (!target) return null;
+    const isEvil = perceivedAlignment(state, target, 'Skeptic') === 'evil';
+    return `#${target.addr} 是${isEvil ? '邪惡的' : '好人'}。`;
+  }
+  if (role === 'Private Eye') {
+    const unds = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) === 'Underling');
+    if (unds.length > 0) return `#${unds[0].addr} 是爪牙。`;
+    const allUnds = otherRoles.filter(t => perceivedClass(t) === 'Underling');
+    return allUnds.length > 0 ? `（第10小時若尚有未調查爪牙，例如 #${allUnds[0].addr}）` : '我一無所獲。';
+  }
+  if (role === 'Therapist') {
+    const cnt = getAdjacentRoles(state, tile.idx).filter(nb => perceivedAlignment(state, nb, 'Therapist') === 'evil').length;
+    return `我有 ${cnt} 位邪惡的客戶。`;
+  }
+  if (role === 'Mailman') {
+    const inPlayNames = uniq(roles.map(r => r.realRole));
+    const inPlayPool = uniq([...state.suspectList.filter(id => inPlayNames.includes(id)), ...roles.filter(r => r.meta.barkeepCreated).map(r => r.realRole)]);
+    const notInPlayPool = state.suspectList.filter(id => !inPlayNames.includes(id));
+    if (inPlayPool.length && notInPlayPool.length) {
+      return `「${getRoleZh(inPlayPool[0])}」住在鎮上，我從未聽說過「${getRoleZh(notInPlayPool[0])}」。`;
+    }
+    return '今天的郵件似乎送完了。';
+  }
+  if (role === 'Gossip') {
+    const evils = roles.filter(t => perceivedAlignment(state, t, 'Gossip') === 'evil');
+    const counts = evils.map(e => ({ tile: e, n: getSurroundingRoles(state, e.idx).length }));
+    if (counts.length === 0) return null;
+    const tr = hasQuirk(state, 'Dark Whispers') ? counts.find(x => x.tile.realClass === 'Traitor') : null;
+    const chosen = tr || counts[0];
+    const allNums = uniq(counts.map(x => x.n)).sort((a, b) => a - b);
+    return tr
+      ? `聽說鎮上有個怪人周圍有 ${chosen.n} 位鄰居。`
+      : `聽說鎮上有個怪人周圍有 ${allNums.join(' 或 ')} 位鄰居。`;
+  }
+  if (role === 'Broker') {
+    const csIdx = getCrimeSceneIdx(state);
+    const cnt = getSurroundingRoles(state, csIdx).filter(nb => perceivedAlignment(state, nb, 'Broker') === 'evil').length;
+    return `犯罪現場周圍有 ${cnt} 名邪惡身份。`;
+  }
+  if (role === 'Iconographer') {
+    const csIdx = getCrimeSceneIdx(state);
+    const myDist = manhattan(tile.idx, csIdx, size);
+    const sum = roles.filter(t => perceivedClass(t) !== 'Innocent' && manhattan(t.idx, csIdx, size) < myDist).reduce((a, b) => a + b.addr, 0);
+    return `我製作了 ${sum} 件聖像。`;
+  }
+  if (role === 'Witness') {
+    const csIdx = getCrimeSceneIdx(state);
+    const dist = manhattan(tile.idx, csIdx, size);
+    return `犯罪現場距離這裡有 ${dist} 步……`;
+  }
+  if (role === 'Artist') {
+    const evilDisguises = uniq(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
+    return evilDisguises.length > 0
+      ? `我畫了一幅「${evilDisguises.map(getRoleZh).join('／')}」的畫像。`
+      : '我畫了一張空白畫布。';
+  }
+  if (role === 'Teacher') {
+    const myCol = getCoords(tile.idx, size).c;
+    const cnt = roles.filter(t => Math.abs(getCoords(t.idx, size).c - myCol) === 1 && perceivedAlignment(state, t, 'Teacher') === 'evil').length;
+    return `我有 ${cnt} 名學生。`;
+  }
+  if (role === 'Librarian') {
+    const cols = [];
+    for (let c = 0; c < size; c++) {
+      const inCol = roles.filter(t => getCoords(t.idx, size).c === c);
+      const evilCnt = inCol.filter(t => perceivedAlignment(state, t, 'Librarian') === 'evil').length;
+      cols.push({ c, inCol, evilCnt });
+    }
+    const bestVal = Math.max(...cols.map(x => x.evilCnt));
+    const bestCols = cols.filter(x => x.evilCnt === bestVal);
+    const addrs = bestCols[0].inCol.map(t => '#' + t.addr);
+    return `（邪惡最多在第 ${bestCols.map(x => x.c + 1).join('／')} 列：含 ${addrs.join('、')}，優先報好人）`;
+  }
+  if (role === 'Gargoyle') {
+    const evils = uniq(roles.filter(r => perceivedAlignment(state, r, 'Gargoyle') === 'evil').map(r => getRoleZh(r.realRole)));
+    return evils.length > 0 ? `我……看到了……「${evils.join('／')}」。` : '我……看不到……剩下的了。';
+  }
+  if (role === 'Journalist') {
+    return `大家認為你是位「${repStatusZh(effectiveRepStatus(state))}」的偵探。`;
+  }
+  if (role === 'Publisher') {
+    const goods = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedAlignment(state, t, 'Publisher') === 'good');
+    return goods.length > 0 ? `請不要打擾 #${goods[0].addr}！（指向好人）` : '我沒有客戶。';
+  }
+  if (role === 'Bounty Hunter') {
+    return tile.meta.bhTargetAddr ? `我的目標是 #${tile.meta.bhTargetAddr}（與另一隨機門牌）。` : '我來晚了，沒有目標。';
+  }
+  if (role === 'Belfry') return '叮噹！叮噹！（並令鐘樓額外敲響）';
+  return null;
 }
 
 function triggerInvestigateAnnouncement(state, tile, isStart = false) {
@@ -3074,33 +3227,34 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
   const size = state.size;
 
   if (role === 'Romantic') {
+    const truthMsg = computeTruthfulSpeech(state, tile, 'Romantic');
     if (!lying) {
       const cas = roles.find(t => t.realRole === 'Casanova' && !t.tainted);
       if (cas) {
-        pushAnnouncement(tile, '我的戀人和別人私奔了？！', state.time);
+        pushAnnouncement(tile, '我的戀人和別人私奔了？！', state.time, [], truthMsg, false);
       } else {
         const adjInnos = getAdjacentRoles(state, tile.idx).filter(t => perceivedClass(t) === 'Innocent');
         let target = tile.meta.loverAddr ? getTileByAddr(state, tile.meta.loverAddr) : null;
         if (!target || !adjInnos.includes(target)) target = pick(adjInnos);
         if (target) {
-          pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr]);
+          pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr], `我深愛著 #${target.addr}！`, false);
         } else {
-          pushAnnouncement(tile, '我愛我自己！', state.time);
+          pushAnnouncement(tile, '我愛我自己！', state.time, [], '我愛我自己！', false);
         }
       }
     } else {
       const unds = otherRoles.filter(t => perceivedClass(t) === 'Underling');
       if (unds.length > 0) {
         const target = pick(unds);
-        pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr]);
+        pushAnnouncement(tile, `我深愛著 #${target.addr}！`, state.time, [target.addr], truthMsg, true);
       } else {
-        pushAnnouncement(tile, '我愛我自己！', state.time);
+        pushAnnouncement(tile, '我愛我自己！', state.time, [], truthMsg, true);
       }
     }
   }
   else if (role === 'Priest') {
-    if (!lying) pushAnnouncement(tile, '我是牧師。', state.time);
-    else pushAnnouncement(tile, pick(PRIEST_LIES), state.time);
+    if (!lying) pushAnnouncement(tile, '我是牧師。', state.time, [], '我是牧師。', false);
+    else pushAnnouncement(tile, pick(PRIEST_LIES), state.time, [], '我是牧師。', true);
   }
   else if (role === 'Weatherman') {
     if (!lying) {
@@ -3112,24 +3266,24 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       if (meds.length) picks.push(pick(meds).addr);
       if (evils.length) picks.push(pick(evils).addr);
       const sh = shuffle(picks);
-      if (meds.length === 0) {
-        pushAnnouncement(tile, `今日預報：無攪局者！${sh.map(a => '#' + a).join('、')}。`, state.time, sh);
-      } else {
-        pushAnnouncement(tile, `今日預報：${sh.map(a => '#' + a).join('、')}。`, state.time, sh);
-      }
+      const txt = meds.length === 0
+        ? `今日預報：無攪局者！${sh.map(a => '#' + a).join('、')}。`
+        : `今日預報：${sh.map(a => '#' + a).join('、')}。`;
+      pushAnnouncement(tile, txt, state.time, sh, txt, false);
     } else {
       let goods = shuffle(otherRoles.filter(t => perceivedClass(t) === 'Innocent' || perceivedClass(t) === 'Meddler'));
       if (goods.length < 3 && (perceivedClass(tile) === 'Innocent' || perceivedClass(tile) === 'Meddler')) {
         goods.push(tile);
       }
       const sh = goods.slice(0, 3).map(t => t.addr);
-      pushAnnouncement(tile, `今日預報：${sh.map(a => '#' + a).join('、')}。`, state.time, sh);
+      const truthMsg = computeTruthfulSpeech(state, tile, 'Weatherman');
+      pushAnnouncement(tile, `今日預報：${sh.map(a => '#' + a).join('、')}。`, state.time, sh, truthMsg, true);
     }
   }
   else if (role === 'Partner') {
     const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
     if (uninv.length === 0) {
-      pushAnnouncement(tile, '嗨，搭檔！', state.time);
+      pushAnnouncement(tile, '嗨，搭檔！', state.time, [], '嗨，搭檔！', false);
     } else if (!lying) {
       let target;
       const unds = uninv.filter(t => perceivedClass(t) === 'Underling');
@@ -3138,46 +3292,52 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       } else {
         target = pick(uninv);
       }
-      pushAnnouncement(tile, `#${target.addr} 是「${getRoleZh(target.realRole)}」。`, state.time, [target.addr]);
+      const txt = `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
+      pushAnnouncement(tile, txt, state.time, [target.addr], txt, false);
     } else {
       const target = pick(uninv);
       const inPlayIds = roles.map(r => r.realRole);
       const nip = state.suspectList.filter(id => !inPlayIds.includes(id));
       const fakeId = pick(nip.length ? nip : state.suspectList.filter(id => id !== target.realRole));
-      pushAnnouncement(tile, `#${target.addr} 是「${getRoleZh(fakeId)}」。`, state.time, [target.addr]);
+      const truthMsg = `#${target.addr} 是「${getRoleZh(target.realRole)}」。`;
+      pushAnnouncement(tile, `#${target.addr} 是「${getRoleZh(fakeId)}」。`, state.time, [target.addr], truthMsg, true);
     }
   }
   else if (role === 'Mathematician') {
     const sum = roles.filter(t => perceivedAlignment(state, t, 'Mathematician') === 'evil').reduce((a, b) => a + b.addr, 0);
+    const truthMsg = `我計算出的數字是 ${sum}。`;
     if (!lying) {
-      pushAnnouncement(tile, `我計算出的數字是 ${sum}。`, state.time);
+      pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
       let maxOff = sum <= 11 ? 4 : sum < 29 ? Math.max(1, Math.floor(sum * 0.35)) : 10;
       const cands = [];
       for (let d = -maxOff; d <= maxOff; d++) {
         if (d !== 0 && sum + d >= 0) cands.push(sum + d);
       }
-      pushAnnouncement(tile, `我計算出的數字是 ${pick(cands)}。`, state.time);
+      pushAnnouncement(tile, `我計算出的數字是 ${pick(cands)}。`, state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Clock Maker') {
     if (!state.hasClockTower) {
-      pushAnnouncement(tile, '這座小鎮沒有鐘樓。', state.time);
-    } else if (!lying) {
-      const allRings = uniq([...state.clockSchedule, ...state.rungHours]);
-      const h = pick(allRings) || 6;
-      pushAnnouncement(tile, `鐘樓將於 ${h}時 至 ${h + 1}時 敲響。`, state.time);
+      pushAnnouncement(tile, '這座小鎮沒有鐘樓。', state.time, [], '這座小鎮沒有鐘樓。', false);
     } else {
-      const bad = new Set();
-      for (const h of [...state.clockSchedule, ...state.rungHours]) {
-        bad.add(h - 1); bad.add(h); bad.add(h + 1);
+      const allRings = uniq([...state.clockSchedule, ...state.rungHours]);
+      const trueH = pick(allRings) || 6;
+      const truthMsg = `鐘樓將於 ${trueH}時 至 ${trueH + 1}時 敲響。`;
+      if (!lying) {
+        pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
+      } else {
+        const bad = new Set();
+        for (const h of [...state.clockSchedule, ...state.rungHours]) {
+          bad.add(h - 1); bad.add(h); bad.add(h + 1);
+        }
+        const cands = [];
+        for (let h = 2; h <= 23; h++) {
+          if (!bad.has(h)) cands.push(h);
+        }
+        const fh = pick(cands.length ? cands : [2, 3, 22, 23]);
+        pushAnnouncement(tile, `鐘樓將於 ${fh}時 至 ${fh + 1}時 敲響。`, state.time, [], truthMsg, true);
       }
-      const cands = [];
-      for (let h = 2; h <= 23; h++) {
-        if (!bad.has(h)) cands.push(h);
-      }
-      const fh = pick(cands.length ? cands : [2, 3, 22, 23]);
-      pushAnnouncement(tile, `鐘樓將於 ${fh}時 至 ${fh + 1}時 敲響。`, state.time);
     }
   }
   else if (role === 'Blood Hound') {
@@ -3206,69 +3366,73 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       bark: '*汪！汪！汪！（多個方向等距）*', sniff: '*嗅了嗅（同行同列無邪惡）*'
     };
     const res = !lying ? trueRes : pick(Object.keys(mapTxt).filter(k => k !== trueRes));
-    pushAnnouncement(tile, mapTxt[res], state.time);
+    pushAnnouncement(tile, mapTxt[res], state.time, [], mapTxt[trueRes], lying);
   }
   else if (role === 'Reporter') {
     const evils = otherRoles.filter(t => perceivedAlignment(state, t, 'Reporter') === 'evil');
-    if (evils.length === 0 && !lying) {
-      pushAnnouncement(tile, '我沒有發現任何邪惡身份。', state.time);
+    const minStep = evils.length ? Math.min(...evils.map(e => manhattan(tile.idx, e.idx, size))) : 99;
+    const truthMsg = evils.length === 0 ? '我沒有發現任何邪惡身份。' : `我距離最近的邪惡身份有 ${minStep} 步！`;
+    if (!lying) {
+      pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
-      const minStep = evils.length ? Math.min(...evils.map(e => manhattan(tile.idx, e.idx, size))) : 99;
-      if (!lying) {
-        pushAnnouncement(tile, `我距離最近的邪惡身份有 ${minStep} 步！`, state.time);
-      } else {
-        const fake = pick([1, 2, 3, 4].filter(n => n !== minStep));
-        pushAnnouncement(tile, `我距離最近的邪惡身份有 ${fake} 步！`, state.time);
-      }
+      const fake = pick([1, 2, 3, 4].filter(n => n !== minStep));
+      pushAnnouncement(tile, `我距離最近的邪惡身份有 ${fake} 步！`, state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Skeptic') {
     const repSt = effectiveRepStatus(state);
     const needExcellent = hasQuirk(state, 'Paranoia');
-    if (!lying && (repSt === 'poor' || (needExcellent && repSt !== 'excellent'))) {
-      pushAnnouncement(tile, '抱歉，你無法被信任。', state.time);
+    const refused = repSt === 'poor' || (needExcellent && repSt !== 'excellent');
+    if (!lying && refused) {
+      pushAnnouncement(tile, '抱歉，你無法被信任。', state.time, [], '抱歉，你無法被信任。', false);
     } else {
       const target = pick(otherRoles);
       const isEvil = perceivedAlignment(state, target, 'Skeptic') === 'evil';
       const sayEvil = lying ? !isEvil : isEvil;
-      pushAnnouncement(tile, `#${target.addr} 是${sayEvil ? '邪惡的' : '好人'}。`, state.time, [target.addr]);
+      const truthMsg = refused
+        ? `抱歉，你無法被信任。（對 #${target.addr} 實為${isEvil ? '邪惡的' : '好人'}）`
+        : `#${target.addr} 是${isEvil ? '邪惡的' : '好人'}。`;
+      pushAnnouncement(tile, `#${target.addr} 是${sayEvil ? '邪惡的' : '好人'}。`, state.time, [target.addr], truthMsg, lying);
     }
   }
   else if (role === 'Private Eye') {
     if (state.time >= 10) {
       triggerPrivateEyeAnnouncement(state, tile);
     } else {
-      pushAnnouncement(tile, '（第 10 小時到達後公布線索…）', state.time);
+      pushAnnouncement(tile, '（第 10 小時到達後公布線索…）', state.time, [], null, false);
     }
   }
   else if (role === 'Researcher') {
     const cls = pick(['Innocent', 'Meddler', 'Underling', 'Traitor']);
     tile.meta.researchClass = cls;
-    pushAnnouncement(tile, `我正在研究小鎮上的「${getClassZh(cls)}」。`, state.time);
+    const txt = `我正在研究小鎮上的「${getClassZh(cls)}」。`;
+    pushAnnouncement(tile, txt, state.time, [], txt, false);
   }
   else if (role === 'Therapist') {
     const adj = getAdjacentRoles(state, tile.idx);
     const cnt = adj.filter(nb => perceivedAlignment(state, nb, 'Therapist') === 'evil').length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4].filter(n => n !== cnt));
-    pushAnnouncement(tile, `我有 ${out} 位邪惡的客戶。`, state.time);
+    pushAnnouncement(tile, `我有 ${out} 位邪惡的客戶。`, state.time, [], `我有 ${cnt} 位邪惡的客戶。`, lying);
   }
   else if (role === 'Mailman') {
     const inPlayNames = uniq(roles.map(r => r.realRole));
     const inPlaySusp = state.suspectList.filter(id => inPlayNames.includes(id));
-    // Also include Barkeep-created Drunkard as in-play if present
     const inPlayPool = uniq([...inPlaySusp, ...roles.filter(r => r.meta.barkeepCreated).map(r => r.realRole)]);
     const notInPlayPool = state.suspectList.filter(id => !inPlayNames.includes(id));
     if (inPlayPool.length && notInPlayPool.length) {
       const a = !lying ? pick(inPlayPool) : pick(notInPlayPool);
       const b = !lying ? pick(notInPlayPool) : pick(inPlayPool);
-      pushAnnouncement(tile, `「${getRoleZh(a)}」住在鎮上，我從未聽說過「${getRoleZh(b)}」。`, state.time);
+      const actualMsg = `「${getRoleZh(a)}」住在鎮上，我從未聽說過「${getRoleZh(b)}」。`;
+      const truthMsg = !lying ? actualMsg : `「${getRoleZh(b)}」住在鎮上，我從未聽說過「${getRoleZh(a)}」。`;
+      pushAnnouncement(tile, actualMsg, state.time, [], truthMsg, lying);
     } else {
-      pushAnnouncement(tile, '今天的郵件似乎送完了。', state.time);
+      pushAnnouncement(tile, '今天的郵件似乎送完了。', state.time, [], '今天的郵件似乎送完了。', false);
     }
   }
   else if (role === 'Gossip') {
     const evils = roles.filter(t => perceivedAlignment(state, t, 'Gossip') === 'evil');
     const counts = evils.map(e => ({ tile: e, n: getSurroundingRoles(state, e.idx).length }));
+    const truthMsg = computeTruthfulSpeech(state, tile, 'Gossip');
     if (!lying && counts.length > 0) {
       let chosen;
       if (hasQuirk(state, 'Dark Whispers')) {
@@ -3277,19 +3441,20 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       } else {
         chosen = pick(counts);
       }
-      pushAnnouncement(tile, `聽說鎮上有個怪人周圍有 ${chosen.n} 位鄰居。`, state.time);
+      const txt = `聽說鎮上有個怪人周圍有 ${chosen.n} 位鄰居。`;
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const evilNums = new Set(counts.map(x => x.n));
       const cands = [2, 3, 4, 5, 6, 7, 8].filter(n => !evilNums.has(n));
       const n = pick(cands.length ? cands : [1, 8]);
-      pushAnnouncement(tile, `聽說鎮上有個怪人周圍有 ${n} 位鄰居。`, state.time);
+      pushAnnouncement(tile, `聽說鎮上有個怪人周圍有 ${n} 位鄰居。`, state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Broker') {
     const csIdx = getCrimeSceneIdx(state);
     const cnt = getSurroundingRoles(state, csIdx).filter(nb => perceivedAlignment(state, nb, 'Broker') === 'evil').length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4].filter(n => n !== cnt));
-    pushAnnouncement(tile, `犯罪現場周圍有 ${out} 名邪惡身份。`, state.time);
+    pushAnnouncement(tile, `犯罪現場周圍有 ${out} 名邪惡身份。`, state.time, [], `犯罪現場周圍有 ${cnt} 名邪惡身份。`, lying);
   }
   else if (role === 'Iconographer') {
     const csIdx = getCrimeSceneIdx(state);
@@ -3297,36 +3462,32 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
     const sum = roles
       .filter(t => perceivedClass(t) !== 'Innocent' && manhattan(t.idx, csIdx, size) < myDist)
       .reduce((a, b) => a + b.addr, 0);
+    const truthMsg = `我製作了 ${sum} 件聖像。`;
     if (!lying) {
-      pushAnnouncement(tile, `我製作了 ${sum} 件聖像。`, state.time);
+      pushAnnouncement(tile, truthMsg, state.time, [], truthMsg, false);
     } else {
       const cands = [];
       for (let d = -6; d <= 6; d++) { if (d !== 0 && sum + d >= 0) cands.push(sum + d); }
-      pushAnnouncement(tile, `我製作了 ${pick(cands)} 件聖像。`, state.time);
+      pushAnnouncement(tile, `我製作了 ${pick(cands)} 件聖像。`, state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Witness') {
     const csIdx = getCrimeSceneIdx(state);
     const dist = manhattan(tile.idx, csIdx, size);
     const out = !lying ? dist : pick([1, 2, 3, 4].filter(n => n !== dist));
-    pushAnnouncement(tile, `犯罪現場距離這裡有 ${out} 步……`, state.time);
+    pushAnnouncement(tile, `犯罪現場距離這裡有 ${out} 步……`, state.time, [], `犯罪現場距離這裡有 ${dist} 步……`, lying);
   }
   else if (role === 'Artist') {
+    const truthMsg = computeTruthfulSpeech(state, tile, 'Artist');
     if (!lying) {
       const evilDisguises = uniq(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
-      if (evilDisguises.length > 0) {
-        pushAnnouncement(tile, `我畫了一幅「${getRoleZh(pick(evilDisguises))}」的畫像。`, state.time);
-      } else {
-        pushAnnouncement(tile, '我畫了一張空白畫布。', state.time);
-      }
+      const txt = evilDisguises.length > 0 ? `我畫了一幅「${getRoleZh(pick(evilDisguises))}」的畫像。` : '我畫了一張空白畫布。';
+      pushAnnouncement(tile, txt, state.time, [], txt, false);
     } else {
       const evilDisguises = new Set(roles.filter(t => perceivedAlignment(state, t, 'Artist') === 'evil' && t.pretends).map(t => t.shownRole));
       const cleanInnos = uniq(roles.filter(t => t.realClass === 'Innocent' && !evilDisguises.has(t.realRole)).map(t => t.realRole));
-      if (cleanInnos.length > 0) {
-        pushAnnouncement(tile, `我畫了一幅「${getRoleZh(pick(cleanInnos))}」的畫像。`, state.time);
-      } else {
-        pushAnnouncement(tile, '我畫了一張空白畫布。', state.time);
-      }
+      const txt = cleanInnos.length > 0 ? `我畫了一幅「${getRoleZh(pick(cleanInnos))}」的畫像。` : '我畫了一張空白畫布。';
+      pushAnnouncement(tile, txt, state.time, [], truthMsg, true);
     }
   }
   else if (role === 'Teacher') {
@@ -3336,7 +3497,7 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
       return Math.abs(c - myCol) === 1 && perceivedAlignment(state, t, 'Teacher') === 'evil';
     }).length;
     const out = !lying ? cnt : pick([0, 1, 2, 3, 4, 5].filter(n => n !== cnt));
-    pushAnnouncement(tile, `我有 ${out} 名學生。`, state.time);
+    pushAnnouncement(tile, `我有 ${out} 名學生。`, state.time, [], `我有 ${cnt} 名學生。`, lying);
   }
   else if (role === 'Librarian') {
     setupLibrarianQueue(state, tile);
@@ -3350,58 +3511,61 @@ function triggerInvestigateAnnouncement(state, tile, isStart = false) {
         state.clockSchedule.sort((a, b) => a - b);
       }
     }
-    pushAnnouncement(tile, '（等待鐘樓敲響……）', state.time);
+    pushAnnouncement(tile, '（等待鐘樓敲響……）', state.time, [], null, false);
   }
   else if (role === 'Journalist') {
     const st = effectiveRepStatus(state);
     const out = !lying ? st : pick(['poor', 'good', 'excellent'].filter(x => x !== st));
-    pushAnnouncement(tile, `大家認為你是位「${repStatusZh(out)}」的偵探。`, state.time);
+    pushAnnouncement(tile, `大家認為你是位「${repStatusZh(out)}」的偵探。`, state.time, [], `大家認為你是位「${repStatusZh(st)}」的偵探。`, lying);
   }
   else if (role === 'Publisher') {
     const uninv = otherRoles.filter(t => !t.investigated && !t.dead && !t.arrested);
-    const targetPool = !lying
-      ? uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'good')
-      : uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'evil');
+    const goodPool = uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'good');
+    const evilPool = uninv.filter(t => perceivedAlignment(state, t, 'Publisher') === 'evil');
+    const targetPool = !lying ? goodPool : evilPool;
+    const truthMsg = goodPool.length > 0 ? `請不要打擾 #${goodPool[0].addr}！（指向未調查好人）` : '我沒有客戶。';
     if (targetPool.length > 0) {
       const target = pick(targetPool);
       tile.meta.publisherClientAddr = target.addr;
       tile.meta.publisherTruthful = !lying;
-      pushAnnouncement(tile, `請不要打擾 #${target.addr}！`, state.time, [target.addr]);
+      const txt = `請不要打擾 #${target.addr}！`;
+      pushAnnouncement(tile, txt, state.time, [target.addr], !lying ? txt : truthMsg, lying);
     } else {
-      pushAnnouncement(tile, '我沒有客戶。', state.time);
+      pushAnnouncement(tile, '我沒有客戶。', state.time, [], truthMsg, lying);
     }
   }
   else if (role === 'Bounty Hunter') {
+    const truthMsg = computeTruthfulSpeech(state, tile, 'Bounty Hunter');
     if (!lying && tile.meta.bhTargetAddr) {
       const other = pick(otherRoles.filter(t => t.addr !== tile.meta.bhTargetAddr));
       if (other) {
         const pair = shuffle([tile.meta.bhTargetAddr, other.addr]);
-        pushAnnouncement(tile, `我的目標是 #${pair[0]} 或 #${pair[1]}。`, state.time, pair);
+        const txt = `我的目標是 #${pair[0]} 或 #${pair[1]}。`;
+        pushAnnouncement(tile, txt, state.time, pair, txt, false);
       } else {
-        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time);
+        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time, [], '我來晚了，沒有目標。', false);
       }
     } else {
       const nonInnos = shuffle(otherRoles.filter(t => perceivedClass(t) !== 'Innocent'));
       if (nonInnos.length >= 2) {
         const pair = [nonInnos[0].addr, nonInnos[1].addr];
-        pushAnnouncement(tile, `我的目標是 #${pair[0]} 或 #${pair[1]}。`, state.time, pair);
+        pushAnnouncement(tile, `我的目標是 #${pair[0]} 或 #${pair[1]}。`, state.time, pair, truthMsg, true);
       } else {
-        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time);
+        pushAnnouncement(tile, '我來晚了，沒有目標。', state.time, [], truthMsg, true);
       }
     }
   }
   else if (role === 'Belfry') {
-    pushAnnouncement(tile, '叮噹！叮噹！', state.time);
+    pushAnnouncement(tile, '叮噹！叮噹！', state.time, [], '叮噹！叮噹！（令鐘樓額外敲響）', lying);
     if (!lying && state.hasClockTower && !isStart) {
-      // Extra immediate ring!
       ringClockTower(state, state.time, true);
     }
   }
   else if (role === 'Gentleman') {
-    pushAnnouncement(tile, '（鐘樓敲響時將為相鄰老實人恢復技能）', state.time);
+    pushAnnouncement(tile, '（鐘樓敲響時將為相鄰老實人恢復技能）', state.time, [], null, false);
   }
   else if (role === 'Plant' && tile.meta.plantNoTargets) {
-    pushAnnouncement(tile, '我找不到任何目標！', state.time);
+    pushAnnouncement(tile, '我找不到任何目標！', state.time, [], '我找不到任何目標！', false);
   }
 }
 
@@ -3410,22 +3574,24 @@ function triggerPrivateEyeAnnouncement(state, tile) {
   tile.meta.peTriggered = true;
   const lying = isActingLying(tile);
   const roles = getRoleTiles(state).filter(t => t.idx !== tile.idx);
+  const realUnds = roles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) === 'Underling');
+  const truthMsg = realUnds.length > 0 ? `#${realUnds[0].addr} 是爪牙。` : '我一無所獲。';
   if (!lying) {
-    const unds = roles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) === 'Underling');
-    if (unds.length > 0) {
-      const target = pick(unds);
-      tile.announcements = [{ text: `#${target.addr} 是爪牙。`, hour: state.time, refs: [target.addr] }];
+    if (realUnds.length > 0) {
+      const target = pick(realUnds);
+      const txt = `#${target.addr} 是爪牙。`;
+      tile.announcements = [{ text: txt, hour: state.time, refs: [target.addr], truthText: txt, wasLie: false }];
     } else {
-      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [] }];
+      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [], truthText: '我一無所獲。', wasLie: false }];
     }
   } else {
     let pool = roles.filter(t => !t.investigated && !t.dead && !t.arrested && perceivedClass(t) !== 'Underling');
     if (pool.length === 0) pool = roles.filter(t => perceivedClass(t) !== 'Underling');
     if (pool.length > 0) {
       const target = pick(pool);
-      tile.announcements = [{ text: `#${target.addr} 是爪牙。`, hour: state.time, refs: [target.addr] }];
+      tile.announcements = [{ text: `#${target.addr} 是爪牙。`, hour: state.time, refs: [target.addr], truthText: truthMsg, wasLie: true }];
     } else {
-      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [] }];
+      tile.announcements = [{ text: '我一無所獲。', hour: state.time, refs: [], truthText: truthMsg, wasLie: true }];
     }
   }
   addLog(state, `🕵️ #${tile.addr} 私家偵探在第 ${state.time} 小時發出了線索！`, 'info');
@@ -3452,13 +3618,23 @@ function setupLibrarianQueue(state, tile) {
   const evils = shuffle(bestCol.inCol.filter(t => perceivedAlignment(state, t, 'Librarian') === 'evil')).map(t => t.addr);
   tile.meta.libQueue = lying ? [...evils, ...goods] : [...goods, ...evils];
   tile.meta.libIdx = 0;
+
+  // Also store true-mode queue for Reveal All truth sentence
+  const trueMax = Math.max(...cols.map(col => col.evilCnt));
+  const trueBest = cols.find(col => col.evilCnt === trueMax);
+  const tGoods = trueBest.inCol.filter(t => perceivedAlignment(state, t, 'Librarian') === 'good').map(t => t.addr);
+  const tEvils = trueBest.inCol.filter(t => perceivedAlignment(state, t, 'Librarian') === 'evil').map(t => t.addr);
+  tile.meta.libTrueQueue = [...tGoods, ...tEvils];
 }
 
 function triggerLibrarianNext(state, tile) {
   if (!tile.meta.libQueue) setupLibrarianQueue(state, tile);
   if (tile.meta.libIdx < tile.meta.libQueue.length) {
-    const addr = tile.meta.libQueue[tile.meta.libIdx++];
-    pushAnnouncement(tile, `我讀到了關於 #${addr} 的書。`, state.time, [addr]);
+    const idx = tile.meta.libIdx++;
+    const addr = tile.meta.libQueue[idx];
+    const lying = isActingLying(tile);
+    const trueAddr = (tile.meta.libTrueQueue && tile.meta.libTrueQueue[idx]) || addr;
+    pushAnnouncement(tile, `我讀到了關於 #${addr} 的書。`, state.time, [addr], `我讀到了關於 #${trueAddr} 的書。`, lying);
   }
 }
 
@@ -3531,15 +3707,17 @@ function ringClockTower(state, hour, forcedExtra = false) {
     if (t.shownRole === 'Gargoyle' && t.investigated && !t.dead) {
       const lying = isActingLying(t);
       const seen = t.meta.gargoyleSeen || [];
+      const aliveEvils = uniq(roles.filter(r => perceivedAlignment(state, r, 'Gargoyle') === 'evil' && !seen.includes(r.realRole)).map(r => r.realRole));
+      const truthMsg = aliveEvils.length > 0 ? `我……看到了……「${getRoleZh(aliveEvils[0])}」。` : '我……看不到……剩下的了。';
       if (!lying) {
-        const aliveEvils = uniq(roles.filter(r => perceivedAlignment(state, r, 'Gargoyle') === 'evil' && !seen.includes(r.realRole)).map(r => r.realRole));
         if (aliveEvils.length > 0) {
           const pickId = pick(aliveEvils);
           seen.push(pickId);
           t.meta.gargoyleSeen = seen;
-          pushAnnouncement(t, `我……看到了……「${getRoleZh(pickId)}」。`, state.time);
+          const txt = `我……看到了……「${getRoleZh(pickId)}」。`;
+          pushAnnouncement(t, txt, state.time, [], txt, false);
         } else {
-          pushAnnouncement(t, '我……看不到……剩下的了。', state.time);
+          pushAnnouncement(t, '我……看不到……剩下的了。', state.time, [], '我……看不到……剩下的了。', false);
         }
       } else {
         const inPlayIds = roles.map(r => r.realRole);
@@ -3548,9 +3726,9 @@ function ringClockTower(state, hour, forcedExtra = false) {
           const pickId = pick(nipEvils);
           seen.push(pickId);
           t.meta.gargoyleSeen = seen;
-          pushAnnouncement(t, `我……看到了……「${getRoleZh(pickId)}」。`, state.time);
+          pushAnnouncement(t, `我……看到了……「${getRoleZh(pickId)}」。`, state.time, [], truthMsg, true);
         } else {
-          pushAnnouncement(t, '我……看不到……剩下的了。', state.time);
+          pushAnnouncement(t, '我……看不到……剩下的了。', state.time, [], truthMsg, true);
         }
       }
     }
@@ -4005,19 +4183,21 @@ function executeAbility(state, actorIdx, rawTargets) {
     const same = perceivedAlignment(state, a, 'Tailor') === perceivedAlignment(state, b, 'Tailor');
     const out = lying ? !same : same;
     const msg = `#${a.addr} 與 #${b.addr} ${out ? '屬於同一陣營。' : '屬於不同陣營。'}`;
-    pushAnnouncement(actor, msg, state.time, [a.addr, b.addr]);
+    const truthMsg = `#${a.addr} 與 #${b.addr} ${same ? '屬於同一陣營。' : '屬於不同陣營。'}`;
+    pushAnnouncement(actor, msg, state.time, [a.addr, b.addr], truthMsg, lying);
     addLog(state, `🧵 #${actor.addr} 裁縫：${msg}`, 'info');
   }
   else if (role === 'Vigilante') {
     const target = state.board[targets[0]];
+    const trueMsg = target.alignment === 'evil' ? `正義降臨在 #${target.addr} 身上（實為邪惡）。` : `*我打偏了 #${target.addr}*（實為善良）`;
     if (!lying && target.alignment === 'evil') {
       const killed = killRole(state, target, '法外義警');
       const msg = killed ? `正義降臨在 #${target.addr} 身上。` : `*我打偏了 #${target.addr}*`;
-      pushAnnouncement(actor, msg, state.time, [target.addr]);
+      pushAnnouncement(actor, msg, state.time, [target.addr], msg, false);
       addLog(state, `🔫 #${actor.addr} 法外義警：${msg}`, killed ? 'good' : 'warn');
     } else {
       const msg = `*我打偏了 #${target.addr}*`;
-      pushAnnouncement(actor, msg, state.time, [target.addr]);
+      pushAnnouncement(actor, msg, state.time, [target.addr], trueMsg, lying && target.alignment === 'evil');
       addLog(state, `🔫 #${actor.addr} 法外義警：${msg}`, 'info');
     }
   }
@@ -4028,19 +4208,24 @@ function executeAbility(state, actorIdx, rawTargets) {
     const committed = (tLying && tAlign === 'evil') || (!tLying && tAlign === 'good');
     const out = lying ? !committed : committed;
     const msg = `#${target.addr} 很${out ? '堅定' : '困惑'}！`;
-    pushAnnouncement(actor, msg, state.time, [target.addr]);
+    const truthMsg = `#${target.addr} 很${committed ? '堅定' : '困惑'}！`;
+    pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     addLog(state, `🧠 #${actor.addr} 讀心者：${msg}`, 'info');
   }
   else if (role === 'Doppelganger') {
     const target = state.board[targets[0]];
     const tBad = isActingLying(target);
     if (lying || tBad) {
-      pushAnnouncement(actor, '有些不對勁。', state.time, [target.addr]);
-      addLog(state, `🪞 #${actor.addr} 替身檢視 #${target.addr}：有些不對勁。`, 'warn');
+      const truthMsg = tBad
+        ? '事情不太對勁。（目標確實說謊或被污染）'
+        : `（若未說謊會成功複製 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`;
+      pushAnnouncement(actor, '事情不太對勁。', state.time, [target.addr], truthMsg, lying && !tBad);
+      addLog(state, `🪞 #${actor.addr} 替身檢視 #${target.addr}：事情不太對勁。`, 'warn');
     } else {
       actor.shownRole = target.shownRole;
       actor.abilityUsed = false;
-      pushAnnouncement(actor, `（已複製 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`, state.time, [target.addr]);
+      const msg = `（已複製 #${target.addr}「${getRoleZh(target.shownRole)}」的外觀）`;
+      pushAnnouncement(actor, msg, state.time, [target.addr], msg, false);
       if (target.shownRole === 'Researcher') {
         triggerInvestigateAnnouncement(state, actor, false);
       }
@@ -4053,15 +4238,17 @@ function executeAbility(state, actorIdx, rawTargets) {
     const match = perceivedClass(target) === cls;
     const out = lying ? !match : match;
     const msg = `#${target.addr} ${out ? '是' : '不是'}「${getClassZh(cls)}」。`;
-    pushAnnouncement(actor, msg, state.time, [target.addr]);
+    const truthMsg = `#${target.addr} ${match ? '是' : '不是'}「${getClassZh(cls)}」。`;
+    pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     addLog(state, `🔬 #${actor.addr} 研究員：${msg}`, 'info');
   }
   else if (role === 'Good Cop') {
     const target = state.board[targets[0]];
     const msg = `我和 #${target.addr} 成了朋友。`;
-    pushAnnouncement(actor, msg, state.time, [target.addr]);
+    const newAlign = perceivedAlignment(state, actor, 'Good Cop');
+    const truthMsg = `我和 #${target.addr} 成了朋友。（將 #${target.addr} 轉為${newAlign === 'evil' ? '邪惡' : '善良'}）`;
+    pushAnnouncement(actor, msg, state.time, [target.addr], truthMsg, lying);
     if (!lying) {
-      const newAlign = perceivedAlignment(state, actor, 'Good Cop');
       if (target.alignment !== newAlign) {
         target.alignment = newAlign;
         target.meta.convertedBy = `${getRoleZh(actor.realRole)}(#${actor.addr})`;
@@ -4075,7 +4262,8 @@ function executeAbility(state, actorIdx, rawTargets) {
     actor.shownRole = pickedRoleId;
     actor.pretends = true;
     actor.abilityUsed = !isAbilityRoleId(pickedRoleId);
-    pushAnnouncement(actor, `（已假扮成「${getRoleZh(pickedRoleId)}」）`, state.time);
+    const msg = `（已假扮成「${getRoleZh(pickedRoleId)}」）`;
+    pushAnnouncement(actor, msg, state.time, [], msg, false);
     if (!isAbilityRoleId(pickedRoleId) || pickedRoleId === 'Researcher') {
       triggerInvestigateAnnouncement(state, actor, false);
     }
@@ -4088,7 +4276,8 @@ function executeAbility(state, actorIdx, rawTargets) {
     const locName = locTile.locType === 'Crime Scene' ? '犯罪現場' : locTile.locType === 'Clock Tower' ? '鐘樓' : '血跡';
     actor.meta.alerterLocIdx = locTile.idx;
     const msg = `「${locName}」相鄰處有 ${out} 名邪惡角色。`;
-    pushAnnouncement(actor, msg, state.time);
+    const truthMsg = `「${locName}」相鄰處有 ${cnt} 名邪惡角色。`;
+    pushAnnouncement(actor, msg, state.time, [], truthMsg, lying);
     addLog(state, `🚨 #${actor.addr} 報警人：${msg}`, 'info');
   }
   else if (role === 'Politician') {
@@ -4098,7 +4287,8 @@ function executeAbility(state, actorIdx, rawTargets) {
     const outEvil = lying ? !majEvil : majEvil;
     const addrs = ts.map(t => t.addr);
     const msg = `${addrs.map(a => '#' + a).join('、')} 大多是${outEvil ? '邪惡份子' : '好人'}。`;
-    pushAnnouncement(actor, msg, state.time, addrs);
+    const truthMsg = `${addrs.map(a => '#' + a).join('、')} 大多是${majEvil ? '邪惡份子' : '好人'}。`;
+    pushAnnouncement(actor, msg, state.time, addrs, truthMsg, lying);
     addLog(state, `🏛️ #${actor.addr} 政客：${msg}`, 'info');
   }
   else if (role === 'Stalker') {
@@ -4888,6 +5078,16 @@ function setTilePin(pin) {
   render();
 }
 
+function toggleTileLie() {
+  const g = APP.game;
+  if (!g || g.selectedIdx === null) return;
+  const t = g.board[g.selectedIdx];
+  if (!t || t.type !== 'role') return;
+  t.markLie = !t.markLie;
+  saveMeta();
+  render();
+}
+
 function setTileNote(val) {
   const g = APP.game;
   if (!g || g.selectedIdx === null) return;
@@ -4921,18 +5121,6 @@ function openRoleModal(roleId) {
 function openCodex(tab = 'roles') {
   APP.codexTab = tab;
   APP.modal = { type: 'codex' };
-  render();
-}
-
-function openLogModal() {
-  if (!APP.game) return;
-  APP.modal = { type: 'log' };
-  render();
-}
-
-function openQuirksModal() {
-  if (!APP.game || !APP.run) return;
-  APP.modal = { type: 'quirks' };
   render();
 }
 
@@ -5047,33 +5235,8 @@ function getTileVisual(g, tile) {
 // ============================================================
 // Render Functions
 // ============================================================
-const SCROLL_PRESERVE_SELECTORS = [
-  '.landscape-suspects-panel',
-  '.portrait-drawer-panel',
-  '.game-left',
-  '.game-center',
-  '.game-main-col',
-  '.log-list',
-];
-
 function render() {
   const root = document.getElementById('app');
-  const sameGameView =
-    APP.screen === 'game' &&
-    APP._lastRenderedScreen === 'game' &&
-    APP._lastRenderedGame === APP.game;
-
-  const savedScrolls = [];
-  const savedWinY = sameGameView ? window.scrollY : 0;
-  if (sameGameView && root) {
-    for (const sel of SCROLL_PRESERVE_SELECTORS) {
-      const el = root.querySelector(sel);
-      if (el && el.scrollTop > 0) {
-        savedScrolls.push([sel, el.scrollTop]);
-      }
-    }
-  }
-
   let html = '';
   if (APP.screen === 'home') html = renderHome();
   else if (APP.screen === 'leads') html = renderLeads();
@@ -5083,19 +5246,6 @@ function render() {
 
   if (APP.modal) html += renderModal();
   root.innerHTML = html;
-
-  APP._lastRenderedScreen = APP.screen;
-  APP._lastRenderedGame = APP.screen === 'game' ? APP.game : null;
-
-  if (savedScrolls.length && root) {
-    for (const [sel, top] of savedScrolls) {
-      const el = root.querySelector(sel);
-      if (el) el.scrollTop = top;
-    }
-  }
-  if (sameGameView && savedWinY > 0 && window.scrollY !== savedWinY) {
-    window.scrollTo(0, savedWinY);
-  }
 
   if (APP.screen === 'game' && APP.game) {
     attachBoardOverlay();
@@ -5498,15 +5648,35 @@ function renderGame() {
             </div>
           </div>
           <div class="hud-right">
-            <div class="hud-icons">
-              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openLogModal()" title="案件日誌（${g.log.length}）" aria-label="案件日誌">📜</button>
-              <button class="btn btn-sm btn-ghost hud-icon-btn ${activeQuirkCount > 0 ? 'has-quirks' : ''}" onclick="openQuirksModal()" title="生效詞條（${activeQuirkCount}）" aria-label="生效詞條">⚡${activeQuirkCount > 0 ? `<span class="hud-icon-badge">${activeQuirkCount}</span>` : ''}</button>
-              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openCodex('roles')" title="角色圖鑑" aria-label="角色圖鑑">📖</button>
-            </div>
+            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="APP.drawerTab='quirks';render()">
+              ⚡${activeQuirkCount}
+            </button>
+            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="openCodex('roles')">📖</button>
             <div class="hud-clock ${clockRinging ? 'ringing' : ''} ${hasQuirk(g,'Ticking Clock') && g.time >= 18 ? 'warn' : ''}"
                  title="${clockGlitch ? '時鐘受到詞條干擾！' : '已流逝時間'}">
               ${clockRinging ? '🔔' : '⏱️'} ${dispHour}h${clockGlitch && !g.revealAll ? '?' : ''}
             </div>
+          </div>
+        </div>
+
+        <!-- Rep & Ratio Strip -->
+        <div class="hud-strip">
+          <div class="rep-bar">
+            ${smokerHidden ? `
+              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
+            ` : `
+              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
+              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
+                ${repStatusZh(rawRepSt)}
+              </span>
+            `}
+          </div>
+          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
+            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
+            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
+            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
+            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
+            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
           </div>
         </div>
 
@@ -5573,27 +5743,6 @@ function renderGame() {
             </div>
           </div>
         </div>
-
-        <!-- Rep & Ratio Strip -->
-        <div class="hud-strip">
-          <div class="rep-bar">
-            ${smokerHidden ? `
-              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
-            ` : `
-              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
-              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
-                ${repStatusZh(rawRepSt)}
-              </span>
-            `}
-          </div>
-          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
-            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
-            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
-            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
-            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
-            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
-          </div>
-        </div>
       </div>
     </div>
 
@@ -5611,12 +5760,9 @@ function renderGame() {
             ⚡ 詞條 (${activeQuirkCount})
           </button>
         </div>
-        <div class="drawer-panel portrait-drawer-panel">
-          ${APP.drawerTab === 'suspects' ? renderSuspectsChips(g) :
+        <div class="drawer-panel">
+          ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g) :
             APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
-        </div>
-        <div class="drawer-panel landscape-suspects-panel">
-          ${renderSuspectsVerticalList(g)}
         </div>
       </div>
     </div>
@@ -5737,8 +5883,20 @@ function renderTile(g, tile, highlights, pa, paActor, paCfg) {
 
   const showAbilityIcon = !tile.dead && tile.investigated && isAbilityRoleId(tile.shownRole) && !tile.abilityUsed && !g.revealAll;
   const lastAnn = tile.announcements.length ? tile.announcements[tile.announcements.length - 1].text : '';
+  let revealMini = '';
+  if (g.revealAll) {
+    const liedAnn = tile.announcements.find(a => a.wasLie && a.truthText);
+    if (liedAnn) {
+      revealMini = '真:' + liedAnn.truthText;
+    } else if (tile.announcements.length === 0) {
+      const prev = computeTruthfulSpeech(g, tile, tile.shownRole);
+      revealMini = prev ? ('真:' + prev) : (vis.disguiseNote || (tile.tainted ? '☣️被污染' : ''));
+    } else {
+      revealMini = vis.disguiseNote || (tile.tainted ? '☣️被污染' : lastAnn);
+    }
+  }
   const miniText = g.revealAll
-    ? (vis.disguiseNote || (tile.tainted ? '☣️被污染' : ''))
+    ? revealMini
     : tile.dead ? '☠️ 已死亡'
     : tile.arrested ? '⛓️ 已逮捕'
     : vis.isDoor ? (tile.note || '')
@@ -5752,12 +5910,13 @@ function renderTile(g, tile, highlights, pa, paActor, paCfg) {
   if (g.revealAll && tile.tainted) badges.push('<span title="被污染">☣️</span>');
   if (g.revealAll && tile.transformedFrom) badges.push('<span title="轉化">🔄</span>');
 
+  const lieCls = (tile.markLie && !g.revealAll) ? ' mark-lie' : '';
   return `
     <button class="${classes.join(' ')}" onclick="onTileClick(${tile.idx})">
       <span class="t-addr">#${tile.addr}</span>
       <span class="t-badges">${badges.join('')}</span>
       <div class="t-glyph">${vis.glyph}</div>
-      <div class="t-name">${esc(vis.name)}</div>
+      <div class="t-name${lieCls}">${esc(vis.name)}</div>
       ${miniText ? `<div class="t-mini">${esc(miniText)}</div>` : ''}
       ${tile.pin && !g.revealAll ? `<span class="t-pin pin-${tile.pin}"></span>` : ''}
       ${isPickedT ? `<span class="t-status-ribbon" style="color:#4eb872">✓已選</span>` : ''}
@@ -5836,19 +5995,62 @@ function renderInspector(g, tile) {
     `;
   } else if (tile.dead && !g.revealAll) {
     speechHtml = `<div class="speech-box obscured-speech">☠️ 該角色已死亡，生前資訊已隨之遺失且無法發動技能。</div>`;
+  } else if (tile.dead && g.revealAll && tile.announcements.length > 0) {
+    speechHtml = `
+      <div class="speech-box">
+        ${tile.announcements.map(a => `<div class="speech-line">${esc(a.text)}</div>`).join('')}
+      </div>
+    `;
   } else if (tile.investigated && !tile.dead) {
     speechHtml = `<div style="font-size:12px;color:var(--ink-dim);margin-top:6px">（此角色目前沒有發言內容${canAbility ? '，可點擊下方「發動技能」' : ''}）</div>`;
   }
 
-  // Reveal All truth breakdown
+  // Reveal All truth breakdown + truthful-if-not-lying sentence!
+  let truthSpeechHtml = '';
   let truthHtml = '';
   if (g.revealAll) {
+    const liedAnns = tile.announcements.filter(a => a.wasLie && a.truthText);
+    const hasSpoken = tile.announcements.length > 0;
+    if (liedAnns.length > 0) {
+      truthSpeechHtml = `
+        <div class="truth-speech-box">
+          <div class="truth-speech-label">✅ 若當時沒說謊（真實句子${tile.pretends ? ` · 以「${getRoleZh(tile.shownRole)}」外觀計` : ''}）：</div>
+          ${liedAnns.map(a => `<div class="speech-line">${esc(a.truthText)}</div>`).join('')}
+        </div>
+      `;
+    } else if (hasSpoken) {
+      const hasNonTrivial = tile.announcements.some(a => a.truthText);
+      if (hasNonTrivial) {
+        truthSpeechHtml = `
+          <div class="truth-speech-box">
+            <div class="truth-speech-label">✅ 當場沒說謊（口供即為真實句子）</div>
+          </div>
+        `;
+      }
+    } else {
+      // Never investigated or died before revealing: compute what they would have truthfully said if opened!
+      const preview = computeTruthfulSpeech(g, tile, tile.shownRole);
+      if (preview) {
+        truthSpeechHtml = `
+          <div class="truth-speech-box">
+            <div class="truth-speech-label">✅ 若當場被揭開且沒說謊${tile.pretends ? `（外觀「${getRoleZh(tile.shownRole)}」）` : ''}：</div>
+            <div class="speech-line">${esc(preview)}</div>
+          </div>
+        `;
+      }
+    }
+
     const bits = [];
     bits.push(`真實身份：<b>${esc(getRoleZh(tile.realRole))}</b>（${getClassZh(tile.realClass)} / ${tile.alignment === 'evil' ? '邪惡' : '善良'}）`);
     if (tile.transformedFrom) bits.push(`原為「${getRoleZh(tile.transformedFrom)}」被轉化`);
     if (tile.pretends) bits.push(`假扮為「${getRoleZh(tile.shownRole)}」`);
     if (tile.tainted) bits.push(`☣️ 被污染（來源：${tile.meta.taintedBy || '未知'}）`);
     if (tile.lies) bits.push(`口供性質：說謊`);
+    if (tile.meta.actionSummary) bits.push(`技能紀錄：${tile.meta.actionSummary}`);
+    if (tile.meta.lockedAddr) bits.push(`房東鎖門：#${tile.meta.lockedAddr}`);
+    if (tile.meta.obscuredAddr) bits.push(`幽魂模糊：#${tile.meta.obscuredAddr}`);
+    if (tile.meta.bhTargetAddr) bits.push(`賞金獵人污染目標：#${tile.meta.bhTargetAddr}`);
+    if (tile.meta.wannabeTargetAddr) bits.push(`冒牌貨揭露目標：#${tile.meta.wannabeTargetAddr}`);
     if (tile.meta.turnedEvilBy) bits.push(`陣營變更：${tile.meta.turnedEvilBy}`);
     if (tile.meta.convertedBy) bits.push(`陣營轉化：${tile.meta.convertedBy}`);
     if (tile.meta.killedBy) bits.push(`死因：遭「${tile.meta.killedBy}」殺害`);
@@ -5864,7 +6066,7 @@ function renderInspector(g, tile) {
           <div style="min-width:0">
             <div class="insp-name">
               <span class="mono gold">#${tile.addr}</span>
-              <span>${esc(vis.name)}</span>
+              <span class="insp-role-name${tile.markLie && !g.revealAll ? ' mark-lie' : ''}">${esc(vis.name)}</span>
               ${vis.cls ? `<span class="pill pill-${vis.cls}">${getClassZh(vis.cls)}</span>` : ''}
               ${statusTags.join('')}
             </div>
@@ -5877,6 +6079,7 @@ function renderInspector(g, tile) {
       </div>
 
       ${speechHtml}
+      ${truthSpeechHtml}
       ${truthHtml}
 
       ${g.status === 'playing' ? `
@@ -5906,6 +6109,7 @@ function renderInspector(g, tile) {
           <button class="pin-choice ${tile.pin==='evil'?'active':''}" onclick="setTilePin('evil')">🔴惡</button>
           <button class="pin-choice ${tile.pin==='warn'?'active':''}" onclick="setTilePin('warn')">🟡疑</button>
           <button class="pin-choice ${tile.pin==='meddler'?'active':''}" onclick="setTilePin('meddler')">🟣攪</button>
+          <button class="pin-choice pin-lie-btn ${tile.markLie?'active':''}" onclick="toggleTileLie()">謊</button>
         </div>
       </div>
       <input class="note-input" type="text" placeholder="寫下對 #${tile.addr} 的推理備忘…"
@@ -5914,7 +6118,7 @@ function renderInspector(g, tile) {
   `;
 }
 
-function renderSuspectsChips(g) {
+function renderSuspectsDrawer(g) {
   const classes = ['Innocent', 'Meddler', 'Underling', 'Traitor'];
   if (g.visibleSuspects.length === 0) {
     return `<div class="muted" style="text-align:center;padding:14px;font-size:12px">
@@ -5923,8 +6127,8 @@ function renderSuspectsChips(g) {
   }
   return `
     <div class="suspect-chips-view">
-      <div class="muted" style="font-size:10.5px;margin-bottom:7px">
-        點擊角色名稱可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看完整技能
+      <div class="muted suspect-hint" style="font-size:10.5px;margin-bottom:7px">
+        點擊角色可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看技能
       </div>
       ${classes.map(cls => {
         const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
@@ -5938,44 +6142,13 @@ function renderSuspectsChips(g) {
                 const mk = g.suspectMarks[id] || 0;
                 const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
                 return `
-                  <span class="suspect-chip mark-${mk}">
+                  <span class="suspect-chip chip-cls-${cls} mark-${mk}">
                     <button onclick="cycleSuspectMark('${id}')">${mkSym}${r.glyph} ${esc(r.zh)}</button>
                     <button class="s-info-btn" onclick="openRoleModal('${id}')">ⓘ</button>
                   </span>
                 `;
               }).join('')}
             </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
-
-function renderSuspectsVerticalList(g) {
-  const classes = ['Innocent', 'Meddler', 'Underling', 'Traitor'];
-  if (g.visibleSuspects.length === 0) {
-    return `<div class="muted" style="text-align:center;padding:14px;font-size:12px">
-      🕵️ 詞條「完美犯罪」生效中：嫌疑名單初始空白，隨著調查角色逐步記錄。
-    </div>`;
-  }
-  const ordered = classes.flatMap(cls =>
-    g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls)
-  );
-  return `
-    <div class="suspect-vlist">
-      ${ordered.map(id => {
-        const r = ROLES[id];
-        const mk = g.suspectMarks[id] || 0;
-        const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
-        return `
-          <div class="sv-row mark-${mk}">
-            <button class="sv-main" onclick="cycleSuspectMark('${id}')">
-              <span class="sv-glyph">${r.glyph}</span>
-              <span class="sv-name cls-${r.cls}">${esc(r.zh)}</span>
-              ${mkSym ? `<span class="sv-mark">${mkSym}</span>` : ''}
-            </button>
-            <button class="sv-info" onclick="openRoleModal('${id}')">ⓘ</button>
           </div>
         `;
       }).join('')}
@@ -6162,20 +6335,6 @@ function renderModal() {
   else if (mod.type === 'codex') {
     title = '📖 辦公室完整圖鑑（The Office）';
     body = renderCodexBody();
-  }
-  else if (mod.type === 'log') {
-    const g = APP.game;
-    if (!g) return '';
-    title = `📜 案件日誌（${g.log.length}）`;
-    body = renderLogDrawer(g);
-  }
-  else if (mod.type === 'quirks') {
-    const g = APP.game;
-    const run = APP.run;
-    if (!g || !run) return '';
-    const activeQuirkCount = g.quirks.length + (g.publicUnrest ? 1 : 0);
-    title = `⚡ 生效詞條（${activeQuirkCount}）`;
-    body = renderQuirksDrawer(g, run);
   }
   else if (mod.type === 'quick') {
     const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
