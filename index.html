@@ -1936,8 +1936,8 @@ const SPEECH_CATALOG = [
   {
     roleId: "Weatherman",
     items: [
-      { key: "weatherman.normal", label: "正常預報（3門牌）", vars: ["list"], def: "今日天氣預報：{list}。", sample: {"list":"#2、#5、#9"} },
-      { key: "weatherman.nomed", label: "場上無攪局者時", vars: ["list"], def: "今日預報：無攪局者！{list}。", sample: {"list":"#2、#9"} },
+      { key: "weatherman.normal", label: "正常預報（3門牌）", vars: ["list"], def: "今日天氣預報！{list}。", sample: {"list":"#2、#5、#9"} },
+      { key: "weatherman.nomed", label: "場上無攪局者時", vars: ["list"], def: "今日天氣預報！沒有攪局者！{list}。", sample: {"list":"#2、#9"} },
     ],
   },
   {
@@ -1967,7 +1967,7 @@ const SPEECH_CATALOG = [
       { key: "bloodhound.E", label: "最近邪惡在東方", vars: [], def: "*指向東方*", sample: {} },
       { key: "bloodhound.S", label: "最近邪惡在南方", vars: [], def: "*指向南方*", sample: {} },
       { key: "bloodhound.W", label: "最近邪惡在西方", vars: [], def: "*指向西方*", sample: {} },
-      { key: "bloodhound.bark", label: "多個方向等距（大叫）", vars: [], def: "*汪！汪！汪！*", sample: {} },
+      { key: "bloodhound.bark", label: "多個方向等距（大叫）", vars: [], def: "汪汪汪汪！", sample: {} },
       { key: "bloodhound.sniff", label: "同行同列無邪惡（嗅）", vars: [], def: "*嗅嗅*", sample: {} },
     ],
   },
@@ -1975,7 +1975,7 @@ const SPEECH_CATALOG = [
     roleId: "Reporter",
     items: [
       { key: "reporter.steps", label: "距離最近邪惡步數", vars: ["n"], def: "我距離最近的邪惡身份只有 {n} 步之遙！", sample: {"n":2} },
-      { key: "reporter.none", label: "未發現邪惡時", vars: [], def: "我沒有發現任何邪惡身份。", sample: {} },
+      { key: "reporter.none", label: "未發現邪惡時", vars: [], def: "我沒發現邪惡身份。", sample: {} },
     ],
   },
   {
@@ -1991,7 +1991,7 @@ const SPEECH_CATALOG = [
     items: [
       { key: "privateeye.wait", label: "未滿 10 小時等待提示", vars: [], def: "", sample: {} },
       { key: "privateeye.clue", label: "第 10 小時指出爪牙", vars: ["addr"], def: "#{addr} 是一名爪牙。", sample: {"addr":8} },
-      { key: "privateeye.none", label: "無未調查爪牙時", vars: [], def: "我一無所獲。", sample: {} },
+      { key: "privateeye.none", label: "無未調查爪牙時", vars: [], def: "我什麼都沒發現。", sample: {} },
     ],
   },
   {
@@ -2049,8 +2049,8 @@ const SPEECH_CATALOG = [
   {
     roleId: "Artist",
     items: [
-      { key: "artist.paint", label: "畫出邪惡假扮的身份", vars: ["role"], def: "我畫了一幅「{role}」的畫像。", sample: {"role":"牧師"} },
-      { key: "artist.blank", label: "無合法目標（空白畫布）", vars: [], def: "我畫了一張空白畫布。", sample: {} },
+      { key: "artist.paint", label: "畫出邪惡假扮的身份", vars: ["role"], def: "我畫出了{role}。", sample: {"role":"牧師"} },
+      { key: "artist.blank", label: "無合法目標（空白畫布）", vars: [], def: "我什麼都沒畫。", sample: {} },
     ],
   },
   {
@@ -2062,7 +2062,7 @@ const SPEECH_CATALOG = [
   {
     roleId: "Good Cop",
     items: [
-      { key: "goodcop.friend", label: "好警察／壞警察發動技能", vars: ["addr"], def: "我和 #{addr} 成了朋友。", sample: {"addr":4} },
+      { key: "goodcop.friend", label: "好警察／壞警察發動技能", vars: ["addr"], def: "我與 #{addr} 成為了朋友，讓其變成了與我相同的陣營！", sample: {"addr":4} },
     ],
   },
   {
@@ -2081,16 +2081,16 @@ const SPEECH_CATALOG = [
     roleId: "Gentleman",
     items: [
       { key: "gentleman.wait", label: "等待鐘響提示", vars: [], def: "（鐘樓敲響時將為相鄰老實人恢復技能）", sample: {} },
-      { key: "gentleman.restore", label: "鐘響恢復鄰居技能", vars: ["addr"], def: "#{addr} 的朋友善用了我的服務（已恢復技能）。", sample: {"addr":3} },
-      { key: "gentleman.none", label: "無可恢復目標時", vars: [], def: "抱歉，此時不需要我的服務。", sample: {} },
+      { key: "gentleman.restore", label: "鐘響恢復鄰居技能", vars: ["addr"], def: "#{addr} 的居民善用了我的服務。", sample: {"addr":3} },
+      { key: "gentleman.none", label: "無可恢復目標時", vars: [], def: "抱歉，看來此時沒人需要服務。", sample: {} },
     ],
   },
   {
     roleId: "Gargoyle",
     items: [
       { key: "gargoyle.wait", label: "等待鐘響提示", vars: [], def: "（等待鐘樓敲響……）", sample: {} },
-      { key: "gargoyle.see", label: "鐘響看見邪惡身份", vars: ["role"], def: "我……看到了……「{role}」。", sample: {"role":"下毒者"} },
-      { key: "gargoyle.none", label: "已無剩餘邪惡可報", vars: [], def: "我……看不到……剩下的了。", sample: {} },
+      { key: "gargoyle.see", label: "鐘響看見邪惡身份", vars: ["role"], def: "我……看見了……{role}", sample: {"role":"下毒者"} },
+      { key: "gargoyle.none", label: "已無剩餘邪惡可報", vars: [], def: "沒有其他……邪惡身份……", sample: {} },
     ],
   },
   {
@@ -2102,7 +2102,7 @@ const SPEECH_CATALOG = [
   {
     roleId: "Journalist",
     items: [
-      { key: "journalist.rep", label: "公布聲望評價", vars: ["rep"], def: "大家認為你是位「{rep}」的偵探。", sample: {"rep":"卓越"} },
+      { key: "journalist.rep", label: "公布聲望評價", vars: ["rep"], def: "人們覺得你的聲望{rep}。", sample: {"rep":"優秀"} },
     ],
   },
   {
@@ -2115,8 +2115,8 @@ const SPEECH_CATALOG = [
   {
     roleId: "Politician",
     items: [
-      { key: "politician.good", label: "三人中多數為好人", vars: ["list"], def: "{list} 大多是好人。", sample: {"list":"#1、#4、#7"} },
-      { key: "politician.evil", label: "三人中多數為邪惡", vars: ["list"], def: "{list} 大多是邪惡份子。", sample: {"list":"#1、#4、#7"} },
+      { key: "politician.good", label: "三人中多數為好人", vars: ["list"], def: "{list}中，善良居多。", sample: {"list":"#1、#4、#7"} },
+      { key: "politician.evil", label: "三人中多數為邪惡", vars: ["list"], def: "{list}中，邪惡居多。", sample: {"list":"#1、#4、#7"} },
     ],
   },
   {
@@ -2135,14 +2135,20 @@ const SPEECH_CATALOG = [
   {
     roleId: "Plant",
     items: [
-      { key: "plant.reveal", label: "第 18 小時顯露真身", vars: ["role"], def: "我剛才在假扮「{role}」！", sample: {"role":"牧師"} },
-      { key: "plant.none", label: "無邪惡偽裝目標時", vars: [], def: "我找不到任何目標！", sample: {} },
+      { key: "plant.reveal", label: "第 18 小時顯露真身", vars: ["role"], def: "我之前偽裝成了{role}！", sample: {"role":"牧師"} },
+      { key: "plant.none", label: "無邪惡偽裝目標時", vars: [], def: "我沒能找到目標！", sample: {} },
     ],
   },
   {
     roleId: "Belfry",
     items: [
-      { key: "belfry.ring", label: "被調查敲鐘發言", vars: [], def: "叮噹！叮噹！", sample: {} },
+      { key: "belfry.ring", label: "被調查敲鐘發言", vars: [], def: "當——當——當——當！", sample: {} },
+    ],
+  },
+  {
+    roleId: "Milkman",
+    items: [
+      { key: "milkman.evilArrest", label: "轉為邪惡陣營後被逮捕時", vars: [], def: "午夜降臨之時，我會展露邪惡之姿！", sample: {} },
     ],
   },
 ];
@@ -4537,6 +4543,11 @@ function arrestTile(state, idx) {
     addVisibleSuspect(state, tile);
     const alignStr = tile.alignment === 'evil' ? '邪惡' : '善良';
     addLog(state, `⛓️ 逮捕了 #${tile.addr}！真實身份：「${getRoleZh(tile.realRole)}」（${alignStr}）。`, tile.alignment === 'evil' ? 'good' : 'danger');
+    if (tile.realRole === 'Milkman' && tile.alignment === 'evil') {
+      const mMsg = fmtSpeech('milkman.evilArrest');
+      pushAnnouncement(tile, mMsg, state.time, [], mMsg, false);
+      addLog(state, `🥛 #${tile.addr} 送奶工：${mMsg}`, 'warn');
+    }
   }
 
   // Reputation change
