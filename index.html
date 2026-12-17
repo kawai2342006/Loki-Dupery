@@ -528,6 +528,20 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 
 .tile:active { transform: scale(0.96); }
 
+/* Empty Board Slot (No Resident) */
+.tile.empty {
+  background: rgba(12, 9, 7, 0.55);
+  border: 1px dashed rgba(90, 72, 54, 0.35);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: default;
+  pointer-events: none;
+}
+.tile.empty::after {
+  content: "·";
+  font-size: 16px;
+  color: rgba(130, 115, 95, 0.25);
+}
+
 /* Closed Door */
 .tile.door {
   background: linear-gradient(180deg, #33261d 0%, #241a13 100%);
@@ -1638,6 +1652,34 @@ function getUnlockedSets(tier) {
   return OFFICE_ROLE_SETS.filter(s => s.tier <= tier);
 }
 
+function pickWeighted(pairs) {
+  // pairs: [[value, weight], ...]
+  const total = pairs.reduce((s, p) => s + p[1], 0);
+  let r = Math.random() * total;
+  for (const [val, w] of pairs) {
+    r -= w;
+    if (r <= 0) return val;
+  }
+  return pairs[pairs.length - 1][0];
+}
+
+function pickCaseCount(mode, tier) {
+  if (mode === 'challenge') {
+    // Challenge Mode: 7–11 cases, higher tier = higher chance of more cases
+    const table = tier <= 2 ? [[7,40],[8,35],[9,18],[10,5],[11,2]]
+                : tier <= 4 ? [[7,22],[8,33],[9,27],[10,13],[11,5]]
+                : tier <= 6 ? [[7,10],[8,22],[9,32],[10,24],[11,12]]
+                : tier <= 8 ? [[7,4],[8,12],[9,26],[10,34],[11,24]]
+                :             [[7,2],[8,6],[9,20],[10,36],[11,36]];
+    return pickWeighted(table);
+  }
+  // Standard Mode: 6–8 cases
+  const table = tier <= 3 ? [[6,45],[7,38],[8,17]]
+              : tier <= 6 ? [[6,25],[7,45],[8,30]]
+              :             [[6,15],[7,40],[8,45]];
+  return pickWeighted(table);
+}
+
 function generateLeads(tier, mode) {
   const unlockedSets = getUnlockedSets(tier);
   const tierSets = unlockedSets.filter(s => s.tier === tier);
@@ -1660,17 +1702,14 @@ function generateLeads(tier, mode) {
   const negQuirks = QUIRK_LIST.filter(q => q.kind === 'neg' && q.tier <= tier).map(q => q.id);
 
   return chosenSets.map((set, idx) => {
-    const casesTotal = mode === 'standard' ? randInt(6, 8) : randInt(8, 10);
-    // Starting grid size based on tier & mode
-    let startSize = 3;
-    if (tier >= 7) {
-      startSize = 4;
-    } else if (tier >= 4) {
-      startSize = (mode === 'challenge' || idx > 0) ? 4 : 3;
-    } else if (tier >= 2) {
-      startSize = (idx === 2 || (mode === 'challenge' && idx >= 1)) ? 4 : 3;
-    } else {
-      startSize = idx === 2 ? 4 : 3;
+    const casesTotal = pickCaseCount(mode, tier);
+    // Challenge Mode: ALL 4x4 directly!
+    // Standard Mode: 3x3 or 4x4 starting leads (3x3 expands to 4x4 after Case 3)
+    let startSize = 4;
+    if (mode === 'standard') {
+      if (tier <= 3) startSize = idx === 2 ? 4 : 3;
+      else if (tier <= 6) startSize = idx === 0 ? 3 : 4;
+      else startSize = idx === 0 && Math.random() < 0.5 ? 3 : 4;
     }
 
     // Reign of Chaos (混亂統治) persistent negative quirks in Challenge Mode
@@ -1764,16 +1803,17 @@ function generateCase(run) {
   };
 
   // Determine Traitor presence
+  // Rare/absent in early standard cases, higher chance in later cases / high tiers, 100% on Final Case
   let hasTraitor = false;
+  const prog = run.caseIndex / Math.max(1, run.casesTotal);
   if (isFinalCase) {
     hasTraitor = true;
   } else if (mode === 'challenge') {
-    const chance = Math.min(0.85, 0.25 + run.caseIndex * 0.08 + (tier - 1) * 0.04);
-    hasTraitor = Math.random() < chance && (size >= 4 || run.caseIndex >= 2);
+    const chance = Math.min(0.85, 0.15 + prog * 0.45 + (tier - 1) * 0.045);
+    hasTraitor = run.caseIndex >= 2 && Math.random() < chance;
   } else {
-    // Standard: rare early, common near end on higher tiers
-    const chance = run.caseIndex <= 2 ? 0 : Math.min(0.5, (run.caseIndex - 2) * 0.1 + (tier - 1) * 0.03);
-    hasTraitor = Math.random() < chance && size >= 4;
+    const chance = run.caseIndex <= 2 ? 0 : Math.min(0.6, (prog - 0.25) * 0.5 + (tier - 1) * 0.035);
+    hasTraitor = size >= 4 && Math.random() < chance;
   }
   if (poolByCls.Traitor.length === 0) hasTraitor = false;
 
@@ -1798,28 +1838,101 @@ function generateCase(run) {
   return tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, [], [], hasTraitor, true);
 }
 
+// Pick balanced empty tile count & Good/Evil role counts
+// Good (Innocent + Meddler): ~65%-75% | Innocent: ~50%-60% | Meddler: 0-3 (mostly 2-3 on 4x4, rare 4)
+// Evil (Underling + Traitor): ~25%-35% | Underling: 2-4 (on 4x4) | Traitor: 0-1 (guaranteed 1 on Final Case)
+// Empty tiles: 1-4 normally on 4x4; 0 empty ONLY possible on hardest high-tier Final Case!
+function pickBalancedCounts(size, locCount, tier, mode, isFinalCase, caseIndex, casesTotal, hasTraitor) {
+  const totalTiles = size * size;
+  const prog = caseIndex / Math.max(1, casesTotal);
+  const isHardestFinal = isFinalCase && ((mode === 'challenge' && tier >= 8) || (tier === 9));
+
+  // 1. Decide Empty Tile Count
+  let emptyCount = 0;
+  if (size === 3) {
+    // 3x3 (9 tiles): 1-2 locs -> 1-2 empty so roleSlots = 6-7 (never 0 empty!)
+    emptyCount = locCount === 1 ? pickWeighted([[1, 75], [2, 25]]) : 1;
+  } else if (size === 4) {
+    // 4x4 (16 tiles): normally 1-4 empty tiles; 0 empty ONLY on hardest Final Case!
+    let weights;
+    if (isHardestFinal) {
+      weights = [[0, 45], [1, 40], [2, 15]];
+    } else if (tier <= 2 && mode === 'standard') {
+      weights = [[2, 20], [3, 45], [4, 35]];
+    } else if (tier <= 4 && mode === 'standard') {
+      weights = [[1, 15], [2, 40], [3, 35], [4, 10]];
+    } else if (mode === 'challenge' && (tier >= 6 || prog >= 0.7)) {
+      weights = [[1, 45], [2, 40], [3, 15]];
+    } else if (mode === 'challenge') {
+      weights = [[1, 22], [2, 42], [3, 28], [4, 8]];
+    } else {
+      weights = [[1, 25], [2, 42], [3, 25], [4, 8]];
+    }
+    emptyCount = pickWeighted(weights);
+    // Keep roleSlots on 4x4 cleanly within 10..15 (or 10..14 when not hardest final)
+    const minRoles = 10;
+    const maxRoles = isHardestFinal ? (totalTiles - locCount) : Math.min(14, totalTiles - locCount - 1);
+    let rSlots = totalTiles - locCount - emptyCount;
+    if (rSlots < minRoles) emptyCount = Math.max(isHardestFinal ? 0 : 1, totalTiles - locCount - minRoles);
+    if (rSlots > maxRoles) emptyCount = totalTiles - locCount - maxRoles;
+  } else {
+    // 5x5 (25 tiles, Quick Case): 2-4 empty (or 0-2 on hardest final)
+    emptyCount = isHardestFinal ? pickWeighted([[0, 35], [1, 40], [2, 25]]) : pickWeighted([[2, 30], [3, 45], [4, 25]]);
+  }
+
+  const roleSlots = totalTiles - locCount - emptyCount;
+
+  // 2. Decide Evil Total (~25%-35% of roleSlots) -> Underling (2-4 on 4x4) + Traitor (0-1)
+  const targetTraitor = hasTraitor ? 1 : 0;
+  let targetEvil;
+  if (size === 3) {
+    targetEvil = 2; // 2/6=33% or 2/7=29%
+  } else {
+    const minEvil = Math.max(targetTraitor + 2, Math.ceil(roleSlots * 0.25)); // guarantees Underlings >= 2 on 4x4!
+    const maxEvil = Math.min(targetTraitor + 4, Math.floor(roleSlots * 0.35 + 0.001)); // caps at ~35% and Underlings <= 4
+    const hiBound = Math.max(minEvil, maxEvil);
+    // Higher tier / challenge / later cases lean slightly toward hiBound within the 25%-35% band
+    const highBias = Math.min(0.75, 0.22 + (mode === 'challenge' ? 0.18 : 0) + (tier - 1) * 0.04 + prog * 0.15);
+    targetEvil = (hiBound > minEvil && Math.random() < highBias) ? hiBound : minEvil;
+  }
+  const targetUnderling = Math.max(1, Math.min(4, targetEvil - targetTraitor));
+  const goodSlots = roleSlots - targetUnderling - targetTraitor;
+
+  // 3. Decide Meddler count (~10%-20% of roleSlots; mostly 2-3 on 4x4, rare 4, 0-1 on 3x3)
+  // Ensure Innocent stays ~50%-60% of roleSlots!
+  let targetMeddler;
+  if (size === 3) {
+    targetMeddler = goodSlots >= 5 ? 1 : pickWeighted([[0, 45], [1, 55]]);
+  } else if (size === 4) {
+    // Allow rare 4 Meddlers only when goodSlots >= 10 (e.g. 14-15 role boards, keeping Innocent >= 6)
+    if (goodSlots <= 7) {
+      targetMeddler = pickWeighted([[1, 35], [2, 65]]);
+    } else if (goodSlots === 8) {
+      targetMeddler = pickWeighted([[1, 15], [2, 62], [3, 23]]);
+    } else if (goodSlots === 9) {
+      targetMeddler = pickWeighted([[2, 55], [3, 45]]);
+    } else {
+      // goodSlots >= 10 (14-15 roles): mostly 2-3, rare 4 (~10% at high tier/challenge)
+      const rare4 = (tier >= 4 || mode === 'challenge') ? 10 : 3;
+      targetMeddler = pickWeighted([[2, 45], [3, 45 - rare4], [4, rare4]]);
+    }
+  } else {
+    targetMeddler = pickWeighted([[2, 25], [3, 55], [4, 20]]);
+  }
+
+  const targetInnocent = goodSlots - targetMeddler;
+  return { emptyCount, roleSlots, targetInnocent, targetMeddler, targetUnderling, targetTraitor };
+}
+
 function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, forcedSuspected, forcedInPlay, hasTraitor, relaxed = false) {
   const hasQ = q => quirks.includes(q);
   const totalTiles = size * size;
 
-  // 1. Target counts by board size & difficulty
-  let targetTraitor = hasTraitor ? 1 : 0;
-  let targetUnderling, targetMeddler;
-  if (size === 3) {
-    targetUnderling = hasTraitor ? 1 : 2;
-    targetMeddler = Math.random() < (mode === 'challenge' ? 0.75 : 0.55) ? 1 : 0;
-  } else if (size === 4) {
-    const prog = run.caseIndex / Math.max(1, run.casesTotal);
-    const diffBoost = (mode === 'challenge' ? 1 : 0) + (tier >= 5 ? 1 : 0) + (prog > 0.6 ? 1 : 0);
-    targetUnderling = Math.min(4, Math.max(2, randInt(2, 2 + Math.min(2, diffBoost)) - (hasTraitor && diffBoost < 2 ? 1 : 0)));
-    targetMeddler = Math.min(4, randInt(1, Math.min(3, 1 + Math.floor((tier + (mode === 'challenge' ? 2 : 0)) / 3))));
-    if (targetUnderling + targetMeddler + targetTraitor > 7) targetMeddler = Math.max(1, 7 - targetUnderling - targetTraitor);
-  } else {
-    // 5x5
-    targetUnderling = randInt(3, 4);
-    targetMeddler = randInt(2, 4);
-    targetTraitor = 1;
-  }
+  // 1. Pre-estimate counts (re-adjusted once final location count is known!)
+  const initPlan = pickBalancedCounts(size, 1, tier, mode, isFinalCase, run.caseIndex, run.casesTotal, hasTraitor);
+  let targetTraitor = initPlan.targetTraitor;
+  let targetUnderling = initPlan.targetUnderling;
+  let targetMeddler = initPlan.targetMeddler;
 
   // Build in-play role lists respecting unique roles & dependencies
   const chosen = { Innocent: [], Meddler: [], Underling: [], Traitor: [] };
@@ -1847,7 +1960,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
       addRole(id);
     } else if (c === 'Meddler' && chosen.Meddler.length < targetMeddler && Math.random() < 0.65) {
       addRole(id);
-    } else if (c === 'Innocent' && chosen.Innocent.length < (size === 3 ? 3 : 5) && Math.random() < 0.7) {
+    } else if (c === 'Innocent' && chosen.Innocent.length < (size === 3 ? 3 : 4) && Math.random() < 0.7) {
       addRole(id);
     }
   }
@@ -1896,18 +2009,54 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     else return null;
   }
 
-  // Check locations count
+  // Check locations count & compute final balanced emptyCount + Innocent count!
   const hasCleanup = chosen.Underling.includes('Cleanup Crew');
   const tempSuspects = uniq([...forcedSuspected, ...chosen.Innocent, ...chosen.Meddler, ...chosen.Underling, ...chosen.Traitor]);
   const hasClockTower = tempSuspects.some(id => CLOCK_TOWER_ROLES.includes(id));
 
   const locCount = 1 + (hasCleanup ? 1 : 0) + (hasClockTower ? 1 : 0);
-  const roleSlots = totalTiles - locCount;
-  const targetInnocent = roleSlots - chosen.Meddler.length - chosen.Underling.length - chosen.Traitor.length;
-  if (targetInnocent < (size === 3 ? 3 : 4)) return null;
+  const finalPlan = pickBalancedCounts(size, locCount, tier, mode, isFinalCase, run.caseIndex, run.casesTotal, chosen.Traitor.length > 0);
+  const emptyCount = finalPlan.emptyCount;
+  const roleSlots = totalTiles - locCount - emptyCount;
+
+  // Trim or adjust Meddler/Underling slightly if final roleSlots shifted from initPlan
+  while (chosen.Underling.length > finalPlan.targetUnderling && chosen.Underling.length > (size === 3 ? 1 : 2)) {
+    const rm = chosen.Underling.find(id => id !== 'Bad Cop' && id !== 'Cleanup Crew' && !forcedInPlay.includes(id));
+    if (!rm) break;
+    chosen.Underling = chosen.Underling.filter(x => x !== rm);
+  }
+  while (chosen.Meddler.length > finalPlan.targetMeddler) {
+    const rm = chosen.Meddler.find(id => !forcedInPlay.includes(id));
+    if (!rm) break;
+    chosen.Meddler = chosen.Meddler.filter(x => x !== rm);
+  }
+  if (chosen.Underling.length < finalPlan.targetUnderling) fillClass('Underling', finalPlan.targetUnderling);
+  if (chosen.Meddler.length < finalPlan.targetMeddler) fillClass('Meddler', finalPlan.targetMeddler);
+  if (chosen.Meddler.includes('Sawbones') && chosen.Underling.length < 2) {
+    chosen.Meddler = chosen.Meddler.filter(x => x !== 'Sawbones');
+  }
+
+  let finalEmpty = emptyCount;
+  let finalRoleSlots = roleSlots;
+  const minNeededSlots = chosen.Innocent.length + chosen.Meddler.length + chosen.Underling.length + chosen.Traitor.length;
+  if (relaxed && minNeededSlots > finalRoleSlots) {
+    finalEmpty = Math.max(0, totalTiles - locCount - Math.max(minNeededSlots, finalRoleSlots));
+    finalRoleSlots = totalTiles - locCount - finalEmpty;
+  }
+
+  const targetInnocent = finalRoleSlots - chosen.Meddler.length - chosen.Underling.length - chosen.Traitor.length;
+  if (targetInnocent < (size === 3 ? 3 : 5)) return null;
+  if (chosen.Innocent.length > targetInnocent) return null;
 
   fillClass('Innocent', targetInnocent);
   if (chosen.Innocent.length < targetInnocent) return null;
+
+  // Verify final Good/Evil balance falls cleanly inside target band (65%-75% Good / 25%-35% Evil on 4x4)
+  const totalRoles = chosen.Innocent.length + chosen.Meddler.length + chosen.Underling.length + chosen.Traitor.length;
+  const evilTotal = chosen.Underling.length + chosen.Traitor.length;
+  const evilRatio = evilTotal / totalRoles;
+  if (!relaxed && size === 4 && (evilRatio < 0.24 || evilRatio > 0.365)) return null;
+  const actualEmptyCount = finalEmpty;
 
   // Enforce >= 1 ability innocent if Strangler / Watchmaker is in play? They can pretend as suspected ability role!
   // Build full Suspect List (in-play + prime suspects + extra not-in-play roles!)
@@ -1952,13 +2101,16 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     if ([...suspectSet].some(id => CLOCK_TOWER_ROLES.includes(id)) !== hasClockTower) return null;
   }
 
-  // 2. Place Locations & Roles on the grid satisfying ALL spatial constraints!
-  const boardLayout = placeBoardEntities(size, inPlayAll, hasClockTower, hasCleanup, hasQ('Evil Gaze'), relaxed);
+  // 2. Place Locations, Empty Tiles & Roles on the grid satisfying ALL spatial constraints!
+  const boardLayout = placeBoardEntities(size, inPlayAll, hasClockTower, hasCleanup, hasQ('Evil Gaze'), relaxed, actualEmptyCount);
   if (!boardLayout) return null;
 
-  // Build tile objects and assign sequential addresses 1..K
+  // Build tile objects and assign sequential addresses 1..K ONLY to role tiles
   let addrCounter = 1;
   const board = boardLayout.map((item, idx) => {
+    if (item.type === 'empty') {
+      return { idx, type: 'empty' };
+    }
     if (item.type === 'location') {
       return {
         idx,
@@ -2446,7 +2598,8 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     }
   }
 
-  addLog(state, `📁 第 ${run.caseIndex}/${run.casesTotal} 案展開調查（${size}×${size} · ${roleTiles.length} 名嫌疑人）`, 'system');
+  const emptyLog = actualEmptyCount > 0 ? ` · ${actualEmptyCount} 格空地` : ' · 全版滿員';
+  addLog(state, `📁 第 ${run.caseIndex}/${run.casesTotal} 案展開調查（${size}×${size} · ${roleTiles.length} 名嫌疑人${emptyLog}）`, 'system');
   if (state.hasClockTower) {
     addLog(state, `🕰️ 鎮上佇立著一座鐘樓，時刻留意鐘聲。`, 'info');
   }
@@ -2455,7 +2608,7 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
 }
 
 // Spatial Placement Backtracker / Fast Randomized Constraint Solver
-function placeBoardEntities(size, roleIds, hasClockTower, hasCleanup, evilGaze, relaxed) {
+function placeBoardEntities(size, roleIds, hasClockTower, hasCleanup, evilGaze, relaxed, emptyCount = 0) {
   const total = size * size;
   const maxTries = relaxed ? 200 : 1200;
 
@@ -2472,6 +2625,7 @@ function placeBoardEntities(size, roleIds, hasClockTower, hasCleanup, evilGaze, 
   const entities = [{ type: 'location', locType: 'Crime Scene' }];
   if (hasClockTower) entities.push({ type: 'location', locType: 'Clock Tower' });
   if (hasCleanup) entities.push({ type: 'location', locType: 'Blood Trace' });
+  for (let e = 0; e < emptyCount; e++) entities.push({ type: 'empty' });
   for (const id of roleIds) entities.push({ type: 'role', roleId: id });
   if (entities.length !== total) return null;
 
@@ -3765,19 +3919,19 @@ function getHighlightsForTile(state, tile) {
       }
     }
     if (role === 'Therapist' || role === 'Gentleman') {
-      for (const b of state.board) if (isAdjacent(tile.idx, b.idx, size)) res.add(b.idx);
+      for (const b of state.board) if (b.type === 'role' && isAdjacent(tile.idx, b.idx, size)) res.add(b.idx);
     } else if (role === 'Hermit' || role === 'Stalker') {
-      for (const b of state.board) if (isSurrounding(tile.idx, b.idx, size)) res.add(b.idx);
+      for (const b of state.board) if (b.type === 'role' && isSurrounding(tile.idx, b.idx, size)) res.add(b.idx);
     } else if (role === 'Blood Hound') {
       const c = getCoords(tile.idx, size);
       for (const b of state.board) {
         const bc = getCoords(b.idx, size);
-        if (b.idx !== tile.idx && (bc.r === c.r || bc.c === c.c)) res.add(b.idx);
+        if (b.type === 'role' && b.idx !== tile.idx && (bc.r === c.r || bc.c === c.c)) res.add(b.idx);
       }
     } else if (role === 'Teacher') {
       const c = getCoords(tile.idx, size).c;
       for (const b of state.board) {
-        if (Math.abs(getCoords(b.idx, size).c - c) === 1) res.add(b.idx);
+        if (b.type === 'role' && Math.abs(getCoords(b.idx, size).c - c) === 1) res.add(b.idx);
       }
     } else if (role === 'Broker' || role === 'Witness' || role === 'Iconographer') {
       // Do NOT reveal real Crime Scene if Cleanup Crew disguised it as Blood Trace!
@@ -3785,14 +3939,14 @@ function getHighlightsForTile(state, tile) {
       for (const loc of bloodTraces) {
         if (role === 'Witness') res.add(loc.idx);
         else if (role === 'Broker') {
-          for (const b of state.board) if (isSurrounding(loc.idx, b.idx, size)) res.add(b.idx);
+          for (const b of state.board) if (b.type === 'role' && isSurrounding(loc.idx, b.idx, size)) res.add(b.idx);
         } else if (role === 'Iconographer') {
           const myD = manhattan(tile.idx, loc.idx, size);
           for (const b of state.board) if (b.type === 'role' && manhattan(b.idx, loc.idx, size) < myD) res.add(b.idx);
         }
       }
     } else if (role === 'Alerter' && tile.meta.alerterLocIdx !== undefined) {
-      for (const b of state.board) if (isAdjacent(tile.meta.alerterLocIdx, b.idx, size)) res.add(b.idx);
+      for (const b of state.board) if (b.type === 'role' && isAdjacent(tile.meta.alerterLocIdx, b.idx, size)) res.add(b.idx);
     }
   }
   return [...res];
@@ -3804,7 +3958,8 @@ function getHighlightsForTile(state, tile) {
 function generatePostCaseStamps(run) {
   const remainingAfterThis = run.casesTotal - run.caseIndex; // cases left to play
 
-  // 1. Mandatory: Expand Jurisdiction (3x3 -> 4x4, or 4x4 -> 5x5 on higher tiers)
+  // 1. Mandatory: Expand Jurisdiction (3x3 -> 4x4 after Case 3 in Standard, Case 2 in Challenge)
+  // Note: Challenge Mode leads start directly on 4x4; Standard stays 4x4 after expanding!
   if (run.boardSize === 3) {
     const expandAfter = run.mode === 'standard' ? 3 : 2;
     if (run.caseIndex >= expandAfter) {
@@ -3813,27 +3968,10 @@ function generatePostCaseStamps(run) {
         stamps: [{
           type: 'expand',
           newSize: 4,
-          title: '擴張管轄區（4×4）',
+          title: '擴張管轄區（Expand Jurisdiction · 4×4）',
           sub: '強制事件',
-          desc: '調查範圍擴大！本輪剩餘所有案件的版圖將擴展至 4×4（16格）。',
+          desc: '調查範圍擴大！本輪剩餘所有案件的版圖將擴展為 4×4（16格）直至線索結束。',
           badge: '🗺️ 管轄擴張',
-        }],
-      };
-    }
-  } else if (run.boardSize === 4) {
-    // Expand 4x4 -> 5x5 for high tiers (T7-T9 Standard & T5-T9 Challenge) near final cases
-    const shouldExpand5 = (run.tier >= 7 && remainingAfterThis <= 2) ||
-                          (run.mode === 'challenge' && run.tier >= 5 && remainingAfterThis === 1);
-    if (shouldExpand5) {
-      return {
-        mandatory: true,
-        stamps: [{
-          type: 'expand',
-          newSize: 5,
-          title: '全面戒嚴（5×5）',
-          sub: '高階強制事件',
-          desc: '高階威脅升級！後續案件將擴展至 5×5（25格）大型調查版圖。',
-          badge: '🗺️ 全面戒嚴',
         }],
       };
     }
@@ -4388,6 +4526,7 @@ function onTileClick(idx) {
   }
 
   // Normal selection
+  if (tile.type === 'empty') return;
   g.confirmArrestIdx = null;
   g.selectedIdx = idx;
   render();
@@ -4871,11 +5010,11 @@ function renderHome() {
       <div class="mode-switch">
         <button class="mode-btn ${selM === 'standard' ? 'active-standard' : ''}" onclick="APP.meta.selectedMode='standard';saveMeta();render()">
           <div class="m-head"><span class="cls-Innocent">🛡️</span> 標準模式 Standard</div>
-          <div class="m-desc">6–8 案 · 正面事件與聲望恢復較多，詞條較溫和，適合熟悉角色技能</div>
+          <div class="m-desc">6–8 案 · 3×3（第3案後升4×4）或 4×4 起手 · 正面事件與聲望恢復較多</div>
         </button>
         <button class="mode-btn ${selM === 'challenge' ? 'active-challenge' : ''}" onclick="APP.meta.selectedMode='challenge';saveMeta();render()">
           <div class="m-head"><span class="cls-Underling">🔥</span> 挑戰模式 Challenge</div>
-          <div class="m-desc">8–10 案 · 解鎖全部詞條，T2+ 附帶「混亂統治」持久規則詞條，高壓推理</div>
+          <div class="m-desc">7–11 案（高階更多案）· 全程 4×4 · 全詞條開放，T2+ 附「混亂統治」</div>
         </button>
       </div>
 
@@ -4961,7 +5100,7 @@ function renderLeads() {
           <span class="pill pill-gold">線索 #${idx + 1}</span>
         </div>
         <div class="lead-meta">
-          <span class="pill">🗺️ 初始 ${lead.startSize}×${lead.startSize}</span>
+          <span class="pill">🗺️ ${lead.mode === 'challenge' ? '全程 4×4' : lead.startSize === 3 ? '3×3 起手（第3案後升4×4）' : '全程 4×4'}</span>
           <span class="pill">📁 共 ${lead.casesTotal} 案</span>
           <span class="pill">⭐ 起始聲望 5/6</span>
           ${getPublicUnrestThreshold(mode, t) > 0 ? `<span class="pill pill-neg">🔥 倒數 ${getPublicUnrestThreshold(mode, t)} 案觸發公眾動盪</span>` : ''}
@@ -5218,6 +5357,9 @@ function renderToolkitBar(g) {
 }
 
 function renderTile(g, tile, highlights, pa, paActor, paCfg) {
+  if (tile.type === 'empty') {
+    return `<div class="tile empty" aria-hidden="true"></div>`;
+  }
   const vis = getTileVisual(g, tile);
   const isSel = g.selectedIdx === tile.idx;
   const isHi = highlights.includes(tile.idx);
