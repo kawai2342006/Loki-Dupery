@@ -352,13 +352,154 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   background: rgba(229,88,80,0.22); border: 1.5px solid var(--und); color: #ffd1ce;
 }
 
-/* ---- Investigation Board Grid ---- */
+/* ---- Detective Corkboard Toolkit (Pen / Eraser / Pin) ---- */
+.toolkit-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 6px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.toolkit-modes {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+}
+.tool-btn {
+  padding: 6px 4px; border-radius: 7px;
+  font-size: 11.5px; font-weight: 800;
+  border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-dim);
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  transition: all 0.12s;
+}
+.tool-btn.active {
+  border-color: var(--gold);
+  background: rgba(223,177,82,0.18);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(223,177,82,0.3);
+}
+.toolkit-sub {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 5px; border-top: 1px dashed var(--border);
+}
+.color-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.color-swatch {
+  flex: 1; max-width: 40px; height: 28px;
+  border-radius: 7px;
+  border: 2px solid rgba(255,255,255,0.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 900;
+  position: relative; transition: transform 0.1s, border-color 0.12s;
+}
+.color-swatch.active {
+  transform: scale(1.08);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--gold), 0 2px 8px rgba(0,0,0,0.6);
+  z-index: 1;
+}
+.toolkit-ctrl {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
+}
+.size-pills { display: flex; gap: 4px; align-items: center; }
+.mini-pill-btn {
+  padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-dim);
+}
+.mini-pill-btn.active {
+  border-color: var(--gold); color: var(--gold); background: rgba(223,177,82,0.16);
+}
+
+/* ---- Investigation Board Grid + Drawing & Pin Overlay ---- */
 .board-wrap {
   background: #17120e;
   border: 1.5px solid var(--border);
   border-radius: 12px;
   padding: 6px;
   box-shadow: inset 0 2px 12px rgba(0,0,0,0.6);
+  transition: border-color 0.15s;
+}
+.board-wrap.mode-pen    { border-color: var(--gold); }
+.board-wrap.mode-eraser { border-color: #ff9c94; }
+.board-wrap.mode-pin    { border-color: #77bbf5; }
+
+.board-stage {
+  position: relative;
+  width: 100%;
+}
+.board-draw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 8px;
+}
+.board-draw-canvas.active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.board-draw-canvas.hidden-overlay { opacity: 0.12; }
+
+.board-pins-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.board-pins-layer.active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: copy;
+}
+.board-pins-layer.hidden-overlay { opacity: 0.15; }
+
+.board-pin {
+  position: absolute;
+  width: 22px; height: 22px;
+  transform: translate(-50%, -62%);
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.82);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.75), inset 0 -3px 4px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.45);
+  pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.08s ease;
+}
+.board-pins-layer.active .board-pin {
+  pointer-events: auto;
+  cursor: grab;
+}
+.board-pin.dragging {
+  transform: translate(-50%, -75%) scale(1.22);
+  cursor: grabbing;
+  z-index: 20;
+}
+.board-pin::after {
+  content: "";
+  position: absolute;
+  bottom: -6px; left: 50%;
+  width: 2.5px; height: 6px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #d7d2c8 0%, #666 100%);
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 2px 2px rgba(0,0,0,0.7);
+}
+.board-pin-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+  transform: translate(-2px, -2px);
+}
+.eraser-cursor {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.9);
+  background: rgba(255, 120, 120, 0.16);
+  transform: translate(-50%, -50%);
+  display: none;
 }
 .board-grid {
   display: grid;
@@ -1900,6 +2041,8 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
     selectedIdx: null,
     confirmArrestIdx: null,
     barkeepDrunkardCreated: false,
+    drawDataUrl: null,
+    boardPins: [], // [{ id, x, y, color }]
   };
 
   // ============================================================
@@ -3865,6 +4008,121 @@ const DEFAULT_META = {
   activeCase: null,
 };
 
+const TOOL_COLORS = [
+  { id: 'good',    label: '好', hex: '#46c96e', text: '#082411' },
+  { id: 'evil',    label: '惡', hex: '#f04740', text: '#ffffff' },
+  { id: 'warn',    label: '疑', hex: '#f5c542', text: '#2b1e04' },
+  { id: 'meddler', label: '攪', hex: '#9b59f5', text: '#ffffff' },
+  { id: 'white',   label: '白', hex: '#f7f5f0', text: '#1a1714' },
+  { id: 'cyan',    label: '青', hex: '#22e0f0', text: '#05282c' },
+  { id: 'pink',    label: '粉', hex: '#f074d8', text: '#2a0724' },
+  { id: 'black',   label: '黑', hex: '#121010', text: '#f3ecdd' },
+];
+const TOOL_COLOR_MAP = Object.fromEntries(TOOL_COLORS.map(c => [c.id, c]));
+
+// Offscreen persistent drawing buffer (900x900) for zero-flicker re-renders & MS-Paint erasing
+const DRAW_RES = 900;
+let DRAW_BUF = null;
+let DRAW_UNDO = [];
+let DRAW_LOADED_CASE_KEY = null;
+
+function ensureDrawBuf() {
+  if (!DRAW_BUF && typeof document !== 'undefined' && document.createElement) {
+    DRAW_BUF = document.createElement('canvas');
+    DRAW_BUF.width = DRAW_RES;
+    DRAW_BUF.height = DRAW_RES;
+  }
+  return DRAW_BUF;
+}
+
+function getCaseKey(g) {
+  if (!g) return null;
+  if (!g._caseUid) g._caseUid = 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+  return g._caseUid;
+}
+
+function syncDrawBufferForCase(g, forceReload = false) {
+  const buf = ensureDrawBuf();
+  if (!buf) return;
+  const key = getCaseKey(g);
+  if (!forceReload && DRAW_LOADED_CASE_KEY === key) return;
+  DRAW_LOADED_CASE_KEY = key;
+  DRAW_UNDO = [];
+  const ctx = buf.getContext('2d');
+  ctx.clearRect(0, 0, DRAW_RES, DRAW_RES);
+  if (g && g.drawDataUrl && typeof Image !== 'undefined') {
+    const img = new Image();
+    img.onload = () => {
+      if (DRAW_LOADED_CASE_KEY !== key) return;
+      ctx.clearRect(0, 0, DRAW_RES, DRAW_RES);
+      ctx.drawImage(img, 0, 0, DRAW_RES, DRAW_RES);
+      blitDrawBufferToVisible();
+    };
+    img.src = g.drawDataUrl;
+  }
+}
+
+function blitDrawBufferToVisible() {
+  const buf = ensureDrawBuf();
+  if (!buf || typeof document === 'undefined') return;
+  const vis = document.getElementById('board-draw-canvas');
+  if (!vis || !vis.getContext) return;
+  if (vis.width !== DRAW_RES) vis.width = DRAW_RES;
+  if (vis.height !== DRAW_RES) vis.height = DRAW_RES;
+  const vctx = vis.getContext('2d');
+  vctx.clearRect(0, 0, DRAW_RES, DRAW_RES);
+  vctx.drawImage(buf, 0, 0, DRAW_RES, DRAW_RES);
+}
+
+function pushDrawUndo() {
+  const buf = ensureDrawBuf();
+  if (!buf) return;
+  try {
+    DRAW_UNDO.push(buf.toDataURL('image/png'));
+    if (DRAW_UNDO.length > 20) DRAW_UNDO.shift();
+  } catch {}
+}
+
+function undoDraw() {
+  const buf = ensureDrawBuf();
+  if (!buf || DRAW_UNDO.length === 0 || !APP.game) return;
+  const prevUrl = DRAW_UNDO.pop();
+  const img = new Image();
+  img.onload = () => {
+    const ctx = buf.getContext('2d');
+    ctx.clearRect(0, 0, DRAW_RES, DRAW_RES);
+    ctx.drawImage(img, 0, 0, DRAW_RES, DRAW_RES);
+    APP.game.drawDataUrl = prevUrl;
+    blitDrawBufferToVisible();
+    saveMeta();
+  };
+  img.src = prevUrl;
+}
+
+function clearDrawCanvas() {
+  const buf = ensureDrawBuf();
+  if (!buf || !APP.game) return;
+  pushDrawUndo();
+  buf.getContext('2d').clearRect(0, 0, DRAW_RES, DRAW_RES);
+  APP.game.drawDataUrl = null;
+  blitDrawBufferToVisible();
+  saveMeta();
+}
+
+function clearBoardPins() {
+  if (!APP.game) return;
+  APP.game.boardPins = [];
+  saveMeta();
+  render();
+}
+
+function setToolMode(mode) {
+  if (APP.game && APP.game.pendingAbility && mode !== 'interact') return;
+  APP.toolMode = mode;
+  if (mode !== 'interact') APP.hideAnnotations = false;
+  render();
+}
+
 let APP = {
   meta: loadMeta(),
   screen: 'home', // 'home' | 'leads' | 'game' | 'stamps' | 'victory'
@@ -3880,6 +4138,11 @@ let APP = {
   codexTier: 0, // 0 = all
   codexSearch: '',
   quickCfg: { tier: 1, mode: 'standard', size: 4, setId: 'random' },
+  toolMode: 'interact', // 'interact' | 'pen' | 'eraser' | 'pin'
+  toolColor: 'evil',
+  penSize: 7,
+  eraserSize: 34,
+  hideAnnotations: false,
 };
 
 function loadMeta() {
@@ -3940,6 +4203,9 @@ function pickLead(idx) {
   if (!lead) return;
   APP.run = createRunFromLead(lead);
   APP.game = generateCase(APP.run);
+  APP.toolMode = 'interact';
+  APP.hideAnnotations = false;
+  syncDrawBufferForCase(APP.game, true);
   APP.screen = 'game';
   APP.drawerTab = 'suspects';
   saveMeta();
@@ -3950,6 +4216,10 @@ function resumeActiveRun() {
   if (!APP.meta.activeRun) return;
   APP.run = APP.meta.activeRun;
   APP.game = APP.meta.activeCase || generateCase(APP.run);
+  if (!APP.game.boardPins) APP.game.boardPins = [];
+  APP.toolMode = 'interact';
+  APP.hideAnnotations = false;
+  syncDrawBufferForCase(APP.game, true);
   APP.screen = 'game';
   APP.drawerTab = 'suspects';
   render();
@@ -3990,6 +4260,9 @@ function startQuickCase() {
   };
   APP.run = run;
   APP.game = generateCase(run);
+  APP.toolMode = 'interact';
+  APP.hideAnnotations = false;
+  syncDrawBufferForCase(APP.game, true);
   APP.modal = null;
   APP.screen = 'game';
   APP.drawerTab = 'suspects';
@@ -4055,6 +4328,9 @@ function choosePostStamp(idx) {
   APP.run.caseIndex++;
   APP.postStamps = null;
   APP.game = generateCase(APP.run);
+  APP.toolMode = 'interact';
+  APP.hideAnnotations = false;
+  syncDrawBufferForCase(APP.game, true);
   APP.screen = 'game';
   APP.drawerTab = 'suspects';
   saveMeta();
@@ -4162,6 +4438,7 @@ function onTriggerAbility() {
     targetType: cfg.targetType,
     targets: [],
   };
+  APP.toolMode = 'interact';
   render();
 }
 
@@ -4349,6 +4626,206 @@ function render() {
 
   if (APP.modal) html += renderModal();
   root.innerHTML = html;
+
+  if (APP.screen === 'game' && APP.game) {
+    attachBoardOverlay();
+  }
+}
+
+function attachBoardOverlay() {
+  const g = APP.game;
+  if (!g || typeof document === 'undefined') return;
+  if (!g.boardPins) g.boardPins = [];
+  syncDrawBufferForCase(g, false);
+  blitDrawBufferToVisible();
+
+  const canvas = document.getElementById('board-draw-canvas');
+  const pinsLayer = document.getElementById('board-pins-layer');
+  const eraserCur = document.getElementById('eraser-cursor');
+  const buf = ensureDrawBuf();
+
+  // ---- PEN & MS-PAINT ERASER HANDLERS ----
+  if (canvas && buf && (APP.toolMode === 'pen' || APP.toolMode === 'eraser')) {
+    let drawing = false;
+    let lastPt = null;
+    const bctx = buf.getContext('2d');
+    const vctx = canvas.getContext('2d');
+
+    const getCanvasPt = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      return { x: nx * DRAW_RES, y: ny * DRAW_RES, cssX: e.clientX - rect.left, cssY: e.clientY - rect.top, rect };
+    };
+
+    const showEraserCursor = (pt) => {
+      if (!eraserCur || APP.toolMode !== 'eraser') return;
+      const px = Math.max(12, (APP.eraserSize / DRAW_RES) * pt.rect.width);
+      eraserCur.style.display = 'block';
+      eraserCur.style.width = px + 'px';
+      eraserCur.style.height = px + 'px';
+      eraserCur.style.left = pt.cssX + 'px';
+      eraserCur.style.top = pt.cssY + 'px';
+    };
+
+    const applyStrokeStyle = (ctx) => {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (APP.toolMode === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.fillStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = APP.eraserSize;
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
+      } else {
+        const col = TOOL_COLOR_MAP[APP.toolColor] || TOOL_COLORS[0];
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = col.hex;
+        ctx.fillStyle = col.hex;
+        ctx.lineWidth = APP.penSize;
+        if (col.id === 'black') {
+          ctx.shadowColor = 'rgba(255,255,255,0.28)';
+          ctx.shadowBlur = 3;
+        } else {
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = 2;
+        }
+      }
+    };
+
+    const drawDot = (ctx, pt) => {
+      applyStrokeStyle(ctx);
+      const r = (APP.toolMode === 'eraser' ? APP.eraserSize : APP.penSize) / 2;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const drawSeg = (ctx, p1, p2) => {
+      applyStrokeStyle(ctx);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    };
+
+    canvas.onpointerdown = (e) => {
+      e.preventDefault();
+      pushDrawUndo();
+      drawing = true;
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+      }
+      const pt = getCanvasPt(e);
+      lastPt = pt;
+      drawDot(bctx, pt);
+      drawDot(vctx, pt);
+      showEraserCursor(pt);
+    };
+
+    canvas.onpointermove = (e) => {
+      const pt = getCanvasPt(e);
+      if (APP.toolMode === 'eraser') showEraserCursor(pt);
+      if (!drawing || !lastPt) return;
+      e.preventDefault();
+      drawSeg(bctx, lastPt, pt);
+      drawSeg(vctx, lastPt, pt);
+      lastPt = pt;
+    };
+
+    const endStroke = () => {
+      if (!drawing) return;
+      drawing = false;
+      lastPt = null;
+      if (eraserCur) eraserCur.style.display = 'none';
+      // Reset composite mode safely
+      bctx.globalCompositeOperation = 'source-over';
+      vctx.globalCompositeOperation = 'source-over';
+      try { g.drawDataUrl = buf.toDataURL('image/png'); } catch {}
+      saveMeta();
+    };
+    canvas.onpointerup = endStroke;
+    canvas.onpointercancel = endStroke;
+    canvas.onpointerleave = () => { if (!drawing && eraserCur) eraserCur.style.display = 'none'; };
+  }
+
+  // ---- FREE PUSHPIN HANDLERS ----
+  if (pinsLayer && APP.toolMode === 'pin') {
+    let draggingPin = null;
+    let dragEl = null;
+    let startClient = null;
+    let moved = false;
+
+    const getNormPt = (e) => {
+      const rect = pinsLayer.getBoundingClientRect();
+      return {
+        x: Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width)),
+        y: Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height)),
+      };
+    };
+
+    pinsLayer.onpointerdown = (e) => {
+      e.preventDefault();
+      const pinEl = e.target.closest ? e.target.closest('.board-pin') : null;
+      if (pinEl) {
+        const pid = pinEl.getAttribute('data-pin-id');
+        draggingPin = g.boardPins.find(p => p.id === pid) || null;
+        dragEl = pinEl;
+        startClient = { x: e.clientX, y: e.clientY };
+        moved = false;
+        if (pinsLayer.setPointerCapture) {
+          try { pinsLayer.setPointerCapture(e.pointerId); } catch {}
+        }
+        if (dragEl) dragEl.classList.add('dragging');
+      } else {
+        // Place a new pin at tapped location!
+        const pt = getNormPt(e);
+        g.boardPins.push({
+          id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          x: pt.x,
+          y: pt.y,
+          color: APP.toolColor,
+        });
+        saveMeta();
+        render();
+      }
+    };
+
+    pinsLayer.onpointermove = (e) => {
+      if (!draggingPin || !dragEl) return;
+      e.preventDefault();
+      if (Math.hypot(e.clientX - startClient.x, e.clientY - startClient.y) > 6) {
+        moved = true;
+      }
+      if (moved) {
+        const pt = getNormPt(e);
+        draggingPin.x = pt.x;
+        draggingPin.y = pt.y;
+        dragEl.style.left = (pt.x * 100).toFixed(2) + '%';
+        dragEl.style.top = (pt.y * 100).toFixed(2) + '%';
+      }
+    };
+
+    const endPinDrag = () => {
+      if (!draggingPin) return;
+      if (dragEl) dragEl.classList.remove('dragging');
+      if (!moved) {
+        // Clean tap on existing pin removes it!
+        g.boardPins = g.boardPins.filter(p => p.id !== draggingPin.id);
+        draggingPin = null;
+        dragEl = null;
+        saveMeta();
+        render();
+      } else {
+        draggingPin = null;
+        dragEl = null;
+        saveMeta();
+      }
+    };
+    pinsLayer.onpointerup = endPinDrag;
+    pinsLayer.onpointercancel = endPinDrag;
+  }
 }
 
 // ---------- HOME SCREEN ----------
@@ -4620,10 +5097,23 @@ function renderGame() {
       </div>
     ` : ''}
 
-    <!-- Board Grid -->
-    <div class="board-wrap">
-      <div class="board-grid size-${g.size}">
-        ${g.board.map(tile => renderTile(g, tile, highlights, pa, paActor, paCfg)).join('')}
+    <!-- Detective Corkboard Toolkit (Interact / Pen / Eraser / Pushpin) -->
+    ${renderToolkitBar(g)}
+
+    <!-- Board Grid + Drawing Canvas + Pushpins Overlay -->
+    <div class="board-wrap mode-${APP.toolMode}">
+      <div class="board-stage">
+        <div class="board-grid size-${g.size}">
+          ${g.board.map(tile => renderTile(g, tile, highlights, pa, paActor, paCfg)).join('')}
+        </div>
+        <canvas id="board-draw-canvas" class="board-draw-canvas ${(APP.toolMode === 'pen' || APP.toolMode === 'eraser') ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}"></canvas>
+        <div id="eraser-cursor" class="eraser-cursor"></div>
+        <div id="board-pins-layer" class="board-pins-layer ${APP.toolMode === 'pin' ? 'active' : ''} ${APP.hideAnnotations ? 'hidden-overlay' : ''}">
+          ${(g.boardPins || []).map(pin => {
+            const col = TOOL_COLOR_MAP[pin.color] || TOOL_COLORS[0];
+            return `<div class="board-pin" data-pin-id="${esc(pin.id)}" style="left:${(pin.x*100).toFixed(2)}%;top:${(pin.y*100).toFixed(2)}%;background:${col.hex};${col.id==='black'?'border-color:#d8cbb4;':''}"><span class="board-pin-dot"></span></div>`;
+          }).join('')}
+        </div>
       </div>
     </div>
 
@@ -4647,6 +5137,84 @@ function renderGame() {
         APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
     </div>
   </div>`;
+}
+
+function renderToolkitBar(g) {
+  const mode = APP.toolMode;
+  const pinCount = (g.boardPins || []).length;
+  const hasAnyMark = Boolean(g.drawDataUrl || pinCount > 0);
+  const dis = Boolean(g.pendingAbility);
+
+  return `
+    <div class="toolkit-wrap">
+      <div class="toolkit-modes">
+        <button class="tool-btn ${mode === 'interact' ? 'active' : ''}" onclick="setToolMode('interact')">👆 操作</button>
+        <button class="tool-btn ${mode === 'pen' ? 'active' : ''}" ${dis ? 'disabled' : ''} onclick="setToolMode('pen')">✏️ 畫筆</button>
+        <button class="tool-btn ${mode === 'eraser' ? 'active' : ''}" ${dis ? 'disabled' : ''} onclick="setToolMode('eraser')">🧽 橡皮擦</button>
+        <button class="tool-btn ${mode === 'pin' ? 'active' : ''}" ${dis ? 'disabled' : ''} onclick="setToolMode('pin')">📌 圖釘${pinCount ? `(${pinCount})` : ''}</button>
+      </div>
+
+      ${mode === 'pen' ? `
+        <div class="toolkit-sub">
+          <div class="color-row">
+            ${TOOL_COLORS.map(c => `
+              <button class="color-swatch ${APP.toolColor === c.id ? 'active' : ''}"
+                style="background:${c.hex};color:${c.text}" title="${c.label}"
+                onclick="APP.toolColor='${c.id}';render()">${c.label}</button>
+            `).join('')}
+          </div>
+          <div class="toolkit-ctrl">
+            <div class="size-pills">
+              <span class="muted" style="font-size:10.5px">粗細：</span>
+              <button class="mini-pill-btn ${APP.penSize===4?'active':''}" onclick="APP.penSize=4;render()">細</button>
+              <button class="mini-pill-btn ${APP.penSize===7?'active':''}" onclick="APP.penSize=7;render()">中</button>
+              <button class="mini-pill-btn ${APP.penSize===13?'active':''}" onclick="APP.penSize=13;render()">粗</button>
+            </div>
+            <div class="size-pills">
+              <button class="mini-pill-btn" onclick="undoDraw()">↩️ 復原</button>
+              <button class="mini-pill-btn" onclick="clearDrawCanvas()">🗑️ 清空筆跡</button>
+            </div>
+          </div>
+        </div>
+      ` : mode === 'eraser' ? `
+        <div class="toolkit-sub">
+          <div class="toolkit-ctrl">
+            <div class="size-pills">
+              <span class="muted" style="font-size:10.5px">擦膠大小：</span>
+              <button class="mini-pill-btn ${APP.eraserSize===20?'active':''}" onclick="APP.eraserSize=20;render()">小</button>
+              <button class="mini-pill-btn ${APP.eraserSize===34?'active':''}" onclick="APP.eraserSize=34;render()">中</button>
+              <button class="mini-pill-btn ${APP.eraserSize===56?'active':''}" onclick="APP.eraserSize=56;render()">大</button>
+            </div>
+            <div class="size-pills">
+              <button class="mini-pill-btn" onclick="undoDraw()">↩️ 復原</button>
+              <button class="mini-pill-btn" onclick="clearDrawCanvas()">🗑️ 清空全部</button>
+            </div>
+          </div>
+        </div>
+      ` : mode === 'pin' ? `
+        <div class="toolkit-sub">
+          <div class="color-row">
+            ${TOOL_COLORS.map(c => `
+              <button class="color-swatch ${APP.toolColor === c.id ? 'active' : ''}"
+                style="background:${c.hex};color:${c.text}" title="${c.label}"
+                onclick="APP.toolColor='${c.id}';render()">${c.label}</button>
+            `).join('')}
+          </div>
+          <div class="toolkit-ctrl">
+            <span class="muted" style="font-size:10.5px">點版圖插釘 · 拖曳移動 · 點釘移除</span>
+            <button class="mini-pill-btn" onclick="clearBoardPins()" ${pinCount===0?'disabled':''}>🗑️ 清空圖釘</button>
+          </div>
+        </div>
+      ` : hasAnyMark ? `
+        <div class="toolkit-ctrl" style="padding-top:2px">
+          <span class="muted" style="font-size:10.5px">已保留版圖筆記（點工具列切換畫筆/擦膠/圖釘）</span>
+          <button class="mini-pill-btn" onclick="APP.hideAnnotations=!APP.hideAnnotations;render()">
+            ${APP.hideAnnotations ? '👁️ 顯示筆記' : '🙈 暫隱筆記'}
+          </button>
+        </div>
+      ` : ''}
+    </div>
+  `;
 }
 
 function renderTile(g, tile, highlights, pa, paActor, paCfg) {
@@ -5134,6 +5702,7 @@ function renderModal() {
           • <b>目標：</b>逮捕、擊殺或轉化場上所有「邪惡陣營」角色（包含爪牙、叛徒，以及被頭目/招募者/沉默同伙/送奶工等轉化的邪惡角色）。<br>
           • <b>調查（+2h）：</b>打開門牌查看外觀與發言；部分角色擁有一次性 ✋ 主動技能。<br>
           • <b>逮捕（+1h）：</b>需連點兩次確認以防誤觸。誤捕善良角色扣 2 聲望；聲望歸零即失敗。<br>
+          • <b>偵探標記工具組：</b>版圖上方提供 ✏️ 畫筆（8 色自由繪線）、🧽 橡皮擦（小畫家式局部擦除筆跡）與 📌 圖釘（8 色任意插釘、拖曳移動、輕點移除），切換回 👆 操作即可正常點選門牌。<br>
           • <b>空間高亮：</b>點擊已調查角色時，版圖會自動高亮與其技能/口供相關的鄰居、行列、地點或門牌號。<br>
           • <b>模糊狀態：</b>隱藏文字但保留所有數字、#門牌號與標點符號，仍可據此推理！<br>
           • <b>時間與鐘樓：</b>多數事件（私家偵探10h、外科醫生12h、臥底18h、送奶工24h、連環殺手每9h、職業殺手每4h、鐘樓敲響）皆隨時間推進自動觸發。
