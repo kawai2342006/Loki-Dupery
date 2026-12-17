@@ -6451,12 +6451,9 @@ function renderTile(g, tile, highlights, pa, paActor, paCfg) {
   const lastAnn = tile.announcements.length ? tile.announcements[tile.announcements.length - 1].text : '';
   let revealMini = '';
   if (g.revealAll) {
-    const liedAnn = tile.announcements.find(a => a.wasLie && a.truthText);
+    const liedAnn = tile.investigated ? tile.announcements.find(a => a.wasLie && a.truthText) : null;
     if (liedAnn) {
       revealMini = '真:' + liedAnn.truthText;
-    } else if (tile.announcements.length === 0) {
-      const prev = computeTruthfulSpeech(g, tile, tile.shownRole);
-      revealMini = prev ? ('真:' + prev) : (vis.disguiseNote || (tile.tainted ? '☣️被污染' : ''));
     } else {
       revealMini = vis.disguiseNote || (tile.tainted ? '☣️被污染' : lastAnn);
     }
@@ -6575,34 +6572,25 @@ function renderInspector(g, tile) {
   let truthSpeechHtml = '';
   let truthHtml = '';
   if (g.revealAll) {
-    const liedAnns = tile.announcements.filter(a => a.wasLie && a.truthText);
-    const hasSpoken = tile.announcements.length > 0;
-    if (liedAnns.length > 0) {
-      truthSpeechHtml = `
-        <div class="truth-speech-box">
-          <div class="truth-speech-label">✅ 若當時沒說謊（真實句子${tile.pretends ? ` · 以「${getRoleZh(tile.shownRole)}」外觀計` : ''}）：</div>
-          ${liedAnns.map(a => `<div class="speech-line">${esc(a.truthText)}</div>`).join('')}
-        </div>
-      `;
-    } else if (hasSpoken) {
-      const hasNonTrivial = tile.announcements.some(a => a.truthText);
-      if (hasNonTrivial) {
+    if (tile.investigated) {
+      const liedAnns = tile.announcements.filter(a => a.wasLie && a.truthText);
+      const hasSpoken = tile.announcements.length > 0;
+      if (liedAnns.length > 0) {
         truthSpeechHtml = `
           <div class="truth-speech-box">
-            <div class="truth-speech-label">✅ 當場沒說謊（口供即為真實句子）</div>
+            <div class="truth-speech-label">✅ 若當時沒說謊（真實句子${tile.pretends ? ` · 以「${getRoleZh(tile.shownRole)}」外觀計` : ''}）：</div>
+            ${liedAnns.map(a => `<div class="speech-line">${esc(a.truthText)}</div>`).join('')}
           </div>
         `;
-      }
-    } else {
-      // Never investigated or died before revealing: compute what they would have truthfully said if opened!
-      const preview = computeTruthfulSpeech(g, tile, tile.shownRole);
-      if (preview) {
-        truthSpeechHtml = `
-          <div class="truth-speech-box">
-            <div class="truth-speech-label">✅ 若當場被揭開且沒說謊${tile.pretends ? `（外觀「${getRoleZh(tile.shownRole)}」）` : ''}：</div>
-            <div class="speech-line">${esc(preview)}</div>
-          </div>
-        `;
+      } else if (hasSpoken) {
+        const hasNonTrivial = tile.announcements.some(a => a.truthText);
+        if (hasNonTrivial) {
+          truthSpeechHtml = `
+            <div class="truth-speech-box">
+              <div class="truth-speech-label">✅ 當場沒說謊（口供即為真實句子）</div>
+            </div>
+          `;
+        }
       }
     }
 
