@@ -1898,255 +1898,251 @@ const SPEECH_STORAGE_KEY = 'dupery_office_v1_custom_speech';
 /* __SPEECH_CATALOG_START__ */
 const SPEECH_CATALOG = [
   {
-    roleId: 'Romantic',
+    roleId: "Romantic",
     items: [
-      { key: 'romantic.love',    label: '指向戀人', vars: ['addr'], def: '我深愛著 #{addr}！', sample: { addr: 4 } },
-      { key: 'romantic.runaway', label: '戀人被風流人士帶走', vars: [], def: '我的戀人和別人私奔了？！', sample: {} },
-      { key: 'romantic.self',    label: '無合法戀人目標', vars: [], def: '我愛我自己！', sample: {} },
+      { key: "romantic.love", label: "指向戀人", vars: ["addr"], def: "我愛 #{addr}！", sample: {"addr":4} },
+      { key: "romantic.runaway", label: "戀人被風流人士帶走", vars: [], def: "我的愛人和別人私奔了？！", sample: {} },
+      { key: "romantic.self", label: "無合法戀人目標", vars: [], def: "我愛我自己！", sample: {} },
     ],
   },
   {
-    roleId: 'Priest',
+    roleId: "Priest",
     items: [
-      { key: 'priest.truth', label: '誠實發言', vars: [], def: '我是牧師。', sample: {} },
-      {
-        key: 'priest.lies', label: '說謊／被污染台詞（每行一句，隨機抽選）', vars: [], multiline: true,
-        def: '我是牧帥。\n我是僧侶。\n我感覺不太舒服……\n我是個好牧師嗎？\n我是個聖潔的牧師嗎？\n你是來祈禱的嗎？\n我曾經是牧師。\n我將會是牧師。',
-        sample: {},
-      },
+      { key: "priest.truth", label: "誠實發言", vars: [], def: "我是牧師。", sample: {} },
+      { key: "priest.lies", label: "說謊／被污染台詞（每行一句，隨機抽選）", vars: [], multiline: true, def: "我是牧帥。\n我是僧侶。\n我感覺不太舒服……\n我是個好牧師嗎？\n我是個聖潔的牧師嗎？\n你是來祈禱的嗎？\n我曾經是牧師。\n我將會是牧師。", sample: {} },
     ],
   },
   {
-    roleId: 'Tailor',
+    roleId: "Tailor",
     items: [
-      { key: 'tailor.same', label: '兩名角色同陣營', vars: ['a', 'b'], def: '#{a} 與 #{b} 屬於同一陣營。', sample: { a: 2, b: 5 } },
-      { key: 'tailor.diff', label: '兩名角色不同陣營', vars: ['a', 'b'], def: '#{a} 與 #{b} 屬於不同陣營。', sample: { a: 2, b: 5 } },
+      { key: "tailor.same", label: "兩名角色同陣營", vars: ["a","b"], def: "#{a} 與 #{b} 陣營相同。", sample: {"a":2,"b":5} },
+      { key: "tailor.diff", label: "兩名角色不同陣營", vars: ["a","b"], def: "#{a} 與 #{b} 陣營不同。", sample: {"a":2,"b":5} },
     ],
   },
   {
-    roleId: 'Vigilante',
+    roleId: "Vigilante",
     items: [
-      { key: 'vigilante.hit',  label: '成功擊殺邪惡', vars: ['addr'], def: '正義降臨在 #{addr} 身上。', sample: { addr: 6 } },
-      { key: 'vigilante.miss', label: '打偏／目標善良／說謊', vars: ['addr'], def: '*我打偏了 #{addr}*', sample: { addr: 6 } },
+      { key: "vigilante.hit", label: "成功擊殺邪惡", vars: ["addr"], def: "正義降臨在 #{addr} 身上。", sample: {"addr":6} },
+      { key: "vigilante.miss", label: "打偏／目標善良／說謊", vars: ["addr"], def: "*我沒打中 #{addr}*", sample: {"addr":6} },
     ],
   },
   {
-    roleId: 'Empath',
+    roleId: "Empath",
     items: [
-      { key: 'empath.committed', label: '目標堅定', vars: ['addr'], def: '#{addr} 很堅定！', sample: { addr: 3 } },
-      { key: 'empath.confused',  label: '目標困惑', vars: ['addr'], def: '#{addr} 很困惑！', sample: { addr: 3 } },
+      { key: "empath.committed", label: "目標堅定", vars: ["addr"], def: "#{addr} 意志堅定！", sample: {"addr":3} },
+      { key: "empath.confused", label: "目標困惑", vars: ["addr"], def: "#{addr} 意志動搖！", sample: {"addr":3} },
     ],
   },
   {
-    roleId: 'Weatherman',
+    roleId: "Weatherman",
     items: [
-      { key: 'weatherman.normal', label: '正常預報（3門牌）', vars: ['list'], def: '今日預報：{list}。', sample: { list: '#2、#5、#9' } },
-      { key: 'weatherman.nomed',  label: '場上無攪局者時', vars: ['list'], def: '今日預報：無攪局者！{list}。', sample: { list: '#2、#9' } },
+      { key: "weatherman.normal", label: "正常預報（3門牌）", vars: ["list"], def: "今日天氣預報：{list}。", sample: {"list":"#2、#5、#9"} },
+      { key: "weatherman.nomed", label: "場上無攪局者時", vars: ["list"], def: "今日預報：無攪局者！{list}。", sample: {"list":"#2、#9"} },
     ],
   },
   {
-    roleId: 'Partner',
+    roleId: "Partner",
     items: [
-      { key: 'partner.clue',    label: '公布未調查角色身份', vars: ['addr', 'role'], def: '#{addr} 是「{role}」。', sample: { addr: 7, role: '獵犬' } },
-      { key: 'partner.allDone', label: '所有角色均已調查時', vars: [], def: '嗨，搭檔！', sample: {} },
+      { key: "partner.clue", label: "公布未調查角色身份", vars: ["addr","role"], def: "#{addr} 是{role}", sample: {"addr":7,"role":"獵犬"} },
+      { key: "partner.allDone", label: "所有角色均已調查時", vars: [], def: "嗨，搭檔！", sample: {} },
     ],
   },
   {
-    roleId: 'Mathematician',
+    roleId: "Mathematician",
     items: [
-      { key: 'mathematician.sum', label: '邪惡門牌總和', vars: ['n'], def: '我計算出的數字是 {n}。', sample: { n: 14 } },
+      { key: "mathematician.sum", label: "邪惡門牌總和", vars: ["n"], def: "我算出的數字是 {n}。", sample: {"n":14} },
     ],
   },
   {
-    roleId: 'Clock Maker',
+    roleId: "Clock Maker",
     items: [
-      { key: 'clockmaker.ring', label: '鐘樓響鐘時段', vars: ['h1', 'h2'], def: '鐘樓將於 {h1}時 至 {h2}時 敲響。', sample: { h1: 8, h2: 9 } },
-      { key: 'clockmaker.none', label: '版圖無鐘樓時', vars: [], def: '這座小鎮沒有鐘樓。', sample: {} },
+      { key: "clockmaker.ring", label: "鐘樓響鐘時段", vars: ["h1","h2"], def: "鐘樓將在 {h1} 時至 {h2} 時之間敲響。", sample: {"h1":8,"h2":9} },
+      { key: "clockmaker.none", label: "版圖無鐘樓時", vars: [], def: "這座小鎮沒有鐘樓。", sample: {} },
     ],
   },
   {
-    roleId: 'Blood Hound',
+    roleId: "Blood Hound",
     items: [
-      { key: 'bloodhound.N',     label: '最近邪惡在北方', vars: [], def: '*指向北方（↑）*', sample: {} },
-      { key: 'bloodhound.E',     label: '最近邪惡在東方', vars: [], def: '*指向東方（→）*', sample: {} },
-      { key: 'bloodhound.S',     label: '最近邪惡在南方', vars: [], def: '*指向南方（↓）*', sample: {} },
-      { key: 'bloodhound.W',     label: '最近邪惡在西方', vars: [], def: '*指向西方（←）*', sample: {} },
-      { key: 'bloodhound.bark',  label: '多個方向等距（大叫）', vars: [], def: '*汪！汪！汪！（多個方向等距）*', sample: {} },
-      { key: 'bloodhound.sniff', label: '同行同列無邪惡（嗅）', vars: [], def: '*嗅了嗅（同行同列無邪惡）*', sample: {} },
+      { key: "bloodhound.N", label: "最近邪惡在北方", vars: [], def: "*指向北方*", sample: {} },
+      { key: "bloodhound.E", label: "最近邪惡在東方", vars: [], def: "*指向東方*", sample: {} },
+      { key: "bloodhound.S", label: "最近邪惡在南方", vars: [], def: "*指向南方*", sample: {} },
+      { key: "bloodhound.W", label: "最近邪惡在西方", vars: [], def: "*指向西方*", sample: {} },
+      { key: "bloodhound.bark", label: "多個方向等距（大叫）", vars: [], def: "*汪！汪！汪！*", sample: {} },
+      { key: "bloodhound.sniff", label: "同行同列無邪惡（嗅）", vars: [], def: "*嗅嗅*", sample: {} },
     ],
   },
   {
-    roleId: 'Reporter',
+    roleId: "Reporter",
     items: [
-      { key: 'reporter.steps', label: '距離最近邪惡步數', vars: ['n'], def: '我距離最近的邪惡身份有 {n} 步！', sample: { n: 2 } },
-      { key: 'reporter.none',  label: '未發現邪惡時', vars: [], def: '我沒有發現任何邪惡身份。', sample: {} },
+      { key: "reporter.steps", label: "距離最近邪惡步數", vars: ["n"], def: "我距離最近的邪惡身份只有 {n} 步之遙！", sample: {"n":2} },
+      { key: "reporter.none", label: "未發現邪惡時", vars: [], def: "我沒有發現任何邪惡身份。", sample: {} },
     ],
   },
   {
-    roleId: 'Skeptic',
+    roleId: "Skeptic",
     items: [
-      { key: 'skeptic.good',   label: '公布目標為好人', vars: ['addr'], def: '#{addr} 是好人。', sample: { addr: 4 } },
-      { key: 'skeptic.evil',   label: '公布目標為邪惡', vars: ['addr'], def: '#{addr} 是邪惡的。', sample: { addr: 4 } },
-      { key: 'skeptic.refuse', label: '聲望不足拒絕發言', vars: [], def: '抱歉，你無法被信任。', sample: {} },
+      { key: "skeptic.good", label: "公布目標為好人", vars: ["addr"], def: "#{addr} 是善良", sample: {"addr":4} },
+      { key: "skeptic.evil", label: "公布目標為邪惡", vars: ["addr"], def: "#{addr} 是邪惡", sample: {"addr":4} },
+      { key: "skeptic.refuse", label: "聲望不足拒絕發言", vars: [], def: "抱歉，你不值得信任。", sample: {} },
     ],
   },
   {
-    roleId: 'Private Eye',
+    roleId: "Private Eye",
     items: [
-      { key: 'privateeye.wait', label: '未滿 10 小時等待提示', vars: [], def: '（第 10 小時到達後公布線索…）', sample: {} },
-      { key: 'privateeye.clue', label: '第 10 小時指出爪牙', vars: ['addr'], def: '#{addr} 是爪牙。', sample: { addr: 8 } },
-      { key: 'privateeye.none', label: '無未調查爪牙時', vars: [], def: '我一無所獲。', sample: {} },
+      { key: "privateeye.wait", label: "未滿 10 小時等待提示", vars: [], def: "", sample: {} },
+      { key: "privateeye.clue", label: "第 10 小時指出爪牙", vars: ["addr"], def: "#{addr} 是一名爪牙。", sample: {"addr":8} },
+      { key: "privateeye.none", label: "無未調查爪牙時", vars: [], def: "我一無所獲。", sample: {} },
     ],
   },
   {
-    roleId: 'Doppelganger',
+    roleId: "Doppelganger",
     items: [
-      { key: 'doppelganger.bad',  label: '目標說謊／被污染（或自身說謊）', vars: [], def: '事情不太對勁。', sample: {} },
-      { key: 'doppelganger.copy', label: '成功複製目標外觀', vars: ['addr', 'role'], def: '（已複製 #{addr}「{role}」的外觀）', sample: { addr: 3, role: '裁縫' } },
+      { key: "doppelganger.bad", label: "目標說謊／被污染（或自身說謊）", vars: [], def: "事情不太對勁。", sample: {} },
+      { key: "doppelganger.copy", label: "成功複製目標外觀", vars: ["addr","role"], def: "（已複製 #{addr}「{role}」的外觀）", sample: {"addr":3,"role":"裁縫"} },
     ],
   },
   {
-    roleId: 'Researcher',
+    roleId: "Researcher",
     items: [
-      { key: 'researcher.study', label: '被調查時宣告研究類別', vars: ['cls'], def: '我正在研究小鎮上的「{cls}」。', sample: { cls: '爪牙' } },
-      { key: 'researcher.yes',   label: '技能判定：屬於該類別', vars: ['addr', 'cls'], def: '#{addr} 是「{cls}」。', sample: { addr: 5, cls: '爪牙' } },
-      { key: 'researcher.no',    label: '技能判定：不屬於該類別', vars: ['addr', 'cls'], def: '#{addr} 不是「{cls}」。', sample: { addr: 5, cls: '爪牙' } },
+      { key: "researcher.study", label: "被調查時宣告研究類別", vars: ["cls"], def: "我會調查鎮上的{cls}。", sample: {"cls":"爪牙"} },
+      { key: "researcher.yes", label: "技能判定：屬於該類別", vars: ["addr","cls"], def: "#{addr} 是{cls}。", sample: {"addr":5,"cls":"爪牙"} },
+      { key: "researcher.no", label: "技能判定：不屬於該類別", vars: ["addr","cls"], def: "#{addr} 不是{cls}。", sample: {"addr":5,"cls":"爪牙"} },
     ],
   },
   {
-    roleId: 'Therapist',
+    roleId: "Therapist",
     items: [
-      { key: 'therapist.count', label: '相鄰邪惡人數', vars: ['n'], def: '我有 {n} 位邪惡的客戶。', sample: { n: 2 } },
+      { key: "therapist.count", label: "相鄰邪惡人數", vars: ["n"], def: "我有 {n} 位邪惡病人。", sample: {"n":2} },
     ],
   },
   {
-    roleId: 'Mailman',
+    roleId: "Mailman",
     items: [
-      { key: 'mailman.clue', label: '在場與不在場身份', vars: ['roleA', 'roleB'], def: '「{roleA}」住在鎮上，我從未聽說過「{roleB}」。', sample: { roleA: '牧師', roleB: '跟蹤狂' } },
-      { key: 'mailman.none', label: '無可選角色時', vars: [], def: '今天的郵件似乎送完了。', sample: {} },
+      { key: "mailman.clue", label: "在場與不在場身份", vars: ["roleA","roleB"], def: "{roleA}住在鎮上，我從沒聽說過{roleB}。", sample: {"roleA":"牧師","roleB":"跟蹤狂"} },
+      { key: "mailman.none", label: "無可選角色時", vars: [], def: "今天的郵件似乎送完了。", sample: {} },
     ],
   },
   {
-    roleId: 'Gossip',
+    roleId: "Gossip",
     items: [
-      { key: 'gossip.count', label: '某名邪惡周圍鄰居數', vars: ['n'], def: '聽說鎮上有個怪人周圍有 {n} 位鄰居。', sample: { n: 5 } },
+      { key: "gossip.count", label: "某名邪惡周圍鄰居數", vars: ["n"], def: "我聽說鎮上有個奇怪的傢伙有 {n} 個鄰居。", sample: {"n":5} },
     ],
   },
   {
-    roleId: 'Broker',
+    roleId: "Broker",
     items: [
-      { key: 'broker.count', label: '犯罪現場周圍邪惡數', vars: ['n'], def: '犯罪現場周圍有 {n} 名邪惡身份。', sample: { n: 1 } },
+      { key: "broker.count", label: "犯罪現場周圍邪惡數", vars: ["n"], def: "犯罪現場附近有 {n} 名邪惡身份。", sample: {"n":1} },
     ],
   },
   {
-    roleId: 'Iconographer',
+    roleId: "Iconographer",
     items: [
-      { key: 'iconographer.count', label: '更近犯罪現場之非老實人門牌和', vars: ['n'], def: '我製作了 {n} 件聖像。', sample: { n: 11 } },
+      { key: "iconographer.count", label: "更近犯罪現場之非老實人門牌和", vars: ["n"], def: "我畫了 {n} 幅聖像", sample: {"n":11} },
     ],
   },
   {
-    roleId: 'Witness',
+    roleId: "Witness",
     items: [
-      { key: 'witness.steps', label: '距離犯罪現場步數', vars: ['n'], def: '犯罪現場距離這裡有 {n} 步……', sample: { n: 3 } },
+      { key: "witness.steps", label: "距離犯罪現場步數", vars: ["n"], def: "犯罪現場離我 {n} 步……", sample: {"n":3} },
     ],
   },
   {
-    roleId: 'Artist',
+    roleId: "Artist",
     items: [
-      { key: 'artist.paint', label: '畫出邪惡假扮的身份', vars: ['role'], def: '我畫了一幅「{role}」的畫像。', sample: { role: '牧師' } },
-      { key: 'artist.blank', label: '無合法目標（空白畫布）', vars: [], def: '我畫了一張空白畫布。', sample: {} },
+      { key: "artist.paint", label: "畫出邪惡假扮的身份", vars: ["role"], def: "我畫了一幅「{role}」的畫像。", sample: {"role":"牧師"} },
+      { key: "artist.blank", label: "無合法目標（空白畫布）", vars: [], def: "我畫了一張空白畫布。", sample: {} },
     ],
   },
   {
-    roleId: 'Mythomaniac',
+    roleId: "Mythomaniac",
     items: [
-      { key: 'mythomaniac.copy', label: '變身為嫌疑名單的老實人', vars: ['role'], def: '（已假扮成「{role}」）', sample: { role: '記者' } },
+      { key: "mythomaniac.copy", label: "變身為嫌疑名單的老實人", vars: ["role"], def: "（已假扮成「{role}」）", sample: {"role":"記者"} },
     ],
   },
   {
-    roleId: 'Good Cop',
+    roleId: "Good Cop",
     items: [
-      { key: 'goodcop.friend', label: '好警察／壞警察發動技能', vars: ['addr'], def: '我和 #{addr} 成了朋友。', sample: { addr: 4 } },
+      { key: "goodcop.friend", label: "好警察／壞警察發動技能", vars: ["addr"], def: "我和 #{addr} 成了朋友。", sample: {"addr":4} },
     ],
   },
   {
-    roleId: 'Teacher',
+    roleId: "Teacher",
     items: [
-      { key: 'teacher.count', label: '相鄰直行邪惡人數', vars: ['n'], def: '我有 {n} 名學生。', sample: { n: 2 } },
+      { key: "teacher.count", label: "相鄰直行邪惡人數", vars: ["n"], def: "我有 {n} 名學生。", sample: {"n":2} },
     ],
   },
   {
-    roleId: 'Librarian',
+    roleId: "Librarian",
     items: [
-      { key: 'librarian.read', label: '公布目標門牌', vars: ['addr'], def: '我讀到了關於 #{addr} 的書。', sample: { addr: 7 } },
+      { key: "librarian.read", label: "公布目標門牌", vars: ["addr"], def: "我讀到了關於 #{addr} 的書。", sample: {"addr":7} },
     ],
   },
   {
-    roleId: 'Gentleman',
+    roleId: "Gentleman",
     items: [
-      { key: 'gentleman.wait',    label: '等待鐘響提示', vars: [], def: '（鐘樓敲響時將為相鄰老實人恢復技能）', sample: {} },
-      { key: 'gentleman.restore', label: '鐘響恢復鄰居技能', vars: ['addr'], def: '#{addr} 的朋友善用了我的服務（已恢復技能）。', sample: { addr: 3 } },
-      { key: 'gentleman.none',    label: '無可恢復目標時', vars: [], def: '抱歉，此時不需要我的服務。', sample: {} },
+      { key: "gentleman.wait", label: "等待鐘響提示", vars: [], def: "（鐘樓敲響時將為相鄰老實人恢復技能）", sample: {} },
+      { key: "gentleman.restore", label: "鐘響恢復鄰居技能", vars: ["addr"], def: "#{addr} 的朋友善用了我的服務（已恢復技能）。", sample: {"addr":3} },
+      { key: "gentleman.none", label: "無可恢復目標時", vars: [], def: "抱歉，此時不需要我的服務。", sample: {} },
     ],
   },
   {
-    roleId: 'Gargoyle',
+    roleId: "Gargoyle",
     items: [
-      { key: 'gargoyle.wait', label: '等待鐘響提示', vars: [], def: '（等待鐘樓敲響……）', sample: {} },
-      { key: 'gargoyle.see',  label: '鐘響看見邪惡身份', vars: ['role'], def: '我……看到了……「{role}」。', sample: { role: '下毒者' } },
-      { key: 'gargoyle.none', label: '已無剩餘邪惡可報', vars: [], def: '我……看不到……剩下的了。', sample: {} },
+      { key: "gargoyle.wait", label: "等待鐘響提示", vars: [], def: "（等待鐘樓敲響……）", sample: {} },
+      { key: "gargoyle.see", label: "鐘響看見邪惡身份", vars: ["role"], def: "我……看到了……「{role}」。", sample: {"role":"下毒者"} },
+      { key: "gargoyle.none", label: "已無剩餘邪惡可報", vars: [], def: "我……看不到……剩下的了。", sample: {} },
     ],
   },
   {
-    roleId: 'Alerter',
+    roleId: "Alerter",
     items: [
-      { key: 'alerter.count', label: '地點相鄰邪惡數', vars: ['loc', 'n'], def: '「{loc}」相鄰處有 {n} 名邪惡角色。', sample: { loc: '犯罪現場', n: 1 } },
+      { key: "alerter.count", label: "地點相鄰邪惡數", vars: ["loc","n"], def: "「{loc}」相鄰處有 {n} 名邪惡角色。", sample: {"loc":"犯罪現場","n":1} },
     ],
   },
   {
-    roleId: 'Journalist',
+    roleId: "Journalist",
     items: [
-      { key: 'journalist.rep', label: '公布聲望評價', vars: ['rep'], def: '大家認為你是位「{rep}」的偵探。', sample: { rep: '卓越' } },
+      { key: "journalist.rep", label: "公布聲望評價", vars: ["rep"], def: "大家認為你是位「{rep}」的偵探。", sample: {"rep":"卓越"} },
     ],
   },
   {
-    roleId: 'Publisher',
+    roleId: "Publisher",
     items: [
-      { key: 'publisher.client', label: '指定保護客戶門牌', vars: ['addr'], def: '請不要打擾 #{addr}！', sample: { addr: 9 } },
-      { key: 'publisher.none',   label: '無可指定客戶時', vars: [], def: '我沒有客戶。', sample: {} },
+      { key: "publisher.client", label: "指定保護客戶門牌", vars: ["addr"], def: "請不要打擾 #{addr}！", sample: {"addr":9} },
+      { key: "publisher.none", label: "無可指定客戶時", vars: [], def: "我沒有客戶。", sample: {} },
     ],
   },
   {
-    roleId: 'Politician',
+    roleId: "Politician",
     items: [
-      { key: 'politician.good', label: '三人中多數為好人', vars: ['list'], def: '{list} 大多是好人。', sample: { list: '#1、#4、#7' } },
-      { key: 'politician.evil', label: '三人中多數為邪惡', vars: ['list'], def: '{list} 大多是邪惡份子。', sample: { list: '#1、#4、#7' } },
+      { key: "politician.good", label: "三人中多數為好人", vars: ["list"], def: "{list} 大多是好人。", sample: {"list":"#1、#4、#7"} },
+      { key: "politician.evil", label: "三人中多數為邪惡", vars: ["list"], def: "{list} 大多是邪惡份子。", sample: {"list":"#1、#4、#7"} },
     ],
   },
   {
-    roleId: 'Bounty Hunter',
+    roleId: "Bounty Hunter",
     items: [
-      { key: 'bountyhunter.pair', label: '公布兩個候選門牌', vars: ['a', 'b'], def: '我的目標是 #{a} 或 #{b}。', sample: { a: 3, b: 8 } },
-      { key: 'bountyhunter.none', label: '無目標時', vars: [], def: '我來晚了，沒有目標。', sample: {} },
+      { key: "bountyhunter.pair", label: "公布兩個候選門牌", vars: ["a","b"], def: "我的目標是 #{a} 或 #{b}。", sample: {"a":3,"b":8} },
+      { key: "bountyhunter.none", label: "無目標時", vars: [], def: "我來晚了，沒有目標。", sample: {} },
     ],
   },
   {
-    roleId: 'Stalker',
+    roleId: "Stalker",
     items: [
-      { key: 'stalker.copy', label: '複製鄰居外觀', vars: ['addr', 'role'], def: '（已複製鄰居 #{addr}「{role}」的外觀）', sample: { addr: 5, role: '記者' } },
+      { key: "stalker.copy", label: "複製鄰居外觀", vars: ["addr","role"], def: "（已複製鄰居 #{addr}「{role}」的外觀）", sample: {"addr":5,"role":"記者"} },
     ],
   },
   {
-    roleId: 'Plant',
+    roleId: "Plant",
     items: [
-      { key: 'plant.reveal', label: '第 18 小時顯露真身', vars: ['role'], def: '我剛才在假扮「{role}」！', sample: { role: '牧師' } },
-      { key: 'plant.none',   label: '無邪惡偽裝目標時', vars: [], def: '我找不到任何目標！', sample: {} },
+      { key: "plant.reveal", label: "第 18 小時顯露真身", vars: ["role"], def: "我剛才在假扮「{role}」！", sample: {"role":"牧師"} },
+      { key: "plant.none", label: "無邪惡偽裝目標時", vars: [], def: "我找不到任何目標！", sample: {} },
     ],
   },
   {
-    roleId: 'Belfry',
+    roleId: "Belfry",
     items: [
-      { key: 'belfry.ring', label: '被調查敲鐘發言', vars: [], def: '叮噹！叮噹！', sample: {} },
+      { key: "belfry.ring", label: "被調查敲鐘發言", vars: [], def: "叮噹！叮噹！", sample: {} },
     ],
   },
 ];
