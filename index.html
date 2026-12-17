@@ -315,9 +315,10 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .game-shell .banner       { order: 3; }
 .game-shell .toolkit-wrap { order: 4; }
 .game-shell .board-wrap   { order: 5; }
-.game-shell .inspector    { order: 6; }
-.game-shell .tabs-bar     { order: 7; }
-.game-shell .drawer-panel { order: 8; }
+.game-shell .stamps-tray  { order: 6; }
+.game-shell .inspector    { order: 7; }
+.game-shell .tabs-bar     { order: 8; }
+.game-shell .drawer-panel { order: 9; }
 .hud-top {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   background: var(--surface); border: 1px solid var(--border);
@@ -388,6 +389,52 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .ratio-tag {
   font-family: var(--font-mono); font-size: 11px; font-weight: 800;
   padding: 2px 6px; border-radius: 5px;
+}
+
+/* ---- Active Stamps Tray (under board) ---- */
+.stamps-tray {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 7px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.stamps-tray-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 10.5px; color: var(--ink-muted); font-weight: 800;
+}
+.stamps-tray-list {
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+}
+.stamp-tray-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 7px; border-radius: 7px;
+  font-size: 11px; font-weight: 800; line-height: 1.25;
+  border: 1px solid var(--border-hi);
+  background: #14100d; color: var(--ink);
+  white-space: nowrap;
+  transition: transform 0.06s, border-color 0.12s, background 0.12s;
+}
+.stamp-tray-btn:hover { border-color: var(--gold); background: #211a14; }
+.stamp-tray-btn:active { transform: scale(0.96); }
+.stamp-tray-btn.st-unrest {
+  background: rgba(229,88,80,0.2); border-color: rgba(229,88,80,0.65); color: #ffc5c0;
+}
+.stamp-tray-btn.st-quirk-pos {
+  background: rgba(78,184,114,0.14); border-color: rgba(78,184,114,0.5); color: #b7f2cb;
+}
+.stamp-tray-btn.st-quirk-neg {
+  background: rgba(190,114,245,0.16); border-color: rgba(190,114,245,0.52); color: #e2c2ff;
+}
+.stamp-tray-btn.st-role-Innocent  { border-color: rgba(83,169,236,0.5);  background: rgba(83,169,236,0.12); }
+.stamp-tray-btn.st-role-Meddler   { border-color: rgba(235,160,59,0.52); background: rgba(235,160,59,0.12); }
+.stamp-tray-btn.st-role-Underling { border-color: rgba(229,88,80,0.52);  background: rgba(229,88,80,0.12); }
+.stamp-tray-btn.st-role-Traitor   { border-color: rgba(190,114,245,0.54);background: rgba(190,114,245,0.13); }
+.stamp-tray-btn.st-pardon {
+  opacity: 0.85;
+}
+.stamp-tray-empty {
+  font-size: 11px; color: var(--ink-muted); padding: 1px 0;
 }
 
 /* ---- Alert / Ability Mode Banners ---- */
@@ -1188,6 +1235,28 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     -webkit-overflow-scrolling: touch;
     padding-right: 1px;
   }
+  .game-left > * {
+    order: unset;
+  }
+  .game-left .hud-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 5px 7px;
+  }
+  .game-left .hud-strip .rep-bar {
+    justify-content: space-between;
+  }
+  .game-left .hud-strip .rep-pip { width: 13px; height: 13px; font-size: 8.5px; }
+  .game-left .hud-strip .rep-label { font-size: 10.5px; margin-left: auto; }
+  .game-left .hud-strip .ratio-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .game-left .hud-strip .ratio-tag {
+    font-size: 10.5px; padding: 2px 3px; text-align: center;
+  }
   .game-center {
     display: flex;
     flex-direction: column;
@@ -1210,18 +1279,18 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     width: 100%;
     max-width: 480px;
   }
-  .game-center .hud-strip {
+  .game-center .stamps-tray {
     order: 3;
     margin: 0 auto;
     width: 100%;
     max-width: 480px;
     padding: 4px 7px;
-    gap: 5px;
+    gap: 3px;
   }
-  .game-center .hud-strip .rep-pip { width: 12px; height: 12px; font-size: 8.5px; }
-  .game-center .hud-strip .rep-label { font-size: 10.5px; margin-left: 3px; }
-  .game-center .hud-strip .ratio-strip { gap: 3px; }
-  .game-center .hud-strip .ratio-tag { font-size: 10.5px; padding: 1.5px 5px; }
+  .game-center .stamps-tray .stamp-tray-btn {
+    padding: 2.5px 6px;
+    font-size: 10.5px;
+  }
   .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
   .game-left .hud-left { flex: 1 1 100%; }
   .game-left .hud-right { width: 100%; justify-content: space-between; }
@@ -6309,6 +6378,11 @@ function openQuirksModal() {
   render();
 }
 
+function openStampDetailModal(kind, id) {
+  APP.modal = { type: 'stamp_detail', kind, id };
+  render();
+}
+
 function openQuickCaseModal() {
   const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
   APP.quickCfg.tier = Math.min(APP.quickCfg.tier, maxT);
@@ -6899,6 +6973,28 @@ function renderGame() {
         <!-- Detective Corkboard Toolkit (Interact / Pen / Eraser / Pushpin) -->
         ${renderToolkitBar(g)}
 
+        <!-- Rep & Ratio Strip (between Toolkit and Inspector in Landscape left column, below HUD in Portrait via order:2) -->
+        <div class="hud-strip">
+          <div class="rep-bar">
+            ${smokerHidden ? `
+              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
+            ` : `
+              <div style="display:flex;align-items:center;gap:3px">
+                ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
+              </div>
+              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
+                ${repStatusZh(rawRepSt)}${ratioGlitch && !g.revealAll ? ' 📻' : ''}
+              </span>
+            `}
+          </div>
+          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
+            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
+            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
+            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
+            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
+          </div>
+        </div>
+
         <!-- Selected Tile Inspector Dock -->
         ${renderInspector(g, selTile)}
       </div>
@@ -6967,26 +7063,8 @@ function renderGame() {
           </div>
         </div>
 
-        <!-- Rep & Ratio Strip (below board in Landscape, below HUD in Portrait via order:2) -->
-        <div class="hud-strip">
-          <div class="rep-bar">
-            ${smokerHidden ? `
-              <span class="pill" style="background:#262328;color:#b8b2c4">🚬 聲望 ???</span>
-            ` : `
-              ${[1,2,3,4,5,6].map(n => `<span class="rep-pip ${n <= g.rep ? 'on-' + rawRepSt : ''}">${n <= g.rep ? '★' : ''}</span>`).join('')}
-              <span class="rep-label" style="color:${rawRepSt==='excellent'?'var(--good)':rawRepSt==='good'?'var(--gold)':'var(--und)'}">
-                ${repStatusZh(rawRepSt)}
-              </span>
-            `}
-          </div>
-          <div class="ratio-strip" title="${ratioGlitch ? '無線電干擾/破損生效中' : '開局陣營比例'}">
-            <span class="ratio-tag pill-Innocent">老${shownRatio.Innocent}</span>
-            <span class="ratio-tag pill-Meddler">攪${shownRatio.Meddler}</span>
-            <span class="ratio-tag pill-Underling">爪${shownRatio.Underling}</span>
-            <span class="ratio-tag pill-Traitor">叛${shownRatio.Traitor}</span>
-            ${ratioGlitch && !g.revealAll ? '<span style="font-size:11px" title="比例欄受到干擾">📻</span>' : ''}
-          </div>
-        </div>
+        <!-- Active Stamps Tray (clickable pills directly under the board!) -->
+        ${renderStampsTray(g, run)}
       </div>
     </div>
 
@@ -7014,6 +7092,49 @@ function renderGame() {
       </div>
     </div>
   </div>`;
+}
+
+function renderStampsTray(g, run) {
+  const btns = [];
+  if (g.publicUnrest) {
+    btns.push(`<button class="stamp-tray-btn st-unrest" onclick="openStampDetailModal('public_unrest','Public Unrest')">🔥 民眾騷亂</button>`);
+  }
+  for (const qid of g.quirks) {
+    const q = QUIRKS[qid];
+    if (!q) continue;
+    const isChaos = run.chaosQuirks && run.chaosQuirks.includes(qid);
+    const cls = q.kind === 'pos' ? 'st-quirk-pos' : 'st-quirk-neg';
+    const ico = isChaos ? '🔥' : (q.kind === 'pos' ? '👁️' : '⚡');
+    btns.push(`<button class="stamp-tray-btn ${cls}" onclick="openStampDetailModal('quirk','${qid}')">${ico} ${esc(q.zh)}</button>`);
+  }
+  for (const rid of (run.alwaysInPlay || [])) {
+    const r = ROLES[rid];
+    if (!r) continue;
+    btns.push(`<button class="stamp-tray-btn st-role-${r.cls}" onclick="openStampDetailModal('always_in_play','${rid}')">👁️ 監視·<span class="cls-${r.cls}">${esc(r.zh)}</span></button>`);
+  }
+  for (const rid of (run.alwaysSuspected || [])) {
+    const r = ROLES[rid];
+    if (!r) continue;
+    btns.push(`<button class="stamp-tray-btn st-role-${r.cls}" onclick="openStampDetailModal('always_suspected','${rid}')">🔎 懷疑·<span class="cls-${r.cls}">${esc(r.zh)}</span></button>`);
+  }
+  for (const rid of (run.neverInPlay || [])) {
+    const r = ROLES[rid];
+    if (!r) continue;
+    btns.push(`<button class="stamp-tray-btn st-role-${r.cls} st-pardon" onclick="openStampDetailModal('never_in_play','${rid}')">🚫 赦免·<span class="cls-${r.cls}">${esc(r.zh)}</span></button>`);
+  }
+
+  const clueCnt = getTotalClueCount(run);
+  return `
+    <div class="stamps-tray">
+      <div class="stamps-tray-head">
+        <span>🔖 本輪生效印章（點擊檢視詳情）</span>
+        <span>${clueCnt}/${MAX_RUN_STAMPS}</span>
+      </div>
+      ${btns.length
+        ? `<div class="stamps-tray-list">${btns.join('')}</div>`
+        : `<div class="stamp-tray-empty">目前尚未獲得印章（破案後於局後選擇領取）</div>`}
+    </div>
+  `;
 }
 
 function renderToolkitBar(g) {
@@ -7675,6 +7796,76 @@ function renderModal() {
     const activeQuirkCount = g.quirks.length + (g.publicUnrest ? 1 : 0);
     title = `⚡ 生效詞條（${activeQuirkCount}）`;
     body = renderQuirksDrawer(g, run);
+  }
+  else if (mod.type === 'stamp_detail') {
+    const run = APP.run;
+    if (mod.kind === 'public_unrest') {
+      title = '🔥 民眾騷亂（Public Unrest）';
+      body = `
+        <div class="stamp-card stamp-neg" style="min-height:auto;cursor:default">
+          <div class="stamp-top">
+            <div class="stamp-icon emblem-unrest-seal">!!!</div>
+            <div class="stamp-title">民眾騷亂</div>
+          </div>
+          <div class="stamp-body">解決案件時，你不再恢復聲望。（公眾偏愛、出版商等額外效果仍照常生效，且此狀態無法被移除。）</div>
+          <div class="stamp-quote">「街頭已經發生暴亂了！他們要徹底消滅辛迪加。」</div>
+        </div>
+      `;
+    } else if (mod.kind === 'quirk') {
+      const q = QUIRKS[mod.id];
+      const isChaos = run && run.chaosQuirks && run.chaosQuirks.includes(mod.id);
+      title = `${q.kind === 'pos' ? '👁️' : '⚡'} ${q.zh}`;
+      body = `
+        <div class="stamp-card stamp-quirk" style="min-height:auto;cursor:default">
+          <div class="stamp-meta-row">
+            <span class="pill ${isChaos ? 'pill-chaos' : q.kind === 'pos' ? 'pill-pos' : 'pill-neg'}">${isChaos ? '🔥 混亂統治（開局延續）' : q.kind === 'pos' ? '✨ 正面異常' : '⚡ 混亂統治'}</span>
+            <span class="pill pill-gold">T${q.tier} · ${esc(q.id)}</span>
+          </div>
+          <div class="stamp-top">
+            <div class="stamp-icon emblem-quirk-disc">${q.kind === 'pos' ? '👁️' : '⚡'}</div>
+            <div class="stamp-title">${esc(q.zh)}</div>
+          </div>
+          <div class="stamp-body">${renderStampEffectHtml({ desc: q.desc })}</div>
+        </div>
+      `;
+    } else {
+      const r = ROLES[mod.id];
+      const isSurveil = mod.kind === 'always_in_play';
+      const isPardon = mod.kind === 'never_in_play';
+      const actionTitle = isSurveil ? `監視${r.zh}。` : isPardon ? `赦免${r.zh}。` : `懷疑${r.zh}。`;
+      const suffix = isSurveil ? '始終在場。' : isPardon ? '永遠不會在場。' : '始終被列為嫌疑人。';
+      const quote = isSurveil
+        ? '「偵探，我不確定這合不合法，但有的人我們最好還是盯一下。」'
+        : isPardon
+        ? '「偵探，這傢伙有不在場證明，得排除他。」'
+        : '「我在這一帶見過這傢伙，應該把他列為嫌疑人。」';
+      title = `${r.glyph} ${actionTitle}`;
+      body = `
+        <div class="stamp-card" style="min-height:auto;cursor:default;margin-bottom:10px">
+          <div class="stamp-meta-row">
+            <span class="pill pill-${r.cls}">${getClassZh(r.cls)} · T${r.tier}</span>
+            <span class="pill pill-gold">${isSurveil ? '👁️ 始終在場' : isPardon ? '🚫 永不在場' : '🔎 始終嫌疑'}</span>
+          </div>
+          <div class="stamp-top">
+            <div class="stamp-icon">${r.glyph}</div>
+            <div class="stamp-title">${esc(actionTitle)}</div>
+          </div>
+          <div class="stamp-body"><strong class="cls-${r.cls}">${esc(r.zh)}</strong>${suffix}</div>
+          <div class="stamp-quote">${quote}</div>
+        </div>
+        <div class="card" style="background:var(--bg-desk);margin-bottom:0">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink)">${esc(r.desc)}</div>
+          <div style="font-size:11.5px;color:var(--ink-dim);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)">
+            <b>進階／說謊說明：</b><br>${esc(r.extra)}
+          </div>
+        </div>
+        ${SPEECH_ROLE_SET.has(r.id) ? `
+          <button class="btn btn-sm btn-block" style="margin-top:8px" onclick="openSpeechEditor('${r.id}')">
+            ✏️ 編輯「${esc(r.zh)}」的自定義發言句子
+          </button>
+        ` : ''}
+      `;
+    }
   }
   else if (mod.type === 'quick') {
     const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
