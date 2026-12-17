@@ -325,7 +325,34 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 .hud-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hud-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.hud-icons { display: flex; align-items: center; gap: 4px; }
+.hud-icon-btn {
+  position: relative;
+  width: 28px; height: 26px;
+  padding: 0;
+  font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hud-icon-btn.has-quirks {
+  border-color: rgba(223,177,82,0.55);
+  color: var(--gold);
+}
+.hud-icon-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  min-width: 14px; height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #19130b;
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 900;
+  line-height: 14px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.65);
+  pointer-events: none;
+}
 
 .hud-clock {
   display: inline-flex; align-items: center; gap: 4px;
@@ -784,6 +811,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .log-list {
   max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
 }
+.modal-sheet .log-list { max-height: none; }
 .log-item {
   font-size: 11.5px; padding: 5px 8px; border-radius: 6px;
   background: var(--bg-desk); border-left: 3px solid var(--border-hi);
@@ -865,6 +893,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 }
 
 /* ---- Suspect Vertical List Styling (used in Landscape Right Sidebar) ---- */
+.landscape-suspects-panel { display: none; }
 .suspect-vlist { display: none; }
 
 /* ============================================================
@@ -875,6 +904,9 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   #app {
     max-width: 1120px;
     width: 100%;
+  }
+  #app:has(.game-shell) {
+    padding-bottom: var(--safe-bottom);
   }
   .screen {
     max-width: 780px;
@@ -924,22 +956,16 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     overflow: hidden;
     box-shadow: var(--shadow);
   }
-  .game-right .tabs-bar {
-    border: none;
-    border-bottom: 1px solid var(--border);
-    border-radius: 0;
-    padding: 4px;
-    flex-shrink: 0;
-    background: var(--bg-desk);
+  .game-right .tabs-bar,
+  .game-right .portrait-drawer-panel {
+    display: none;
   }
-  .game-right .tab-btn {
-    padding: 5px 3px;
-    font-size: 11px;
-  }
-  .game-right .drawer-panel {
+  .game-right .landscape-suspects-panel {
+    display: flex;
+    flex-direction: column;
     border: none;
     border-radius: 0;
-    padding: 6px 7px;
+    padding: 4px 6px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -947,62 +973,49 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     background: linear-gradient(180deg, #211a15 0%, #1a1410 100%);
   }
 
-  /* Switch Suspect List to Vertical Single-Column Clipboard Style! */
+  /* Switch Suspect List to Clean Vertical Single-Column Colored List! */
   .suspect-chips-view { display: none; }
   .suspect-vlist {
     display: flex;
     flex-direction: column;
     gap: 0;
   }
-  .sv-head {
-    font-size: 10.5px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    padding: 5px 4px 3px;
-    margin-top: 4px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .sv-head:first-child { margin-top: 0; }
   .sv-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 5px 4px;
+    padding: 4px 4px;
     border-bottom: 1px solid rgba(255,255,255,0.055);
     transition: background 0.1s;
   }
+  .sv-row:last-child { border-bottom: none; }
   .sv-row:active { background: rgba(223,177,82,0.12); }
-  .sv-row.mark-1 { opacity: 0.38; }
+  .sv-row.mark-1 { opacity: 0.4; }
   .sv-row.mark-1 .sv-name { text-decoration: line-through; }
   .sv-row.mark-2 { background: rgba(78,184,114,0.14); }
   .sv-row.mark-3 { background: rgba(190,114,245,0.16); }
   .sv-main {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
     flex: 1;
     text-align: left;
     font-size: 12px;
     font-weight: 700;
-    color: var(--ink);
-  }
-  .sv-dot {
-    width: 14px;
-    flex-shrink: 0;
-    text-align: center;
-    font-size: 10px;
-    line-height: 1;
   }
   .sv-glyph { font-size: 13px; flex-shrink: 0; }
   .sv-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .sv-mark {
+    margin-left: auto;
+    font-size: 11px;
+    line-height: 1;
+    flex-shrink: 0;
   }
   .sv-info {
     flex-shrink: 0;
@@ -1013,11 +1026,6 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.08);
     display: flex; align-items: center; justify-content: center;
-  }
-
-  .game-right .log-list {
-    max-height: none;
-    height: 100%;
   }
 
   /* Compact board tiles in short landscape phone height */
@@ -1064,6 +1072,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   .game-left .hud-top { padding: 5px 7px; flex-wrap: wrap; gap: 5px; }
   .game-left .hud-left { flex: 1 1 100%; }
   .game-left .hud-right { width: 100%; justify-content: space-between; }
+  .game-left .hud-icons { gap: 6px; }
   .game-left .hud-strip { padding: 5px 7px; gap: 5px; }
   .game-left .inspector { padding: 8px 9px; }
   .game-left .inspector .insp-head .btn { white-space: nowrap; flex-shrink: 0; padding: 4px 7px; font-size: 11px; }
@@ -1083,6 +1092,7 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
     .size-3 .tile { min-height: 92px; }
     .size-4 .tile { min-height: 70px; }
     .size-5 .tile { min-height: 56px; }
+    .sv-row { padding: 3.5px 4px; }
   }
 }
 
@@ -4896,6 +4906,18 @@ function openCodex(tab = 'roles') {
   render();
 }
 
+function openLogModal() {
+  if (!APP.game) return;
+  APP.modal = { type: 'log' };
+  render();
+}
+
+function openQuirksModal() {
+  if (!APP.game || !APP.run) return;
+  APP.modal = { type: 'quirks' };
+  render();
+}
+
 function openQuickCaseModal() {
   const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
   APP.quickCfg.tier = Math.min(APP.quickCfg.tier, maxT);
@@ -5420,10 +5442,11 @@ function renderGame() {
             </div>
           </div>
           <div class="hud-right">
-            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="APP.drawerTab='quirks';render()">
-              ⚡${activeQuirkCount}
-            </button>
-            <button class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px" onclick="openCodex('roles')">📖</button>
+            <div class="hud-icons">
+              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openLogModal()" title="案件日誌（${g.log.length}）" aria-label="案件日誌">📜</button>
+              <button class="btn btn-sm btn-ghost hud-icon-btn ${activeQuirkCount > 0 ? 'has-quirks' : ''}" onclick="openQuirksModal()" title="生效詞條（${activeQuirkCount}）" aria-label="生效詞條">⚡${activeQuirkCount > 0 ? `<span class="hud-icon-badge">${activeQuirkCount}</span>` : ''}</button>
+              <button class="btn btn-sm btn-ghost hud-icon-btn" onclick="openCodex('roles')" title="角色圖鑑" aria-label="角色圖鑑">📖</button>
+            </div>
             <div class="hud-clock ${clockRinging ? 'ringing' : ''} ${hasQuirk(g,'Ticking Clock') && g.time >= 18 ? 'warn' : ''}"
                  title="${clockGlitch ? '時鐘受到詞條干擾！' : '已流逝時間'}">
               ${clockRinging ? '🔔' : '⏱️'} ${dispHour}h${clockGlitch && !g.revealAll ? '?' : ''}
@@ -5532,9 +5555,12 @@ function renderGame() {
             ⚡ 詞條 (${activeQuirkCount})
           </button>
         </div>
-        <div class="drawer-panel">
-          ${APP.drawerTab === 'suspects' ? renderSuspectsDrawer(g) :
+        <div class="drawer-panel portrait-drawer-panel">
+          ${APP.drawerTab === 'suspects' ? renderSuspectsChips(g) :
             APP.drawerTab === 'log' ? renderLogDrawer(g) : renderQuirksDrawer(g, run)}
+        </div>
+        <div class="drawer-panel landscape-suspects-panel">
+          ${renderSuspectsVerticalList(g)}
         </div>
       </div>
     </div>
@@ -5832,14 +5858,14 @@ function renderInspector(g, tile) {
   `;
 }
 
-function renderSuspectsDrawer(g) {
+function renderSuspectsChips(g) {
   const classes = ['Innocent', 'Meddler', 'Underling', 'Traitor'];
   if (g.visibleSuspects.length === 0) {
     return `<div class="muted" style="text-align:center;padding:14px;font-size:12px">
       🕵️ 詞條「完美犯罪」生效中：嫌疑名單初始空白，隨著調查角色逐步記錄。
     </div>`;
   }
-  const chipsView = `
+  return `
     <div class="suspect-chips-view">
       <div class="muted" style="font-size:10.5px;margin-bottom:7px">
         點擊角色名稱可循環標記（無 → ❌排除 → ✅確認 → 🟣存疑）；點 ⓘ 查看完整技能
@@ -5868,42 +5894,37 @@ function renderSuspectsDrawer(g) {
       }).join('')}
     </div>
   `;
+}
 
-  const verticalListView = `
+function renderSuspectsVerticalList(g) {
+  const classes = ['Innocent', 'Meddler', 'Underling', 'Traitor'];
+  if (g.visibleSuspects.length === 0) {
+    return `<div class="muted" style="text-align:center;padding:14px;font-size:12px">
+      🕵️ 詞條「完美犯罪」生效中：嫌疑名單初始空白，隨著調查角色逐步記錄。
+    </div>`;
+  }
+  const ordered = classes.flatMap(cls =>
+    g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls)
+  );
+  return `
     <div class="suspect-vlist">
-      <div class="muted" style="font-size:10px;padding:0 4px 4px;border-bottom:1px dashed var(--border)">
-        點列循環標記（●→❌→✅→🟣）· 點ⓘ看技能
-      </div>
-      ${classes.map(cls => {
-        const list = g.visibleSuspects.filter(id => ROLES[id] && ROLES[id].cls === cls);
-        if (list.length === 0) return '';
-        const dotColor = CLASS_META[cls].color;
+      ${ordered.map(id => {
+        const r = ROLES[id];
+        const mk = g.suspectMarks[id] || 0;
+        const mkSym = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : '';
         return `
-          <div class="sv-head cls-${cls}">
-            <span>${getClassZh(cls)}</span>
-            <span class="mono">${list.length}</span>
+          <div class="sv-row mark-${mk}">
+            <button class="sv-main" onclick="cycleSuspectMark('${id}')">
+              <span class="sv-glyph">${r.glyph}</span>
+              <span class="sv-name cls-${r.cls}">${esc(r.zh)}</span>
+              ${mkSym ? `<span class="sv-mark">${mkSym}</span>` : ''}
+            </button>
+            <button class="sv-info" onclick="openRoleModal('${id}')">ⓘ</button>
           </div>
-          ${list.map(id => {
-            const r = ROLES[id];
-            const mk = g.suspectMarks[id] || 0;
-            const dotHtml = mk === 1 ? '❌' : mk === 2 ? '✅' : mk === 3 ? '🟣' : `<span style="color:${dotColor}">●</span>`;
-            return `
-              <div class="sv-row mark-${mk}">
-                <button class="sv-main" onclick="cycleSuspectMark('${id}')">
-                  <span class="sv-dot">${dotHtml}</span>
-                  <span class="sv-glyph">${r.glyph}</span>
-                  <span class="sv-name">${esc(r.zh)}</span>
-                </button>
-                <button class="sv-info" onclick="openRoleModal('${id}')">ⓘ</button>
-              </div>
-            `;
-          }).join('')}
         `;
       }).join('')}
     </div>
   `;
-
-  return chipsView + verticalListView;
 }
 
 function renderLogDrawer(g) {
@@ -6085,6 +6106,20 @@ function renderModal() {
   else if (mod.type === 'codex') {
     title = '📖 辦公室完整圖鑑（The Office）';
     body = renderCodexBody();
+  }
+  else if (mod.type === 'log') {
+    const g = APP.game;
+    if (!g) return '';
+    title = `📜 案件日誌（${g.log.length}）`;
+    body = renderLogDrawer(g);
+  }
+  else if (mod.type === 'quirks') {
+    const g = APP.game;
+    const run = APP.run;
+    if (!g || !run) return '';
+    const activeQuirkCount = g.quirks.length + (g.publicUnrest ? 1 : 0);
+    title = `⚡ 生效詞條（${activeQuirkCount}）`;
+    body = renderQuirksDrawer(g, run);
   }
   else if (mod.type === 'quick') {
     const maxT = APP.meta.unlockAllTiers ? 9 : APP.meta.maxUnlockedTier;
