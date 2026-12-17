@@ -863,20 +863,81 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .log-item.log-clock  { border-left-color: var(--gold); color: #f8e2ad; }
 .log-h { font-family: var(--font-mono); color: var(--ink-muted); flex-shrink: 0; font-size: 10.5px; }
 
-/* ---- Post-Case Stamps ---- */
+/* ---- Post-Case Stamps (Authentic Noir 3-Card Layout) ---- */
+.stamps-screen {
+  max-width: 780px;
+}
+.stamps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+@media (min-width: 600px) {
+  .stamps-grid.multi {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
 .stamp-card {
-  background: var(--surface);
+  position: relative;
+  background: linear-gradient(180deg, #100d0b 0%, #090706 100%);
   border: 1.5px solid var(--border-hi);
   border-radius: 13px;
-  padding: 13px;
-  margin-bottom: 10px;
+  padding: 16px 14px 14px;
   text-align: left; width: 100%;
-  transition: transform 0.08s, border-color 0.15s;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+  transition: transform 0.08s, border-color 0.15s, box-shadow 0.15s;
 }
+.stamp-card:hover { border-color: var(--gold); box-shadow: 0 8px 24px rgba(223,177,82,0.16); }
 .stamp-card:active { transform: scale(0.98); border-color: var(--gold); }
 .stamp-card.stamp-pos { border-color: rgba(78,184,114,0.55); }
 .stamp-card.stamp-neg { border-color: rgba(229,88,80,0.55); }
-.stamp-card.stamp-mandatory { border-color: var(--gold); background: linear-gradient(160deg, #2c2216 0%, #1e1712 100%); }
+.stamp-card.stamp-quirk { border-color: rgba(190,114,245,0.65); }
+.stamp-card.stamp-mandatory { border-color: var(--gold); background: linear-gradient(180deg, #271e13 0%, #140f0b 100%); }
+
+.stamp-top {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+}
+.stamp-icon {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: rgba(243,236,221,0.08);
+  border: 1px solid rgba(243,236,221,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 27px; line-height: 1;
+}
+.stamp-card.stamp-quirk .stamp-icon {
+  background: rgba(243,236,221,0.92); color: #120e0b; border-color: #fff;
+}
+.stamp-title {
+  font-size: 17px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px;
+}
+.stamp-card.stamp-quirk .stamp-title { color: #d186ff; }
+.stamp-card.stamp-mandatory .stamp-title { color: var(--gold); }
+.stamp-body {
+  font-size: 13px; color: var(--ink); line-height: 1.5; text-align: left;
+  padding: 6px 2px;
+}
+.stamp-body .evil-word { color: var(--und); font-weight: 900; }
+.stamp-quote {
+  font-size: 11.5px; color: var(--ink-dim); font-style: italic;
+  line-height: 1.45; padding-top: 8px;
+  border-top: 1px dashed rgba(255,255,255,0.14);
+}
+.stamp-meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+}
+.stamp-info-btn {
+  padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink-dim);
+}
+.stamp-info-btn:hover { color: var(--gold); border-color: var(--gold); }
+.banner-post-notice {
+  background: rgba(223,177,82,0.14);
+  border: 1px solid rgba(223,177,82,0.52);
+  color: #fce5ad;
+}
 
 /* ---- Modal / Bottom Sheet ---- */
 .modal-backdrop {
@@ -1875,6 +1936,44 @@ function getChaosCount(mode, tier) {
 }
 
 const QUIRK_LIST = Object.values(QUIRKS);
+
+// Mutual-exclusion pairs between quirks (Bilibili Wiki: 混乱统治)
+const QUIRK_MUTEX_PAIRS = [
+  ['Faulty Clock', 'Broken Clock'],
+  ['Perfect Crime', 'Evil Suspects'],
+  ['Radio Interference', 'Broken Radio'],
+];
+
+// Quirks tied to specific roles: cannot be generated if any required role is pardoned (neverInPlay)
+const QUIRK_ROLE_REQUIREMENTS = {
+  'Good Intuition':       ['Partner'],
+  'Dark Whispers':        ['Gossip'],
+  'Deadly Aim':           ['Hitman'],
+  'Jealousy':             ['Romantic', 'Casanova'],
+  'Hidden Smirk':         ['Scoundrel'],
+  'Medical Breakthrough': ['Surgeon'],
+  'Paranoia':             ['Skeptic'],
+  'Dirty Cop':            ['Partner'],
+  'Unholy Land':          ['Priest'],
+  'Shrink':               ['Therapist'],
+  'That Smile':           ['Idol'],
+  'Setup':                ['Fall Guy'],
+};
+
+function isQuirkMutexBlocked(activeQuirks, candidateId) {
+  for (const [a, b] of QUIRK_MUTEX_PAIRS) {
+    if (candidateId === a && activeQuirks.includes(b)) return true;
+    if (candidateId === b && activeQuirks.includes(a)) return true;
+  }
+  return false;
+}
+
+function isQuirkRoleBlocked(neverInPlay, candidateId) {
+  const reqs = QUIRK_ROLE_REQUIREMENTS[candidateId];
+  if (!reqs) return false;
+  return reqs.some(r => neverInPlay.includes(r));
+}
+
 const TIER_INFO = [
   { tier: 1, title: 'T1 · 初出茅廬', sub: '基礎41角色 · 3×3起手' },
   { tier: 2, title: 'T2 · 封鎖門扉', sub: '解鎖門鎖系4角色 · 內外忠誠' },
@@ -2510,6 +2609,7 @@ function createRunFromLead(lead) {
     alwaysInPlay: [],
     alwaysSuspected: [],
     neverInPlay: [],
+    lastStampNotice: null,
     stampsHistory: lead.chaosQuirks.map(q => ({ type: 'chaos', quirk: q, label: `混亂統治：${QUIRKS[q].zh}` })),
     isQuickCase: false,
   };
@@ -2557,6 +2657,7 @@ function generateCase(run) {
     const chance = run.caseIndex <= 2 ? 0 : Math.min(0.6, (prog - 0.25) * 0.5 + (tier - 1) * 0.035);
     hasTraitor = size >= 4 && Math.random() < chance;
   }
+  if (run.alwaysInPlay.some(id => ROLES[id] && ROLES[id].cls === 'Traitor')) hasTraitor = true;
   if (poolByCls.Traitor.length === 0) hasTraitor = false;
 
   // Prime suspects available for this case
@@ -3355,6 +3456,11 @@ function tryBuildCase(run, size, tier, mode, isFinalCase, quirks, poolByCls, for
 
   const emptyLog = actualEmptyCount > 0 ? ` · ${actualEmptyCount} 格空地` : ' · 全版滿員';
   addLog(state, `📁 第 ${run.caseIndex}/${run.casesTotal} 案展開調查（${size}×${size} · ${roleTiles.length} 名嫌疑人${emptyLog}）`, 'system');
+  if (run.lastStampNotice) {
+    state.postStampNotice = run.lastStampNotice;
+    addLog(state, `📩 局後選擇生效：${run.lastStampNotice}`, 'clock');
+    run.lastStampNotice = null;
+  }
   if (state.hasClockTower) {
     addLog(state, `🕰️ 鎮上佇立著一座鐘樓，時刻留意鐘聲。`, 'info');
   }
@@ -4934,177 +5040,595 @@ function getHighlightsForTile(state, tile) {
 }
 
 // ============================================================
-// Between-Case Stamp / Clue Generation
+// Between-Case Post-Choice / Stamp System (Official Office Rules)
+// Reference: Bilibili Wiki (局后选择 + 混乱统治) & Miraheze Wiki
 // ============================================================
-function generatePostCaseStamps(run) {
-  const remainingAfterThis = run.casesTotal - run.caseIndex; // cases left to play
+const QUIRK_QUOTES = [
+  '「局勢走向已經不可同日而語，好戲要開場了。」',
+  '「辛迪加有自己的規則，但現在輪到我們改變規則了。」',
+];
 
-  // 1. Mandatory: Expand Jurisdiction (3x3 -> 4x4 after Case 3 in Standard, Case 2 in Challenge)
-  // Note: Challenge Mode leads start directly on 4x4; Standard stays 4x4 after expanding!
+function getEligibleQuirksForRun(run, positiveOnly = false, excludeIds = [], ignoreActiveIds = []) {
+  const active = run.quirks.filter(q => !ignoreActiveIds.includes(q));
+  return getUnlockedQuirks(run.tier, run.mode).filter(qid => {
+    if (active.includes(qid) || excludeIds.includes(qid)) return false;
+    if (positiveOnly && QUIRKS[qid].kind !== 'pos') return false;
+    if (isQuirkMutexBlocked(active, qid)) return false;
+    if (isQuirkRoleBlocked(run.neverInPlay, qid)) return false;
+    return true;
+  });
+}
+
+function rollWeightedRepGain(run) {
+  const space = run.maxRep - run.rep;
+  if (space <= 0) return 0;
+  let table;
+  if (run.caseIndex <= 3) table = [[1, 2], [2, 3], [3, 1]];
+  else if (run.caseIndex <= 7) table = [[1, 6], [2, 3], [3, 1]];
+  else table = [[1, 8], [2, 6], [3, 1]];
+  const valid = table.filter(([gain]) => gain <= space);
+  return valid.length ? pickWeighted(valid) : 0;
+}
+
+function getAllRoleStampCount(run) {
+  return run.alwaysInPlay.length + run.neverInPlay.length + run.alwaysSuspected.length;
+}
+
+function getTotalClueCount(run) {
+  return run.quirks.length + getAllRoleStampCount(run);
+}
+
+function getAllRemovableStamps(run) {
+  const list = [];
+  for (const q of run.quirks) list.push({ kind: 'quirk', id: q });
+  for (const r of run.alwaysInPlay) list.push({ kind: 'always_in_play', id: r });
+  for (const r of run.neverInPlay) list.push({ kind: 'never_in_play', id: r });
+  for (const r of run.alwaysSuspected) list.push({ kind: 'always_suspected', id: r });
+  return list;
+}
+
+function makeRoleStampCard(run, allowedClasses, hidden, usedRolesInBatch, forcedSubType = null) {
+  const stamped = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...run.alwaysSuspected, ...usedRolesInBatch]);
+  const pool = getUnlockedRoles(run.tier).filter(id =>
+    allowedClasses.includes(ROLES[id].cls) && !stamped.has(id)
+  );
+  if (pool.length === 0) return null;
+
+  // Pick a subtype; if always_suspected, exclude primeSuspects (already always suspected)
+  const subTypes = forcedSubType
+    ? [forcedSubType]
+    : shuffle(['always_suspected', 'never_in_play', 'always_in_play']);
+
+  let chosenRole = null;
+  let subType = null;
+  for (const st of subTypes) {
+    const cands = st === 'always_suspected'
+      ? pool.filter(id => !run.primeSuspects.includes(id))
+      : pool;
+    if (cands.length > 0) {
+      chosenRole = pick(cands);
+      subType = st;
+      break;
+    }
+  }
+  if (!chosenRole) return null;
+  usedRolesInBatch.push(chosenRole);
+  const r = ROLES[chosenRole];
+
+  if (hidden) {
+    const clsLabel = allowedClasses.map(getClassZh).join('／');
+    return {
+      type: subType,
+      roleId: chosenRole,
+      hidden: true,
+      glyph: '❓',
+      title: '批准監視身份',
+      desc: `隨機新增 1 個身份印章（${clsLabel}，選擇後揭曉）。`,
+      quote: '「這份檔案被列為機密，批准簽字後才會拆封。」',
+      badge: '🕶️ 機密身份印章',
+      kind: 'neutral',
+    };
+  }
+
+  if (subType === 'always_suspected') {
+    return {
+      type: 'always_suspected',
+      roleId: chosenRole,
+      roleCls: r.cls,
+      roleZh: r.zh,
+      effectSuffix: '始終被列為嫌疑人。',
+      hidden: false,
+      glyph: r.glyph,
+      title: `懷疑${r.zh}。`,
+      desc: `${r.zh}始終被列為嫌疑人。`,
+      quote: '「我在這一帶見過這傢伙，應該把他列為嫌疑人。」',
+      badge: '🔎 始終嫌疑',
+      kind: 'neutral',
+    };
+  }
+  if (subType === 'never_in_play') {
+    return {
+      type: 'never_in_play',
+      roleId: chosenRole,
+      roleCls: r.cls,
+      roleZh: r.zh,
+      effectSuffix: '永遠不會在場。',
+      hidden: false,
+      glyph: r.glyph,
+      title: `赦免${r.zh}。`,
+      desc: `${r.zh}永遠不會在場。`,
+      quote: '「偵探，這傢伙有不在場證明，得排除他。」',
+      badge: '🚫 永不在場',
+      kind: (r.cls === 'Underling' || r.cls === 'Traitor') ? 'pos' : 'neutral',
+    };
+  }
+  return {
+    type: 'always_in_play',
+    roleId: chosenRole,
+    roleCls: r.cls,
+    roleZh: r.zh,
+    effectSuffix: '始終在場。',
+    hidden: false,
+    glyph: r.glyph,
+    title: `監視${r.zh}。`,
+    desc: `${r.zh}始終在場。`,
+    quote: '「偵探，我不確定這合不合法，但有的人我們最好還是盯一下。」',
+    badge: '👁️ 始終在場',
+    kind: r.cls === 'Innocent' ? 'pos' : 'neg',
+  };
+}
+
+function makeAbilityRoleHiddenCard(run, usedRolesInBatch) {
+  const stamped = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...usedRolesInBatch]);
+  const pool = getUnlockedRoles(run.tier).filter(id => ROLES[id].ability && !stamped.has(id));
+  if (pool.length === 0) return null;
+  const chosenRole = pick(pool);
+  usedRolesInBatch.push(chosenRole);
+  return {
+    type: 'always_in_play',
+    roleId: chosenRole,
+    hidden: true,
+    isAbilityHidden: true,
+    glyph: '✋',
+    title: '批准監視有能力的身份',
+    desc: '一名帶有主動技能的隨機身份將始終在場（隱藏，選擇後揭曉）。',
+    quote: '「有位身懷絕技的線人已就位，具體身份暫時保密。」',
+    badge: '🕶️ 機密技能身份',
+    kind: 'pos',
+  };
+}
+
+function makeQuirkAddCard(run, positiveOnly, hidden, usedQuirksInBatch) {
+  const pool = getEligibleQuirksForRun(run, positiveOnly, usedQuirksInBatch);
+  if (pool.length === 0) return null;
+  const qid = pick(pool);
+  usedQuirksInBatch.push(qid);
+  const q = QUIRKS[qid];
+  if (hidden) {
+    return {
+      type: 'quirk',
+      quirkId: qid,
+      hidden: true,
+      glyph: '👁️',
+      title: '調查異常（未知）',
+      desc: '獲得 1 個隨機規則詞條（混亂統治），選擇後揭曉。',
+      quote: pick(QUIRK_QUOTES),
+      badge: '🕶️ 機密詞條',
+      kind: 'quirk',
+    };
+  }
+  return {
+    type: 'quirk',
+    quirkId: qid,
+    hidden: false,
+    glyph: q.kind === 'pos' ? '👁️' : '⚡',
+    title: q.zh,
+    titleSub: q.id,
+    desc: q.desc,
+    quote: pick(QUIRK_QUOTES),
+    badge: q.kind === 'pos' ? '✨ 正面詞條' : '⚡ 負面詞條',
+    kind: q.kind === 'pos' ? 'quirk-pos' : 'quirk-neg',
+  };
+}
+
+function makeRepCard(run, fixedGain = null) {
+  if (run.rep >= run.maxRep) return null;
+  let gain = fixedGain !== null ? fixedGain : rollWeightedRepGain(run);
+  if (gain <= 0) return null;
+  gain = Math.min(gain, run.maxRep - run.rep);
+  return {
+    type: 'rep',
+    amount: gain,
+    glyph: '⭐',
+    title: '公眾認可',
+    desc: `恢復 +${gain} 點聲望（${run.rep} → ${run.rep + gain}/${run.maxRep}）。`,
+    quote: '「幹得好，偵探！市民們對警局重拾信心。」',
+    badge: `⭐ 聲望 +${gain}`,
+    kind: 'pos',
+  };
+}
+
+function makeClericalErrorCard(run, usedFlipRoles) {
+  const cands = [
+    ...run.alwaysInPlay.filter(id => !usedFlipRoles.includes(id)).map(id => ({ id, from: 'always_in_play', to: 'never_in_play' })),
+    ...run.neverInPlay.filter(id => !usedFlipRoles.includes(id)).map(id => ({ id, from: 'never_in_play', to: 'always_in_play' })),
+  ];
+  if (cands.length === 0) return null;
+  const pickObj = pick(cands);
+  usedFlipRoles.push(pickObj.id);
+  const r = ROLES[pickObj.id];
+  const fromZh = pickObj.from === 'always_in_play' ? '始終在場' : '永遠不會在場';
+  const toZh = pickObj.to === 'always_in_play' ? '始終在場' : '永遠不會在場';
+  return {
+    type: 'clerical_error',
+    roleId: pickObj.id,
+    from: pickObj.from,
+    to: pickObj.to,
+    roleCls: r.cls,
+    roleZh: r.zh,
+    effectSuffix: `由「${fromZh}」反轉為「${toZh}」。`,
+    glyph: '📑',
+    title: '文書錯誤',
+    desc: `${r.zh}由「${fromZh}」反轉為「${toZh}」。`,
+    quote: '「檔案室好像把這份文件歸錯抽屜了……」',
+    badge: '🔁 反轉印章',
+    kind: 'neutral',
+  };
+}
+
+function makeReconsiderQuirkCard(run, usedQuirksInBatch) {
+  if (run.quirks.length === 0) return null;
+  const oldQid = pick(run.quirks);
+  const newPool = getEligibleQuirksForRun(run, false, [...usedQuirksInBatch, oldQid], [oldQid]);
+  if (newPool.length === 0) return null;
+  const newQid = pick(newPool);
+  usedQuirksInBatch.push(newQid);
+  const oldQ = QUIRKS[oldQid];
+  return {
+    type: 'reconsider_quirk',
+    oldQuirkId: oldQid,
+    newQuirkId: newQid,
+    glyph: '🔮',
+    title: '重新考慮異常',
+    desc: `用 1 個新的隨機詞條替換現有詞條「${oldQ.zh}」（選擇後揭曉）。`,
+    quote: '「案情出現變數，原來的異常推斷得重新評估。」',
+    badge: '🔄 替換詞條',
+    kind: 'neutral',
+  };
+}
+
+function makeReconsider3SuspectsCard(run) {
+  const existing = [
+    ...run.alwaysInPlay.map(id => ({ kind: 'always_in_play', id })),
+    ...run.neverInPlay.map(id => ({ kind: 'never_in_play', id })),
+    ...run.alwaysSuspected.map(id => ({ kind: 'always_suspected', id })),
+  ];
+  if (existing.length < 3) return null;
+  const stampedSet = new Set(existing.map(x => x.id));
+  const freshNonTraitors = getUnlockedRoles(run.tier).filter(id =>
+    ROLES[id].cls !== 'Traitor' && !stampedSet.has(id)
+  );
+  if (freshNonTraitors.length < 3) return null;
+  return {
+    type: 'reconsider_3_suspects',
+    glyph: '🔄',
+    title: '重新考慮 3 名嫌疑人',
+    desc: '用 3 個新的身份印章（不含叛徒）替換 3 個已有身份印章。',
+    quote: '「線人送來全新情報，我們得重新洗牌調查名單。」',
+    badge: '🃏 洗牌 3 身份',
+    kind: 'neutral',
+  };
+}
+
+function makeRuleOutCard(run) {
+  const all = getAllRemovableStamps(run);
+  if (all.length === 0) return null;
+  return {
+    type: 'rule_out',
+    glyph: '🗑️',
+    title: '排除可能性',
+    desc: `從目前生效的 ${all.length} 個印章中隨機移除 1 個（詞條或身份印章）。`,
+    quote: '「這條線索走到盡頭了，先把它從白板上劃掉吧。」',
+    badge: '🧹 移除 1 印章',
+    kind: 'pos',
+  };
+}
+
+function makeDelayCard(run) {
+  if (run.mode !== 'challenge' || run.casesTotal >= 11) return null;
+  return {
+    type: 'delay',
+    glyph: '⏳',
+    title: '延期',
+    desc: `本輪線索案件總數 +1（${run.casesTotal} → ${run.casesTotal + 1} 案，上限 11 案）。`,
+    quote: '「上頭批示延長偵辦期限，還得多查一樁案子。」',
+    badge: '📅 總案數 +1',
+    kind: 'neg',
+  };
+}
+
+function generatePostCaseStamps(run) {
+  const remainingAfterThis = run.casesTotal - run.caseIndex;
+  const isChal = run.mode === 'challenge';
+  const ci = run.caseIndex; // case just solved (1..casesTotal-1)
+
+  // 1. Priority Mandatory: Expand Jurisdiction (3x3 -> 4x4)
+  // Standard: after Case 3; Challenge: after Case 1, 2, or 3 fallback
   if (run.boardSize === 3) {
-    const expandAfter = run.mode === 'standard' ? 3 : 2;
-    if (run.caseIndex >= expandAfter) {
+    const mustExpand = isChal ? (ci >= 1) : (ci >= 3);
+    if (mustExpand) {
       return {
         mandatory: true,
+        stageLabel: '強制進度事件',
         stamps: [{
           type: 'expand',
           newSize: 4,
-          title: '擴張管轄區（Expand Jurisdiction · 4×4）',
-          sub: '強制事件',
-          desc: '調查範圍擴大！本輪剩餘所有案件的版圖將擴展為 4×4（16格）直至線索結束。',
+          glyph: '🗺️',
+          title: '管轄擴張（4×4）',
+          desc: '調查範圍擴大！本輪剩餘所有案件的版圖將改為 4×4（16格）直至線索結束。',
+          quote: '「辛迪加的勢力比預想更龐大，我們必須擴大搜查範圍。」',
           badge: '🗺️ 管轄擴張',
+          kind: 'mandatory',
         }],
       };
     }
   }
 
-  // 2. Mandatory: Public Unrest check
+  // 2. Priority Mandatory: Public Unrest
   const unrestThresh = getPublicUnrestThreshold(run.mode, run.tier);
   if (!run.publicUnrest && unrestThresh > 0 && remainingAfterThis <= unrestThresh) {
     return {
       mandatory: true,
+      stageLabel: '高階強制事件',
       stamps: [{
         type: 'public_unrest',
-        title: '公眾動盪（Public Unrest）',
-        sub: '高階強制事件',
+        glyph: '🔥',
+        title: '公眾動盪',
         desc: PUBLIC_UNREST_META.desc,
+        quote: '「街頭怒火蔓延，市民們不再輕易為我們喝采了。」',
         badge: '🔥 公眾動盪',
+        kind: 'neg',
       }],
     };
   }
 
-  // 3. Normal Choice of 3 Stamps
+  const usedRoles = [];
+  const usedQuirks = [];
+  const usedFlips = [];
   const stamps = [];
-  const usedTypes = new Set();
-  const availQuirks = getUnlockedQuirks(run.tier, run.mode).filter(q => !run.quirks.includes(q));
-  const posQuirks = shuffle(availQuirks.filter(q => QUIRKS[q].kind === 'pos'));
-  const negQuirks = shuffle(availQuirks.filter(q => QUIRKS[q].kind === 'neg'));
-  const unlockedRoles = shuffle(getUnlockedRoles(run.tier).filter(id =>
-    !run.neverInPlay.includes(id) && !run.alwaysInPlay.includes(id)
-  ));
 
-  const makeQuirkStamp = (preferNeg) => {
-    const pool = preferNeg ? (negQuirks.length ? negQuirks : posQuirks) : (posQuirks.length ? posQuirks : negQuirks);
-    const qid = pool.shift();
-    if (!qid) return null;
-    const q = QUIRKS[qid];
-    return {
-      type: 'quirk',
-      quirkId: qid,
-      title: `${q.zh}（${q.id}）`,
-      sub: q.kind === 'pos' ? '正面詞條' : '規則詞條',
-      desc: q.desc,
-      badge: q.kind === 'pos' ? '✨ 正面詞條' : '⚡ 特殊詞條',
-      kind: q.kind,
-    };
-  };
-
-  // Standard favors positive quirks, rep gain & helpful role bans; Challenge favors negative quirks & harder choices
-  const isChal = run.mode === 'challenge';
-
-  // Slot 1: Quirk stamp (Challenge -> negative quirk; Standard -> 60% positive / 40% negative)
-  const s1 = makeQuirkStamp(isChal ? (Math.random() < 0.8) : (Math.random() < 0.35));
-  if (s1) stamps.push(s1);
-
-  // Slot 2: Reputation Gain OR Remove Quirk OR Positive Quirk
-  if (run.rep < run.maxRep && Math.random() < (isChal ? 0.35 : 0.6)) {
-    const gain = isChal ? 1 : pick([1, 2]);
-    stamps.push({
-      type: 'rep',
-      amount: gain,
-      title: `表揚嘉獎（+${gain} 聲望）`,
-      sub: '聲望恢復',
-      desc: `警局對你的表現予以嘉獎，立即恢復 ${gain} 點聲望（上限 6）。`,
-      badge: '⭐ 聲望恢復',
-      kind: 'pos',
-    });
-  } else if (run.quirks.some(q => QUIRKS[q].kind === 'neg' && !run.chaosQuirks.includes(q)) && Math.random() < 0.45) {
-    const remQ = pick(run.quirks.filter(q => QUIRKS[q].kind === 'neg' && !run.chaosQuirks.includes(q)));
-    stamps.push({
-      type: 'remove_quirk',
-      quirkId: remQ,
-      title: `撤銷詞條：${QUIRKS[remQ].zh}`,
-      sub: '移除負面規則',
-      desc: `從本輪線索中永久移除「${QUIRKS[remQ].zh}」詞條。`,
-      badge: '🧹 撤銷詞條',
-      kind: 'pos',
-    });
-  } else {
-    const s2 = makeQuirkStamp(isChal);
-    if (s2) stamps.push(s2);
+  // 3. Case 4 Fixed Priority Pool (take first 3 valid in exact official order!)
+  if (ci === 4 && remainingAfterThis > 1) {
+    const fixedOrder = [
+      () => isChal
+        ? (run.rep <= 4 ? makeRepCard(run, 2) : null)
+        : (run.rep < run.maxRep ? makeRepCard(run, Math.max(run.maxRep - run.rep, 1)) : null),
+      () => makeRoleStampCard(run, ['Innocent'], false, usedRoles),
+      () => makeQuirkAddCard(run, true, false, usedQuirks),
+      () => makeAbilityRoleHiddenCard(run, usedRoles),
+      () => makeRuleOutCard(run),
+    ];
+    for (const builder of fixedOrder) {
+      if (stamps.length >= 3) break;
+      const card = builder();
+      if (card) stamps.push(card);
+    }
+    return { mandatory: false, stageLabel: `第 ${ci} 案後 · 固定補給池`, stamps };
   }
 
-  // Slot 3: Role Status Stamp (Always In Play / Never In Play / Always Suspected)
-  while (stamps.length < 3 && unlockedRoles.length > 0) {
-    const rId = unlockedRoles.shift();
-    const r = ROLES[rId];
-    const roll = Math.random();
-    if (roll < 0.4 && !usedTypes.has('never')) {
-      usedTypes.add('never');
-      stamps.push({
-        type: 'never_in_play',
-        roleId: rId,
-        title: `排除「${r.zh}」`,
-        sub: '永不在場',
-        desc: `「${r.zh}」（${getClassZh(r.cls)}）將在本輪後續案件中永不出現，亦不再列入嫌疑名單。`,
-        badge: '🚫 永不在場',
-        kind: r.cls === 'Underling' || r.cls === 'Traitor' ? 'pos' : 'neutral',
-      });
-    } else if (roll < 0.75 && !usedTypes.has('always')) {
-      usedTypes.add('always');
-      stamps.push({
-        type: 'always_in_play',
-        roleId: rId,
-        title: `鎖定「${r.zh}」`,
-        sub: '始終在場',
-        desc: `「${r.zh}」（${getClassZh(r.cls)}）將必定出現在本輪後續所有案件中。`,
-        badge: '📌 始終在場',
-        kind: r.cls === 'Innocent' ? 'pos' : 'neg',
-      });
+  // 4. Stage-based Weighted Pools (Official Bilibili Wiki Office Tables)
+  const REPEATABLE_KINDS = new Set(['role_stamp', 'quirk_add', 'ability_role_in_play']);
+  let stageLabel = '';
+  let poolSpec = [];
+
+  if (remainingAfterThis === 1) {
+    // Final Case Prep Pool (壓軸池 — right before the Final Case!)
+    stageLabel = '最後一案前 · 壓軸抉擇池';
+    poolSpec = [
+      { key: 'role_stamp',            w: 2500, build: () => makeRoleStampCard(run, ['Traitor'], false, usedRoles) },
+      { key: 'clerical_error',        w: 700,  build: () => makeClericalErrorCard(run, usedFlips) },
+      { key: 'reconsider_quirk',      w: 600,  build: () => makeReconsiderQuirkCard(run, usedQuirks) },
+      { key: 'reconsider_3_suspects', w: 600,  build: () => makeReconsider3SuspectsCard(run) },
+      { key: 'rule_out',              w: 500,  build: () => makeRuleOutCard(run) },
+    ];
+  } else if (ci <= 2) {
+    stageLabel = `第 ${ci} 案後 · 初期調查池`;
+    poolSpec = [
+      { key: 'quirk_add',        w: isChal ? 2000 : 1000, build: () => makeQuirkAddCard(run, true, false, usedQuirks) },
+      { key: 'role_stamp',       w: 1000,                 build: () => makeRoleStampCard(run, ['Innocent', 'Meddler'], false, usedRoles) },
+      { key: 'rep',              w: isChal ? 500  : 1200, build: () => makeRepCard(run) },
+      { key: 'reconsider_quirk', w: isChal ? 500  : 200,  build: () => makeReconsiderQuirkCard(run, usedQuirks) },
+      { key: 'clerical_error',   w: isChal ? 500  : 100,  build: () => makeClericalErrorCard(run, usedFlips) },
+    ];
+  } else if (ci === 3) {
+    stageLabel = '第 3 案後 · 異常轉折池';
+    poolSpec = [
+      { key: 'quirk_add',        w: 2000, build: () => makeQuirkAddCard(run, false, Math.random() >= 0.8, usedQuirks) },
+      { key: 'rep',              w: 400,  build: () => makeRepCard(run) },
+      { key: 'reconsider_quirk', w: 100,  build: () => makeReconsiderQuirkCard(run, usedQuirks) },
+    ];
+  } else if (ci <= 7) {
+    stageLabel = `第 ${ci} 案後 · 中後期進階池`;
+    const quirkShowProb = ci === 5 ? 0.8 : 0.5;
+    poolSpec = [
+      { key: 'role_stamp',            w: 1500,                 build: () => makeRoleStampCard(run, ['Innocent', 'Meddler', 'Underling'], Math.random() >= 0.5, usedRoles) },
+      { key: 'rep',                   w: isChal ? 400 : 1000,  build: () => makeRepCard(run) },
+      { key: 'quirk_add',             w: isChal ? 900 : 600,   build: () => makeQuirkAddCard(run, false, Math.random() >= quirkShowProb, usedQuirks) },
+      { key: 'clerical_error',        w: 800,                  build: () => makeClericalErrorCard(run, usedFlips) },
+      { key: 'reconsider_quirk',      w: isChal ? 700 : 400,   build: () => makeReconsiderQuirkCard(run, usedQuirks) },
+      { key: 'reconsider_3_suspects', w: isChal ? 600 : 300,   build: () => makeReconsider3SuspectsCard(run) },
+      ...(isChal ? [{ key: 'delay',   w: 600,                  build: () => makeDelayCard(run) }] : []),
+      { key: 'rule_out',              w: 400,                  build: () => makeRuleOutCard(run) },
+    ];
+  } else {
+    // Case 8+ (10–11 case Challenge runs before final case)
+    stageLabel = `第 ${ci} 案後 · 終局前夕池`;
+    poolSpec = [
+      { key: 'role_stamp',            w: 1200, build: () => makeRoleStampCard(run, ['Innocent', 'Meddler', 'Underling'], Math.random() >= 0.5, usedRoles) },
+      { key: 'quirk_add',             w: 1000, build: () => makeQuirkAddCard(run, false, Math.random() >= 0.5, usedQuirks) },
+      { key: 'rep',                   w: 300,  build: () => makeRepCard(run) },
+      { key: 'reconsider_quirk',      w: 700,  build: () => makeReconsiderQuirkCard(run, usedQuirks) },
+      { key: 'clerical_error',        w: 600,  build: () => makeClericalErrorCard(run, usedFlips) },
+      { key: 'reconsider_3_suspects', w: 500,  build: () => makeReconsider3SuspectsCard(run) },
+      { key: 'rule_out',              w: 400,  build: () => makeRuleOutCard(run) },
+    ];
+  }
+
+  // Draw up to 3 choices with official -500 weight decay for repeatable categories
+  const activePool = poolSpec.map(e => ({ ...e, exhausted: false }));
+  let safety = 0;
+  while (stamps.length < 3 && safety < 30) {
+    safety++;
+    const avail = activePool.filter(e => !e.exhausted && e.w > 0);
+    if (avail.length === 0) break;
+    const picked = pickWeighted(avail.map(e => [e, e.w]));
+    const card = picked.build();
+    if (!card) {
+      picked.exhausted = true;
+      continue;
+    }
+    stamps.push(card);
+    if (REPEATABLE_KINDS.has(picked.key)) {
+      picked.w = Math.max(1, picked.w - 500);
     } else {
-      stamps.push({
-        type: 'always_suspected',
-        roleId: rId,
-        title: `追蹤「${r.zh}」`,
-        sub: '始終嫌疑',
-        desc: `「${r.zh}」（${getClassZh(r.cls)}）將持續出現在後續案件的嫌疑名單中。`,
-        badge: '🔎 始終嫌疑',
-        kind: 'neutral',
-      });
+      picked.exhausted = true;
     }
   }
 
-  return { mandatory: false, stamps };
+  // Graceful fallback if stage pool yielded < 3 (e.g., Case 3 with full rep & few quirks left)
+  const fallbacks = [
+    () => makeRoleStampCard(run, ['Innocent', 'Meddler', 'Underling'], false, usedRoles),
+    () => makeQuirkAddCard(run, false, false, usedQuirks),
+    () => makeRuleOutCard(run),
+    () => makeClericalErrorCard(run, usedFlips),
+  ];
+  for (const fb of fallbacks) {
+    while (stamps.length < 3) {
+      const card = fb();
+      if (!card) break;
+      stamps.push(card);
+    }
+  }
+
+  return { mandatory: false, stageLabel, stamps };
 }
 
 function applyPostCaseStamp(run, stamp) {
+  let notice = '';
   if (stamp.type === 'expand') {
     run.boardSize = stamp.newSize;
+    notice = '管轄擴張！剩餘案件版圖升級為 4×4。';
     run.stampsHistory.push({ type: 'expand', label: stamp.title });
   } else if (stamp.type === 'public_unrest') {
     run.publicUnrest = true;
+    notice = '公眾動盪生效：破案不再自動回復 1 點聲望。';
     run.stampsHistory.push({ type: 'public_unrest', label: '🔥 公眾動盪' });
   } else if (stamp.type === 'quirk') {
     if (!run.quirks.includes(stamp.quirkId)) run.quirks.push(stamp.quirkId);
-    run.stampsHistory.push({ type: 'quirk', quirk: stamp.quirkId, label: `${QUIRKS[stamp.quirkId].zh}` });
-  } else if (stamp.type === 'remove_quirk') {
-    run.quirks = run.quirks.filter(q => q !== stamp.quirkId);
-    run.stampsHistory.push({ type: 'remove_quirk', label: `撤銷 ${QUIRKS[stamp.quirkId].zh}` });
+    const q = QUIRKS[stamp.quirkId];
+    notice = `獲得詞條「${q.zh}」：${q.desc}`;
+    run.stampsHistory.push({ type: 'quirk', quirk: stamp.quirkId, label: `${q.zh}` });
   } else if (stamp.type === 'rep') {
+    const oldRep = run.rep;
     run.rep = Math.min(run.maxRep, run.rep + stamp.amount);
+    notice = `公眾認可：聲望 ${oldRep} → ${run.rep}/${run.maxRep}。`;
     run.stampsHistory.push({ type: 'rep', label: `聲望 +${stamp.amount}` });
   } else if (stamp.type === 'never_in_play') {
-    run.neverInPlay.push(stamp.roleId);
+    if (!run.neverInPlay.includes(stamp.roleId)) run.neverInPlay.push(stamp.roleId);
     run.alwaysInPlay = run.alwaysInPlay.filter(x => x !== stamp.roleId);
     run.alwaysSuspected = run.alwaysSuspected.filter(x => x !== stamp.roleId);
-    run.stampsHistory.push({ type: 'role', label: `排除 ${getRoleZh(stamp.roleId)}` });
+    notice = `赦免「${getRoleZh(stamp.roleId)}」：永遠不會在場。`;
+    run.stampsHistory.push({ type: 'role', label: `赦免 ${getRoleZh(stamp.roleId)}` });
   } else if (stamp.type === 'always_in_play') {
-    run.alwaysInPlay.push(stamp.roleId);
-    run.stampsHistory.push({ type: 'role', label: `必出 ${getRoleZh(stamp.roleId)}` });
+    if (!run.alwaysInPlay.includes(stamp.roleId)) run.alwaysInPlay.push(stamp.roleId);
+    run.neverInPlay = run.neverInPlay.filter(x => x !== stamp.roleId);
+    notice = `監視「${getRoleZh(stamp.roleId)}」：始終在場。`;
+    run.stampsHistory.push({ type: 'role', label: `監視 ${getRoleZh(stamp.roleId)}` });
   } else if (stamp.type === 'always_suspected') {
-    run.alwaysSuspected.push(stamp.roleId);
-    run.stampsHistory.push({ type: 'role', label: `嫌疑 ${getRoleZh(stamp.roleId)}` });
+    if (!run.alwaysSuspected.includes(stamp.roleId)) run.alwaysSuspected.push(stamp.roleId);
+    run.neverInPlay = run.neverInPlay.filter(x => x !== stamp.roleId);
+    notice = `懷疑「${getRoleZh(stamp.roleId)}」：始終被列為嫌疑人。`;
+    run.stampsHistory.push({ type: 'role', label: `懷疑 ${getRoleZh(stamp.roleId)}` });
+  } else if (stamp.type === 'clerical_error') {
+    const rid = stamp.roleId;
+    if (stamp.from === 'always_in_play') {
+      run.alwaysInPlay = run.alwaysInPlay.filter(x => x !== rid);
+      if (!run.neverInPlay.includes(rid)) run.neverInPlay.push(rid);
+      notice = `文書錯誤：「${getRoleZh(rid)}」由「始終在場」反轉為「永遠不會在場」。`;
+      run.stampsHistory.push({ type: 'clerical', label: `反轉 ${getRoleZh(rid)}→不在場` });
+    } else {
+      run.neverInPlay = run.neverInPlay.filter(x => x !== rid);
+      if (!run.alwaysInPlay.includes(rid)) run.alwaysInPlay.push(rid);
+      notice = `文書錯誤：「${getRoleZh(rid)}」由「永遠不會在場」反轉為「始終在場」。`;
+      run.stampsHistory.push({ type: 'clerical', label: `反轉 ${getRoleZh(rid)}→在場` });
+    }
+  } else if (stamp.type === 'reconsider_quirk') {
+    run.quirks = run.quirks.filter(q => q !== stamp.oldQuirkId);
+    run.chaosQuirks = run.chaosQuirks.filter(q => q !== stamp.oldQuirkId);
+    if (!run.quirks.includes(stamp.newQuirkId)) run.quirks.push(stamp.newQuirkId);
+    const oq = QUIRKS[stamp.oldQuirkId];
+    const nq = QUIRKS[stamp.newQuirkId];
+    notice = `重新考慮異常：「${oq.zh}」替換為「${nq.zh}」（${nq.desc}）。`;
+    run.stampsHistory.push({ type: 'reconsider_quirk', label: `替換 ${oq.zh}→${nq.zh}` });
+  } else if (stamp.type === 'reconsider_3_suspects') {
+    const existing = shuffle([
+      ...run.alwaysInPlay.map(id => ({ kind: 'always_in_play', id })),
+      ...run.neverInPlay.map(id => ({ kind: 'never_in_play', id })),
+      ...run.alwaysSuspected.map(id => ({ kind: 'always_suspected', id })),
+    ]);
+    const removed = existing.slice(0, 3);
+    const removedNames = [];
+    for (const rm of removed) {
+      removedNames.push(getRoleZh(rm.id));
+      if (rm.kind === 'always_in_play') run.alwaysInPlay = run.alwaysInPlay.filter(x => x !== rm.id);
+      else if (rm.kind === 'never_in_play') run.neverInPlay = run.neverInPlay.filter(x => x !== rm.id);
+      else run.alwaysSuspected = run.alwaysSuspected.filter(x => x !== rm.id);
+    }
+    const existingIds = new Set([...run.alwaysInPlay, ...run.neverInPlay, ...run.alwaysSuspected, ...removed.map(x => x.id)]);
+    const freshPool = shuffle(getUnlockedRoles(run.tier).filter(id => ROLES[id].cls !== 'Traitor' && !existingIds.has(id)));
+    const addedDesc = [];
+    for (let i = 0; i < Math.min(3, freshPool.length); i++) {
+      const nid = freshPool[i];
+      const st = pick(['always_in_play', 'never_in_play', 'always_suspected']);
+      if (st === 'always_in_play') { run.alwaysInPlay.push(nid); addedDesc.push(`監視${getRoleZh(nid)}`); }
+      else if (st === 'never_in_play') { run.neverInPlay.push(nid); addedDesc.push(`赦免${getRoleZh(nid)}`); }
+      else { run.alwaysSuspected.push(nid); addedDesc.push(`懷疑${getRoleZh(nid)}`); }
+    }
+    notice = `重新考慮 3 名嫌疑人：移除「${removedNames.join('、')}」，改為「${addedDesc.join('、')}」。`;
+    run.stampsHistory.push({ type: 'reconsider_3', label: `洗牌 3 身份印章` });
+  } else if (stamp.type === 'rule_out') {
+    const all = getAllRemovableStamps(run);
+    if (all.length > 0) {
+      const rm = pick(all);
+      if (rm.kind === 'quirk') {
+        run.quirks = run.quirks.filter(q => q !== rm.id);
+        run.chaosQuirks = run.chaosQuirks.filter(q => q !== rm.id);
+        notice = `排除可能性：移除了詞條「${QUIRKS[rm.id].zh}」。`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除詞條 ${QUIRKS[rm.id].zh}` });
+      } else if (rm.kind === 'always_in_play') {
+        run.alwaysInPlay = run.alwaysInPlay.filter(x => x !== rm.id);
+        notice = `排除可能性：移除了「監視 ${getRoleZh(rm.id)}（始終在場）」。`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除 監視${getRoleZh(rm.id)}` });
+      } else if (rm.kind === 'never_in_play') {
+        run.neverInPlay = run.neverInPlay.filter(x => x !== rm.id);
+        notice = `排除可能性：移除了「赦免 ${getRoleZh(rm.id)}（永不在場）」。`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除 赦免${getRoleZh(rm.id)}` });
+      } else {
+        run.alwaysSuspected = run.alwaysSuspected.filter(x => x !== rm.id);
+        notice = `排除可能性：移除了「懷疑 ${getRoleZh(rm.id)}（始終嫌疑）」。`;
+        run.stampsHistory.push({ type: 'rule_out', label: `移除 懷疑${getRoleZh(rm.id)}` });
+      }
+    }
+  } else if (stamp.type === 'delay') {
+    run.casesTotal = Math.min(11, run.casesTotal + 1);
+    notice = `延期：本輪線索總案件數延長至 ${run.casesTotal} 案。`;
+    run.stampsHistory.push({ type: 'delay', label: `延期（總案數→${run.casesTotal}）` });
+  } else if (stamp.type === 'remove_quirk') {
+    run.quirks = run.quirks.filter(q => q !== stamp.quirkId);
+    notice = `撤銷詞條「${QUIRKS[stamp.quirkId].zh}」。`;
+    run.stampsHistory.push({ type: 'remove_quirk', label: `撤銷 ${QUIRKS[stamp.quirkId].zh}` });
   }
+  run.lastStampNotice = notice;
 }
 
 
@@ -6261,6 +6785,13 @@ function renderGame() {
 
       <div class="game-center">
         <!-- Contextual Banners -->
+        ${g.status === 'playing' && g.postStampNotice ? `
+          <div class="banner banner-post-notice">
+            <span>📩 ${esc(g.postStampNotice)}</span>
+            <button class="btn btn-sm btn-ghost" onclick="APP.game.postStampNotice=null;saveMeta();render()">知道了</button>
+          </div>
+        ` : ''}
+
         ${g.status === 'playing' && g.judgeLocked ? `
           <div class="banner banner-judge">
             <span>⚖️ 法官敲槌封鎖！必須先逮捕 1 名角色才能繼續調查。</span>
@@ -6797,31 +7328,79 @@ function renderQuirksDrawer(g, run) {
 }
 
 // ---------- POST-CASE STAMPS SCREEN ----------
+function renderStampEffectHtml(s) {
+  if (s.roleZh && s.effectSuffix && !s.hidden) {
+    return `<strong class="cls-${s.roleCls}">${esc(s.roleZh)}</strong>${esc(s.effectSuffix)}`;
+  }
+  return renderRichSpeech(s.desc || '').replace(/邪惡/g, '<span class="evil-word">邪惡</span>');
+}
+
 function renderStamps() {
   const ps = APP.postStamps;
   const run = APP.run;
   if (!ps || !run) return renderHome();
+  const isFinalNext = (run.caseIndex + 1) >= run.casesTotal;
+  const hasExistingStamps = run.quirks.length || run.alwaysInPlay.length || run.neverInPlay.length || run.alwaysSuspected.length;
+
   return `
-  <div class="screen">
-    <div class="hero" style="margin-bottom:14px">
-      <h2 class="hero-title" style="font-size:19px">📩 局後線索印章</h2>
+  <div class="screen stamps-screen">
+    <div class="hero" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 class="hero-title" style="font-size:19px">📩 局後選擇（三選一）</h2>
+        ${ps.stageLabel ? `<span class="pill pill-gold">${esc(ps.stageLabel)}</span>` : ''}
+      </div>
       <p class="hero-sub">
-        第 ${run.caseIndex}/${run.casesTotal} 案完成 · 聲望 ${run.rep}/${run.maxRep} · 下一案將進入第 ${run.caseIndex + 1} 案
+        第 ${run.caseIndex}/${run.casesTotal} 案完成 · 聲望 ${run.rep}/${run.maxRep} · 下一案：${isFinalNext ? '🔥 最終大案（Final Case）' : `第 ${run.caseIndex + 1} 案`}
       </p>
     </div>
+
     <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:10px">
-      ${ps.mandatory ? '⚠️ 觸發強制進度事件，點擊確認以進入下一案件：' : '請選擇 1 枚印章（效果將延續至本輪後續所有案件）：'}
+      ${ps.mandatory ? '⚠️ 觸發強制進度事件，點擊確認以進入下一案件：' : '請選擇 1 個局後印章（效果將延續至本輪後續案件）：'}
     </div>
-    ${ps.stamps.map((s, idx) => `
-      <button class="stamp-card ${ps.mandatory ? 'stamp-mandatory' : s.kind === 'pos' ? 'stamp-pos' : s.kind === 'neg' ? 'stamp-neg' : ''}"
-        onclick="choosePostStamp(${idx})">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong style="font-size:14.5px;color:var(--gold)">${esc(s.title)}</strong>
-          <span class="pill ${s.kind === 'pos' ? 'pill-pos' : s.kind === 'neg' ? 'pill-neg' : 'pill-gold'}">${esc(s.badge)}</span>
+
+    <div class="stamps-grid ${ps.stamps.length > 1 ? 'multi' : ''}">
+      ${ps.stamps.map((s, idx) => {
+        const isQuirkCard = s.type === 'quirk' || s.kind === 'quirk' || s.kind === 'quirk-pos' || s.kind === 'quirk-neg';
+        const cardCls = ps.mandatory
+          ? 'stamp-mandatory'
+          : isQuirkCard ? 'stamp-quirk'
+          : s.kind === 'pos' ? 'stamp-pos'
+          : s.kind === 'neg' ? 'stamp-neg' : '';
+        const pillCls = s.kind === 'pos' || s.kind === 'quirk-pos' ? 'pill-pos'
+          : s.kind === 'neg' || s.kind === 'quirk-neg' ? 'pill-neg'
+          : 'pill-gold';
+        const canPeekRole = Boolean(s.roleId && !s.hidden && ROLES[s.roleId]);
+        return `
+          <div class="stamp-card ${cardCls}" role="button" tabindex="0" onclick="choosePostStamp(${idx})">
+            <div>
+              <div class="stamp-meta-row" style="margin-bottom:8px">
+                <span class="pill ${pillCls}">${esc(s.badge || '印章')}</span>
+                ${canPeekRole ? `<button type="button" class="stamp-info-btn" onclick="event.stopPropagation();openRoleModal('${s.roleId}')">ⓘ 技能</button>` : ''}
+              </div>
+              <div class="stamp-top">
+                <div class="stamp-icon">${s.glyph || '📩'}</div>
+                <div class="stamp-title">${esc(s.title)}</div>
+                ${s.titleSub ? `<div class="muted mono" style="font-size:10.5px">${esc(s.titleSub)}</div>` : ''}
+              </div>
+              <div class="stamp-body">${renderStampEffectHtml(s)}</div>
+            </div>
+            ${s.quote ? `<div class="stamp-quote">${esc(s.quote)}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    ${hasExistingStamps ? `
+      <div class="card" style="margin-top:4px">
+        <div class="card-title"><span>🔖 本輪已生效印章（供決策參考）</span><span class="muted" style="font-size:11px">共 ${getTotalClueCount(run)} 個</span></div>
+        <div style="font-size:11.5px;color:var(--ink-dim);display:flex;flex-direction:column;gap:4px">
+          ${run.quirks.length ? `<div>⚡ 詞條：${run.quirks.map(q => `<span class="pill ${QUIRKS[q].kind==='pos'?'pill-pos':'pill-neg'}" style="margin:1px 3px 1px 0">${esc(QUIRKS[q].zh)}</span>`).join('')}</div>` : ''}
+          ${run.alwaysInPlay.length ? `<div>👁️ 監視（始終在場）：${run.alwaysInPlay.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
+          ${run.alwaysSuspected.length ? `<div>🔎 懷疑（始終嫌疑）：${run.alwaysSuspected.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
+          ${run.neverInPlay.length ? `<div>🚫 赦免（永不在場）：${run.neverInPlay.map(id => `<strong class="cls-${ROLES[id].cls}">${esc(getRoleZh(id))}</strong>`).join('、')}</div>` : ''}
         </div>
-        <div style="font-size:12px;color:var(--ink);margin-top:6px">${esc(s.desc)}</div>
-      </button>
-    `).join('')}
+      </div>
+    ` : ''}
   </div>`;
 }
 
